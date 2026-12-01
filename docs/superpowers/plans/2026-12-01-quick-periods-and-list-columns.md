@@ -72,6 +72,6 @@ def save_columns(request, key)     # POST; "Columns saved." / "Columns reset to 
 - [x] Commit: `Item, journal, adjustment, and transfer lists: sort, columns, and period`
 
 ## Task 6: Docs and PR
-- [ ] README rows and Status line. CLAUDE.md Source of truth.
-- [ ] Full `uv run pytest -q`.
-- [ ] Commit: `Docs: quick periods and list columns`; open the PR.
+- [x] README rows and Status line. CLAUDE.md Source of truth.
+- [x] Full `uv run pytest -q`.
+- [x] Commit: `Docs: quick periods and list columns`; open the PR.
