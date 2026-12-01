@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import render
 
 from ledger.csv_export import amt, csv_response
+from core.periods import LIST_CHOICES, RangePeriodMixin
 from ledger.forms import date_field
 from ledger.views import _wants_csv
 
@@ -25,7 +26,9 @@ def _optional_date(label):
     return field
 
 
-class RegisterFilterForm(forms.Form):
+class RegisterFilterForm(RangePeriodMixin, forms.Form):
+    period_choices = LIST_CHOICES
+
     start = _optional_date("From")
     end = _optional_date("To")
     type = forms.ChoiceField(choices=TYPE_CHOICES, required=False, label="Type")

@@ -2,6 +2,7 @@ from django import forms
 from django.db.models import Q
 
 from contacts.models import Customer, Vendor
+from core.periods import RangePeriodMixin
 from ledger.forms import compare_field, date_field
 from ledger.models import Account, AccountType
 
@@ -11,8 +12,10 @@ RATE_ERROR = "Enter a rate between 0 and 100%."
 START_LOCKED = "The start date can't change after the first handling bill."
 
 
-class OrderProfitabilityForm(forms.Form):
+class OrderProfitabilityForm(RangePeriodMixin, forms.Form):
     """GET filters. The field names are `from` and `to`, so they are added here rather than declared."""
+
+    period_names = ("from", "to")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from contacts.models import Customer
+from core.periods import AsOfPeriodMixin
 from ledger.forms import AsOfForm, date_field
 from ledger.views import _data, _wants_csv
 
@@ -14,7 +15,7 @@ def _today():
     return timezone.localdate()
 
 
-class OpenInvoicesForm(forms.Form):
+class OpenInvoicesForm(AsOfPeriodMixin, forms.Form):
     as_of = date_field("As of")
     customer = forms.ModelChoiceField(Customer.objects.all(), required=False, empty_label="All customers")
     overdue = forms.BooleanField(required=False, label="Overdue only")

@@ -1,5 +1,7 @@
 from django import forms
 
+from core.periods import AsOfPeriodMixin, RangePeriodMixin
+
 from .models import Account, JournalLine
 
 DATE_ERROR = "Enter a date like 2026-01-31."
@@ -14,11 +16,11 @@ def date_field(label):
     )
 
 
-class AsOfForm(forms.Form):
+class AsOfForm(AsOfPeriodMixin, forms.Form):
     as_of = date_field("As of")
 
 
-class RangeForm(forms.Form):
+class RangeForm(RangePeriodMixin, forms.Form):
     start = date_field("From")
     end = date_field("To")
 
