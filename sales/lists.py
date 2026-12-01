@@ -1,7 +1,7 @@
 """Columns and sort keys for the sales list screens (spec 2.1)."""
 from django.db.models import Count, F, Sum
 
-from core.listing import Column, ListSpec, text
+from core.listing import Column, ListSpec, text, unless_void
 
 from .balances import active_q, sum_of
 from .models import CreditApplication, CreditNoteLine, InvoiceLine, PaymentApplication, Refund, SalesOrderLine
@@ -22,11 +22,11 @@ INVOICES = ListSpec("invoices", [
     Column("date", "Date", "date"),
     Column("due", "Due", "due_date"),
     Column("total", "Total", _invoice_total(), num=True),
-    Column("balance", "Balance", _invoice_total() - _invoice_paid(), num=True),
+    Column("balance", "Balance", unless_void(_invoice_total() - _invoice_paid()), num=True),
     Column("status", "Status"),
     Column("sales_order", "Sales order", "sales_order__number", default=False),
     Column("terms", "Terms", "terms", default=False),
-    Column("paid", "Amount paid", _invoice_paid(), num=True, default=False),
+    Column("paid", "Amount paid", unless_void(_invoice_paid(), None), num=True, default=False),
     Column("days_overdue", "Days overdue", num=True, default=False),
     Column("created_by", "Created by", text("created_by__username"), default=False),
 ], default_sort="-date")
@@ -51,9 +51,9 @@ PAYMENTS = ListSpec("customer_payments", [
     Column("date", "Date", "date"),
     Column("method", "Method", "method"),
     Column("amount", "Amount", "amount", num=True),
-    Column("unapplied", "Unapplied", F("amount")
-           - sum_of(PaymentApplication.objects.filter(active_q(None)), "payment")
-           - sum_of(Refund.objects.exclude(status="VOID"), "source_payment"), num=True),
+    Column("unapplied", "Unapplied", unless_void(
+        F("amount") - sum_of(PaymentApplication.objects.filter(active_q(None)), "payment")
+        - sum_of(Refund.objects.exclude(status="VOID"), "source_payment")), num=True),
     Column("status", "Status", "status"),
     Column("reference", "Reference", text("reference"), default=False),
     Column("deposit", "Deposit", "deposit__number", default=False),
@@ -71,9 +71,9 @@ CREDIT_NOTES = ListSpec("credit_notes", [
     Column("date", "Date", "date"),
     Column("reason", "Reason", text("reason")),
     Column("total", "Total", _credit_total(), num=True),
-    Column("unapplied", "Unapplied", _credit_total()
-           - sum_of(CreditApplication.objects.filter(active_q(None)), "credit_note")
-           - sum_of(Refund.objects.exclude(status="VOID"), "source_credit_note"), num=True),
+    Column("unapplied", "Unapplied", unless_void(
+        _credit_total() - sum_of(CreditApplication.objects.filter(active_q(None)), "credit_note")
+        - sum_of(Refund.objects.exclude(status="VOID"), "source_credit_note")), num=True),
     Column("write_off_of", "Write-off of", "write_off_of__number", default=False),
     Column("created_by", "Created by", text("created_by__username"), default=False),
 ], default_sort="-date")

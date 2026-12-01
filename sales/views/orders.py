@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -15,7 +17,9 @@ from items.models import Item
 from items.stock import on_hand
 from ledger.errors import PostingError
 
+from .. import lists
 from ..balances import invoice_total
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 
 from ..errors import SalesError
@@ -53,15 +57,17 @@ def order_list(request):
     q = request.GET.get("q", "").strip()
     if q:
         orders = orders.filter(Q(number__icontains=q) | Q(customer__name__icontains=q))
-    page = Paginator(orders, PAGE_SIZE).get_page(request.GET.get("page"))
+    orders, period_form = period_filter(request, orders)
+    table = Table(request, lists.ORDERS, orders.select_related("created_by").prefetch_related("lines"), page_size=PAGE_SIZE)
     rows = []
-    for order in page:
-        left = sum(max(remaining(l), 0) for l in order.lines.all()) if order.status == OrderStatus.OPEN else 0
-        rows.append({"order": order, "left": left})
-    qs = "&".join(f"{k}={v}" for k, v in (("status", status), ("customer", customer), ("q", q)) if v)
+    for order in table.page:
+        lines = order.lines.all()
+        left = sum(max(remaining(l), 0) for l in lines) if order.status == OrderStatus.OPEN else 0
+        total = sum((l.quantity * l.price for l in lines), Decimal("0")).quantize(Decimal("0.01"))
+        rows.append({"order": order, "left": left, "total": total})
     return render(request, "sales/order_list.html", {
-        "rows": rows, "page": page, "status": status, "customer": customer, "q": q, "querystring": qs,
-        "customers": Customer.objects.all(), "nav_active": "orders",
+        "rows": rows, "table": table, "page": table.page, "querystring": table.querystring, "period_form": period_form,
+        "status": status, "customer": customer, "q": q, "customers": Customer.objects.all(), "nav_active": "orders",
     })
 
 

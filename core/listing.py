@@ -6,18 +6,27 @@ only from the spec, so no text from the URL reaches order_by.
 """
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 from urllib.parse import urlencode
 
 from django import forms
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db.models import Case, DecimalField, F, Value, When
 from django.db.models.functions import Lower
 
 from .periods import LIST_CHOICES, RangePeriodMixin
 
 REGISTRY: dict[str, "ListSpec"] = {}
 ROW = "__row__"  # Column.sort: sorted in Python by a key the view passes (values already worked out for every row)
+
+
+_MONEY = DecimalField(max_digits=14, decimal_places=2)
+
+
+def unless_void(expr, value=Decimal("0")):
+    """A balance-type sort key that is `value` (0, or None for blank) on void documents, as the screen shows them."""
+    return Case(When(status="VOID", then=Value(value, output_field=_MONEY)), default=expr, output_field=_MONEY)
 
 
 def text(path: str):

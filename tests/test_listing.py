@@ -224,3 +224,14 @@ def test_row_sort_in_python(rf, admin_user, customer):
 
 def test_lists_module_registers(db):
     assert lists.INVOICES is REGISTRY["invoices"]
+
+
+def test_void_invoice_sorts_by_the_balance_shown(client, admin_user, many):
+    from sales.posting.invoices import void_invoice
+
+    void_invoice(many[54], user=admin_user, reason="mistake")  # the largest total
+    client.force_login(admin_user)
+    rows = client.get(URL, {"sort": "-balance"}).context["rows"]
+    assert rows[0]["invoice"] == many[53]
+    rows = client.get(URL, {"sort": "balance"}).context["rows"]
+    assert rows[0]["invoice"] == many[54] and rows[0]["balance"] == 0

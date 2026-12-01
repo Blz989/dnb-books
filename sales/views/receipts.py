@@ -12,10 +12,12 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contacts.models import Customer
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import StockError
 from ledger.errors import PostingError
 
+from .. import lists
 from ..balances import credit_total, credit_unapplied, invoice_balance, payment_unapplied
 from ..errors import SalesError
 from ..forms import ApplyForm, CreditNoteForm, PaymentForm, RefundForm, VoidDocForm
@@ -107,11 +109,12 @@ def payment_list(request):
     q = request.GET.get("q", "").strip()
     if q:
         payments = payments.filter(Q(number__icontains=q) | Q(customer__name__icontains=q) | Q(reference__icontains=q))
-    page = _page(request, payments)
-    rows = [{"payment": p, "unapplied": payment_unapplied(p)} for p in page]
+    payments, period_form = period_filter(request, payments)
+    table = Table(request, lists.PAYMENTS, payments.select_related("created_by"), page_size=PAGE_SIZE)
+    rows = [{"payment": p, "unapplied": payment_unapplied(p)} for p in table.page]
     return render(request, "sales/payment_list.html", {
-        "rows": rows, "page": page, "method": method, "customer": customer, "status": status, "q": q,
-        "querystring": _qs(request, "method", "customer", "status", "q"), "customers": Customer.objects.all(),
+        "rows": rows, "table": table, "page": table.page, "period_form": period_form, "method": method,
+        "customer": customer, "status": status, "q": q, "querystring": table.querystring, "customers": Customer.objects.all(),
         "methods": PaymentMethod.choices, "nav_active": "payments",
     })
 
@@ -265,10 +268,12 @@ def credit_list(request):
     q = request.GET.get("q", "").strip()
     if q:
         notes = notes.filter(Q(number__icontains=q) | Q(customer__name__icontains=q))
-    page = _page(request, notes)
-    rows = [{"note": n, "total": credit_total(n), "unapplied": credit_unapplied(n)} for n in page]
+    notes, period_form = period_filter(request, notes)
+    table = Table(request, lists.CREDIT_NOTES, notes.select_related("created_by", "write_off_of"), page_size=PAGE_SIZE)
+    rows = [{"note": n, "total": credit_total(n), "unapplied": credit_unapplied(n)} for n in table.page]
     return render(request, "sales/credit_list.html", {
-        "rows": rows, "page": page, "customer": customer, "q": q, "querystring": _qs(request, "customer", "q"),
+        "rows": rows, "table": table, "page": table.page, "period_form": period_form, "customer": customer, "q": q,
+        "querystring": table.querystring,
         "customers": Customer.objects.all(), "nav_active": "credits",
     })
 

@@ -54,10 +54,10 @@ def save_columns(request, key)     # POST; "Columns saved." / "Columns reset to 
 - [x] Commit: `Sortable list columns and saved column choices`
 
 ## Task 3: Sales lists
-- [ ] Invoices, sales orders, customer payments, credit notes, deposits: registry, SQL sort keys, period, templates.
-- [ ] Tests `tests/test_list_screens.py`: each list sorts across pages, adds and hides a column, period filter.
-- [ ] Screenshots: invoices sorted by balance, the picker open, an added column, sales orders with a period.
-- [ ] Commit: `Sales lists: sort, columns, and period`
+- [x] Invoices, sales orders, customer payments, credit notes, deposits: registry, SQL sort keys, period, templates.
+- [x] Tests `tests/test_list_screens.py`: each list sorts across pages, adds and hides a column, period filter.
+- [x] Screenshots: invoices sorted by balance, the picker open, an added column, sales orders with a period.
+- [x] Commit: `Sales lists: sort, columns, and period`
 
 ## Task 4: Purchasing lists and contacts
 - [ ] Bills, purchase orders, vendor payments, vendor credits, vendors, customers.
