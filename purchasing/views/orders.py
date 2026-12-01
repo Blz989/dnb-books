@@ -2,7 +2,6 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404
@@ -14,7 +13,7 @@ from django.views.decorators.http import require_POST
 from contacts.models import Vendor
 from items.errors import StockError
 from ledger.errors import PostingError
-from sales.models import DocStatus, OrderStatus, SalesOrder
+from sales.models import OrderStatus, SalesOrder
 
 from .. import lists
 from ..balances import bill_total, po_line_amount, po_total
@@ -23,7 +22,7 @@ from ..forms import PurchaseOrderHeaderForm
 from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 
-from ..models import PurchaseOrder, PurchaseOrderAllocation, PurchaseOrderLine
+from ..models import PurchaseOrder, PurchaseOrderAllocation
 from ..posting.deletion import delete_po, po_delete_blocker
 from ..posting.orders import (
     POLineSpec, billed_quantity, close_po, create_drop_ship_pos, create_po, drop_ship_candidates, po_remaining,

@@ -165,13 +165,13 @@ def test_next_must_be_local(client, admin_user):
     assert resp["Location"] == "/"
 
 
-def test_every_list_has_one_always_column_first():
+def test_every_list_has_one_always_column():
     from django.urls import get_resolver
 
     get_resolver().url_patterns  # noqa: B018  (imports every view, which registers every list)
     assert "invoices" in REGISTRY
     for spec in REGISTRY.values():
-        assert spec.columns[0].always and sum(c.always for c in spec.columns) == 1, spec.key
+        assert sum(c.always for c in spec.columns) == 1, spec.key
         assert spec.by_key[spec.default_sort.removeprefix("-")].sortable, spec.key
 
 

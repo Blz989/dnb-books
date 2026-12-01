@@ -2,7 +2,6 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
@@ -22,7 +21,7 @@ from .. import lists
 from ..balances import credit_total, vendor_credit_unapplied
 from ..errors import PurchasingError
 from ..forms import VendorCreditHeaderForm
-from ..models import VendorCredit, VendorCreditKind
+from ..models import VendorCredit
 from ..posting.credits import (
     AllowanceLineSpec, ReturnLineSpec, apply_vendor_credit, create_allowance_credit, create_return_credit,
     void_vendor_credit,

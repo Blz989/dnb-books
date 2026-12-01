@@ -16,7 +16,8 @@ from django.views.decorators.http import require_POST
 from ledger.forms import AsOfForm
 from ledger.views import _data, _today, _wants_csv
 
-from . import csv_export, reports
+from . import csv_export, lists, reports
+from core.listing import Table, period_filter
 from core.roles import require_admin
 from ledger.errors import PostingError
 from ledger.models import Account, AccountType
@@ -99,22 +100,25 @@ def item_list(request):
     if not show_inactive:
         items = items.filter(is_active=True)
 
-    page = Paginator(items, PAGE_SIZE).get_page(request.GET.get("page"))
-    totals = reports.item_totals([i.pk for i in page.object_list])
+    all_totals = reports.item_totals()
+    zero = (0, Decimal("0.00"))
+    # Non-stock items have no quantity or value; they sort after every stock item.
+    table = Table(request, lists.ITEMS, items, page_size=PAGE_SIZE, row_keys={
+        "on_hand": lambda i: all_totals.get(i.pk, zero)[0] if i.is_stock else None,
+        "value": lambda i: all_totals.get(i.pk, zero)[1] if i.is_stock else None,
+    })
+    page = table.page
     unit_costs = current_unit_costs(page.object_list)
     rows = []
     for item in page.object_list:
-        quantity, value = totals.get(item.pk, (0, Decimal("0.00")))
+        quantity, value = all_totals.get(item.pk, zero)
         rows.append({"item": item, "quantity": quantity, "value": value, "unit_cost": unit_costs.get(item.pk)})
 
-    all_totals = reports.item_totals()
     active = Item.objects.filter(is_active=True)
     below_zero = reports.negative_item_count()
-    query = request.GET.copy()
-    query.pop("page", None)
     return render(request, "items/item_list.html", {
-        "rows": rows, "page": page, "nav_active": "items", "q": q, "category": category, "type": kind,
-        "show_inactive": show_inactive, "categories": Category.objects.all(), "querystring": query.urlencode(),
+        "rows": rows, "page": page, "table": table, "nav_active": "items", "q": q, "category": category, "type": kind,
+        "show_inactive": show_inactive, "categories": Category.objects.all(), "querystring": table.querystring,
         "stock_value": sum((v for _, v in all_totals.values()), Decimal("0.00")),
         "stock_count": active.filter(item_type=ItemType.STOCK).count(),
         "non_stock_count": active.filter(item_type=ItemType.NON_STOCK).count(),
@@ -381,9 +385,11 @@ def _item_or_none(sku: str):
 def adjustment_list(request):
     movements = StockMovement.objects.filter(
         kind__in=[MovementKind.ADJUSTMENT, MovementKind.VALUE_ADJUSTMENT]
-    ).select_related("item", "journal_entry", "created_by").order_by("-date", "-id")
-    page = Paginator(movements, PAGE_SIZE).get_page(request.GET.get("page"))
-    return render(request, "items/adjustment_list.html", {"page": page, "nav_active": "adjustments"})
+    ).select_related("item", "journal_entry", "created_by")
+    movements, period_form = period_filter(request, movements)
+    table = Table(request, lists.ADJUSTMENTS, movements, page_size=PAGE_SIZE)
+    return render(request, "items/adjustment_list.html", {
+        "page": table.page, "table": table, "period_form": period_form, "nav_active": "adjustments"})
 
 
 @login_required

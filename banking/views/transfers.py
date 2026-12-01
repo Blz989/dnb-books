@@ -1,17 +1,17 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from core.roles import is_admin, require_admin
+from core.listing import Table, period_filter
+from core.roles import require_admin
 from ledger.errors import PostingError
 
+from .. import lists
 from ..forms import TransferForm
 from ..inbox import InboxError
-from ..models import AccountKind, BankAccount, BankTransaction, Transfer, TransferKind, TransferStatus, TxnStatus
+from ..models import AccountKind, BankTransaction, Transfer, TransferKind, TransferStatus, TxnStatus
 from ..transfers import TransferError, create_transfer, void_transfer
 from . import common
 
@@ -21,9 +21,11 @@ PAGE_SIZE = 50
 
 @login_required
 def transfer_list(request):
-    page = Paginator(Transfer.objects.select_related("from_account__ledger_account", "to_account__ledger_account"),
-                     PAGE_SIZE).get_page(request.GET.get("page"))
-    return render(request, "banking/transfers.html", {"page": page, "nav_active": "transfers"})
+    transfers, period_form = period_filter(request, Transfer.objects.select_related(
+        "from_account__ledger_account", "to_account__ledger_account", "created_by"))
+    table = Table(request, lists.TRANSFERS, transfers, page_size=PAGE_SIZE)
+    return render(request, "banking/transfers.html", {
+        "page": table.page, "table": table, "period_form": period_form, "nav_active": "transfers"})
 
 
 def _initial_from_txn(txn: BankTransaction) -> dict:

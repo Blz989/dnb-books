@@ -59,8 +59,8 @@ Reports with a single "As of" date (balance sheet, aging, open invoices, balance
 | Purchase orders | yes | Order, Vendor, Date, Expected, Status, Total, Units left to bill | Created by |
 | Vendor payments | yes | Payment, Vendor, Date, Method, Paid from, Amount, Unapplied, Status | Check number, Reference, Created by |
 | Vendor credits | yes | Credit, Vendor, Date, Kind, Total, Unapplied, Status | Reason, Created by |
-| Customers | no | Customer, Contact, Terms, Balance | Email, Phone, Resale certificate |
-| Vendors | no | Vendor, Contact, Terms, 1099, Balance | Email, Phone, Default expense account |
+| Customers | no | Customer, Contact, Terms, Balance, Status | Email, Phone, Resale certificate |
+| Vendors | no | Vendor, Contact, Terms, 1099, Balance, Status | Email, Phone, Default expense account |
 | Items | no | SKU, Name, Category, Type, On hand, Unit cost, Value | Sale price, Purchase cost, Unit, Vendor part number, Reorder point |
 | Journal entries | yes (has From and To today) | Date, Entry, Reference, Memo, Source, Status, Amount | Created by, Posted by |
 | Inventory adjustments | yes | Date, SKU, Kind, Quantity, Value, Reason, Entry, User | Item name |
@@ -77,16 +77,19 @@ Not in this batch: the bank inbox (a work queue with its own actions), the bank 
 - Changing the sort goes back to page 1. Search, filters, and period are kept.
 - Each list remembers the user's last sort, saved with the column choices. Each list's default sort is its current order (newest first for documents, by name for contacts, by SKU for items).
 - Totals, balances, and unapplied amounts sort by a database sum. The amounts shown are still the exact amounts from the existing balance math.
-- Not sortable (heading is plain text): Units left to invoice, Units left to bill, and Days overdue sorts by due date.
+- Not sortable (heading is plain text): Units left to invoice, Units left to bill, Days overdue (sort by Due instead), the Status tag column on invoices and bills, and Unit cost on items (it is worked out from every stock movement).
+- Balance, Amount paid, and Unapplied sort a void document as 0 (blank for Amount paid), the way the screen shows it.
+- Customer and vendor Balance, and item On hand and Value, sort over the values the page already works out for every row. Non-stock items sort after stock items.
 - An unknown or hidden sort column falls back to the list's default sort.
 
 ### 2.3 Column picker
 - A "Columns" button at the top right of each list opens a panel with a checkbox for every column, in the list's order.
-- The first column (the document number, name, or SKU; on journal entries the Entry column) is always shown. Its box is checked and disabled.
+- The identifying column (the document number, name, or SKU; Entry on journal entries; SKU on adjustments) is always shown. Its box is checked and disabled.
 - Save applies the choice and returns to the same list, with the same filters and page. "Reset to default" goes back to the default columns and sort.
 - Saved per user, per list, in the database. Another user's choice never changes yours.
 - A column key that no longer exists is ignored, so a later change to a list can't break a saved choice.
 - Column order is fixed. Reordering columns is not in this batch.
+- List cells stay on one line (journal Memo and Reference wrap). A table wider than the screen scrolls sideways inside its card; the page itself never scrolls sideways.
 
 ### 2.4 Messages
 - Picker with nothing changed and saved: no message, just return.

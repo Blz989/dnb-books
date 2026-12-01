@@ -66,10 +66,10 @@ def save_columns(request, key)     # POST; "Columns saved." / "Columns reset to 
 - [x] Commit: `Purchasing and contact lists: sort, columns, and period`
 
 ## Task 5: Items, journal entries, adjustments, transfers
-- [ ] Items (Python sort for On hand and Value, which are already computed for every item), journal entries, inventory adjustments, transfers.
-- [ ] Tests in `tests/test_list_screens.py`.
-- [ ] Screenshots: items sorted by value, journal entries with Last month.
-- [ ] Commit: `Item, journal, adjustment, and transfer lists: sort, columns, and period`
+- [x] Items (Python sort for On hand and Value, which are already computed for every item), journal entries, inventory adjustments, transfers.
+- [x] Tests in `tests/test_list_screens.py`.
+- [x] Screenshots: items sorted by value, journal entries with Last month.
+- [x] Commit: `Item, journal, adjustment, and transfer lists: sort, columns, and period`
 
 ## Task 6: Docs and PR
 - [ ] README rows and Status line. CLAUDE.md Source of truth.

@@ -21,6 +21,10 @@ LISTS = {
     "vendor_credits": ("/purchasing/credits/", True),
     "vendors": ("/vendors/", False),
     "customers": ("/customers/", False),
+    "items": ("/items/", False),
+    "journal_entries": ("/books/journal/", True),
+    "adjustments": ("/items/adjustments/", True),
+    "transfers": ("/banking/transfers/", True),
 }
 
 
@@ -35,7 +39,27 @@ def _cells(html):
 def seeded(db):
     get_resolver().url_patterns  # noqa: B018  (imports every view, which registers every list)
     call_command("seed_demo", verbosity=0)
-    return get_user_model().objects.get(username="demo")
+    user = get_user_model().objects.get(username="demo")
+    _a_transfer(user)  # the demo data has none
+    return user
+
+
+def _a_transfer(user):
+    from datetime import date
+    from decimal import Decimal
+
+    from banking.models import AccountKind, BankAccount, TransferKind
+    from banking.transfers import create_transfer
+    from ledger.models import Account
+
+    def bank(number, kind):
+        acct = Account.objects.get(number=number)
+        return BankAccount.objects.filter(ledger_account=acct).first() or BankAccount.objects.create(
+            ledger_account=acct, kind=kind, mask=number)
+
+    create_transfer(date=date(2026, 11, 20), from_account=bank("1000", AccountKind.CHECKING),
+                    to_account=bank("2100", AccountKind.CARD), amount=Decimal("150.00"), kind=TransferKind.CARD_PAYOFF,
+                    user=user)
 
 
 def test_every_list(client, seeded):

@@ -2,32 +2,33 @@
 {% block title %}Adjustments{% endblock %}
 {% block page_title %}Adjustments{% endblock %}
 {% block page_subtitle %}<div class="sub">Quantity and value adjustments, newest first</div>{% endblock %}
-{% block page_actions %}<a class="btn primary" href="{% url 'items:adjust' %}">+ New adjustment</a>{% endblock %}
+{% block page_actions %}{% include "core/_list_columns.html" %}<a class="btn primary" href="{% url 'items:adjust' %}">+ New adjustment</a>{% endblock %}
 {% block content %}
 <div class="card">
-<table class="data">
-  <thead><tr><th>Date</th><th>SKU</th><th>Kind</th><th class="num">Quantity</th><th class="num">Value</th><th>Reason</th><th>Entry</th><th>User</th>{% if is_admin %}<th></th>{% endif %}</tr></thead>
+<form method="get" class="filters">
+  {% include "core/_period_filter.html" %}
+  <button type="submit" class="btn primary">Search</button>
+</form>
+<div class="table-scroll"><table class="data list">
+  {% if is_admin %}{% include "core/_list_head.html" with trail="Void" %}{% else %}{% include "core/_list_head.html" %}{% endif %}
   <tbody>
-  {% for m in page.object_list %}
+  {% for m in page.object_list %}{% with s=table.show %}
     <tr{% if m.voided %} style="text-decoration: line-through"{% endif %}>
-      <td>{{ m.date|date:"Y-m-d" }}</td>
+      {% if s.date %}<td>{{ m.date|date:"Y-m-d" }}</td>{% endif %}
       <td><a class="sku" href="{% url 'items:detail' m.item.sku %}">{{ m.item.sku }}</a></td>
-      <td>{{ m.get_kind_display }}{% if m.voided %} <span class="tag ns">Voided</span>{% endif %}</td>
-      <td class="num{% if m.quantity < 0 %} neg{% endif %}">{{ m.quantity }}</td>
-      <td class="num{% if m.total_cost < 0 %} neg{% endif %}">{{ m.total_cost|floatformat:"2g" }}</td>
-      <td>{{ m.reason }}</td>
-      <td>{% if m.journal_entry %}<a href="{% url 'books:journal-detail' m.journal_entry.pk %}">{{ m.journal_entry.display_number }}</a>{% else %}<span class="dash">—</span>{% endif %}</td>
-      <td>{{ m.created_by.get_username }}</td>
+      {% if s.kind %}<td>{{ m.get_kind_display }}{% if m.voided %} <span class="tag ns">Voided</span>{% endif %}</td>{% endif %}
+      {% if s.quantity %}<td class="num{% if m.quantity < 0 %} neg{% endif %}">{{ m.quantity }}</td>{% endif %}
+      {% if s.value %}<td class="num{% if m.total_cost < 0 %} neg{% endif %}">{{ m.total_cost|floatformat:"2g" }}</td>{% endif %}
+      {% if s.reason %}<td>{{ m.reason }}</td>{% endif %}
+      {% if s.entry %}<td>{% if m.journal_entry %}<a href="{% url 'books:journal-detail' m.journal_entry.pk %}">{{ m.journal_entry.display_number }}</a>{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
+      {% if s.user %}<td>{{ m.created_by.get_username }}</td>{% endif %}
+      {% if s.item_name %}<td>{{ m.item.name }}</td>{% endif %}
       {% if is_admin %}<td>{% if not m.voided %}{% if m.owner_label %}<span class="dash" title="Void or edit the document instead">via {{ m.owner_label }}</span>{% else %}<a href="{% url 'items:void-movement' m.pk %}">Void</a>{% endif %}{% endif %}</td>{% endif %}
-    </tr>
-  {% empty %}<tr><td colspan="9" class="empty">No adjustments yet.</td></tr>
+    </tr>{% endwith %}
+  {% empty %}<tr><td colspan="{% if is_admin %}{{ table.colspan|add:1 }}{% else %}{{ table.colspan }}{% endif %}" class="empty">No adjustments yet.</td></tr>
   {% endfor %}
   </tbody>
-</table>
-<div class="foot">
-  <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
-  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Prev</a>{% else %}← Prev{% endif %} ·
-    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next →</a>{% else %}Next →{% endif %}</span>
-</div>
+</table></div>
+{% include "core/_list_foot.html" %}
 </div>
 {% endblock %}
