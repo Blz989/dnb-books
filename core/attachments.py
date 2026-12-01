@@ -3,8 +3,9 @@ from dataclasses import dataclass
 
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
+from django.utils import timezone
 
-from .models import Attachment
+from .models import Attachment, AttachmentSource
 from .roles import is_admin
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -55,12 +56,22 @@ def sniff(head: bytes) -> str | None:
     return None
 
 
-def for_object(obj):
+def _all_for(obj):
     return Attachment.objects.filter(
         content_type=ContentType.objects.get_for_model(obj), object_id=obj.pk).select_related("uploaded_by")
 
 
-def add(obj, upload, *, user) -> Attachment:
+def for_object(obj):
+    """Files on a record that haven't been removed."""
+    return _all_for(obj).filter(removed_at__isnull=True)
+
+
+def removed_for(obj):
+    return _all_for(obj).filter(removed_at__isnull=False).select_related("removed_by").order_by("-removed_at")
+
+
+def check(upload) -> str:
+    """The checked content type of an upload, or AttachmentError with the message to show."""
     if upload is None or not upload.size:
         raise AttachmentError("Choose a file to add.")
     if upload.size > MAX_BYTES:
@@ -70,15 +81,31 @@ def add(obj, upload, *, user) -> Attachment:
     upload.seek(0)
     if mime is None:
         raise AttachmentError("Only PDF, PNG, and JPEG files can be added.")
+    return mime
+
+
+def store(obj, upload, *, user, source=AttachmentSource.APP, link=None) -> Attachment:
+    """Save a checked upload. obj may be None: a file held by an upload link until its change is confirmed."""
+    mime = check(upload)
     name = (upload.name or "file").replace("\\", "/").rsplit("/", 1)[-1][:255]
     return Attachment.objects.create(
-        content_type=ContentType.objects.get_for_model(obj), object_id=obj.pk, file=upload, name=name,
-        size=upload.size, mime=mime, uploaded_by=user)
+        content_type=ContentType.objects.get_for_model(obj) if obj is not None else None,
+        object_id=obj.pk if obj is not None else None, file=upload, name=name, size=upload.size, mime=mime,
+        uploaded_by=user, source=source, upload_link=link)
 
 
-def remove(attachment: Attachment, *, user) -> None:
+def add(obj, upload, *, user) -> Attachment:
+    return store(obj, upload, user=user)
+
+
+def remove(attachment: Attachment, *, user, reason: str) -> None:
+    """Mark a file removed. It leaves the panel and stays on disk and in backups."""
     if not is_admin(user):
         raise AttachmentError("Only an admin can remove an attachment.")
-    stored = attachment.file
-    attachment.delete()
-    stored.delete(save=False)
+    reason = (reason or "").strip()
+    if not reason:
+        raise AttachmentError("Enter a reason for removing this file.")
+    attachment.removed_at = timezone.now()
+    attachment.removed_by = user
+    attachment.removed_reason = reason[:200]
+    attachment.save(update_fields=["removed_at", "removed_by", "removed_reason"])

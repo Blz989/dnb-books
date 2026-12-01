@@ -39,6 +39,8 @@ def add(request, kind, pk):
 @login_required
 def open_file(request, pk):
     a = get_object_or_404(Attachment, pk=pk)
+    if a.removed_at and not is_admin(request.user):
+        raise Http404("No such file.")
     try:
         handle = a.file.open("rb")
     except FileNotFoundError:
@@ -50,12 +52,16 @@ def open_file(request, pk):
 
 @login_required
 def remove(request, pk):
-    a = get_object_or_404(Attachment, pk=pk)
+    a = get_object_or_404(Attachment, pk=pk, removed_at__isnull=True, object_id__isnull=False)
     if not is_admin(request.user):
         raise PermissionDenied("Only an admin can remove an attachment.")
+    context = {"attachment": a, "next": _next(request), "reason": "", "error": ""}
     if request.method == "POST":
-        name = a.name
-        attachments.remove(a, user=request.user)
-        messages.success(request, f"Removed {name}.")
+        try:
+            attachments.remove(a, user=request.user, reason=request.POST.get("reason", ""))
+        except AttachmentError as exc:
+            context.update(error=str(exc), reason=request.POST.get("reason", ""))
+            return render(request, "core/attachment_remove.html", context)
+        messages.success(request, f"Removed {a.name}.")
         return redirect(_next(request))
-    return render(request, "core/attachment_remove.html", {"attachment": a, "next": _next(request)})
+    return render(request, "core/attachment_remove.html", context)

@@ -68,22 +68,35 @@ def test_add_refuses_over_10_mb(vendor, standard_user, monkeypatch):
         attachments.add(vendor, upload(data=PDF + b"x" * 200), user=standard_user)
 
 
-def test_only_admin_removes(vendor, standard_user, admin_user, media):
+def test_only_admin_removes_and_the_file_is_kept(vendor, standard_user, admin_user, media):
+    # Changed by the PR #45 port: removing marks the file, with a reason, and never deletes it.
     a = attachments.add(vendor, upload(), user=standard_user)
     with pytest.raises(AttachmentError, match="Only an admin can remove an attachment."):
-        attachments.remove(a, user=standard_user)
+        attachments.remove(a, user=standard_user, reason="Wrong file")
+    with pytest.raises(AttachmentError, match="Enter a reason for removing this file."):
+        attachments.remove(a, user=admin_user, reason="  ")
     path = media / a.file.name
-    attachments.remove(a, user=admin_user)
-    assert not Attachment.objects.exists()
-    assert not path.exists()
+    attachments.remove(a, user=admin_user, reason="Wrong vendor")
+    a.refresh_from_db()
+    assert a.removed_at and a.removed_by == admin_user and a.removed_reason == "Wrong vendor"
+    assert path.exists()
+    assert list(attachments.for_object(vendor)) == []
+    assert list(attachments.removed_for(vendor)) == [a]
 
 
 def test_add_and_remove_are_audited(vendor, admin_user):
     a = attachments.add(vendor, upload("receipt.png", PNG), user=admin_user)
-    attachments.remove(a, user=admin_user)
+    attachments.remove(a, user=admin_user, reason="Duplicate")
     entries = LogEntry.objects.get_for_model(Attachment)
     assert entries.count() == 2
     assert "receipt.png" in str(entries.order_by("timestamp").first().changes)
+    assert "Duplicate" in str(entries.order_by("timestamp").last().changes)
+
+
+def test_source_defaults_to_app(vendor, admin_user):
+    from core.models import AttachmentSource
+
+    assert attachments.add(vendor, upload(), user=admin_user).source == AttachmentSource.APP
 
 
 # ---- views ----
@@ -136,9 +149,34 @@ def test_remove_view_admin_only(client, vendor, standard_user, admin_user):
     assert client.post(url).status_code == 403
     client.force_login(admin_user)
     assert client.get(url).status_code == 200
-    resp = client.post(url, {"next": f"/vendors/{vendor.pk}/"})
+    html = client.post(url, {"next": f"/vendors/{vendor.pk}/", "reason": ""}).content.decode()
+    assert "Enter a reason for removing this file." in html
+    resp = client.post(url, {"next": f"/vendors/{vendor.pk}/", "reason": "Wrong vendor"})
     assert resp.status_code == 302
-    assert not Attachment.objects.exists()
+    assert Attachment.objects.get().removed_reason == "Wrong vendor"
+
+
+def test_removed_files_shown_to_admins_only(client, vendor, standard_user, admin_user):
+    from core.models import AttachmentSource
+
+    a = attachments.add(vendor, upload("old W-9.pdf"), user=admin_user)
+    attachments.remove(a, user=admin_user, reason="Replaced by 2026 form")
+    b = attachments.add(vendor, upload("W-9 2026.pdf"), user=admin_user)
+    Attachment.objects.filter(pk=b.pk).update(source=AttachmentSource.CLAUDE_LINK)
+    client.force_login(standard_user)
+    html = client.get(f"/vendors/{vendor.pk}/").content.decode()
+    assert "W-9 2026.pdf" in html and "From Claude" in html
+    assert "old W-9.pdf" not in html and "Removed files" not in html
+    client.force_login(admin_user)
+    html = client.get(f"/vendors/{vendor.pk}/").content.decode()
+    assert "Removed files (1)" in html and "old W-9.pdf" in html and "Replaced by 2026 form" in html
+
+
+def test_removed_file_cannot_be_removed_again(client, vendor, admin_user):
+    a = attachments.add(vendor, upload(), user=admin_user)
+    attachments.remove(a, user=admin_user, reason="x")
+    client.force_login(admin_user)
+    assert client.get(reverse("attachments:remove", args=[a.pk])).status_code == 404
 
 
 def test_card_on_vendor_page(client, vendor, standard_user, admin_user):
@@ -169,3 +207,13 @@ def test_every_kind_resolves():
     for kind, spec in attachments.KINDS.items():
         assert apps.get_model(spec.model)._meta.label == spec.model
         assert attachments.kind_of(apps.get_model(spec.model)()) == kind
+
+
+def test_removed_file_opens_for_admins_only(client, vendor, standard_user, admin_user):
+    a = attachments.add(vendor, upload(), user=standard_user)
+    attachments.remove(a, user=admin_user, reason="Wrong file")
+    url = reverse("attachments:open", args=[a.pk])
+    client.force_login(standard_user)
+    assert client.get(url).status_code == 404
+    client.force_login(admin_user)
+    assert client.get(url).status_code == 200

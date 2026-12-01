@@ -15,12 +15,12 @@ Added to PR #61; its title becomes "Claude tools, packing slips, and upload link
 - `clean_uploads` deletes only held files of previews that expired unconfirmed.
 
 ## Task 1: Kept removals and the From Claude tag
-- [ ] `core.Attachment`: nullable target (held files), `source`, `upload_link`, `removed_at`, `removed_by`, `removed_reason`; migration.
-- [ ] `remove(attachment, user, reason)`: admin, reason required, marks only. `for_object` returns active files; `removed_for` returns removed ones.
-- [ ] Panel: From Claude tag; Removed files (n) for admins; remove page asks for the reason.
-- [ ] Tests updated in `tests/test_attachments.py` for the new removal rule, plus new ones.
-- [ ] Screenshots: panel with a From Claude file and Removed files (admin), remove page with the reason error.
-- [ ] Commit: `Attachments: removing keeps the file and needs a reason; From Claude tag`
+- [x] `core.Attachment`: nullable target (held files), `source`, `upload_link`, `removed_at`, `removed_by`, `removed_reason`; migration.
+- [x] `remove(attachment, user, reason)`: admin, reason required, marks only. `for_object` returns active files; `removed_for` returns removed ones.
+- [x] Panel: From Claude tag; Removed files (n) for admins; remove page asks for the reason.
+- [x] Tests updated in `tests/test_attachments.py` for the new removal rule, plus new ones.
+- [x] Screenshots: panel with a From Claude file and Removed files (admin), remove page with the reason error.
+- [x] Commit: `Attachments: removing keeps the file and needs a reason; From Claude tag`
 
 ## Task 2: Upload links
 - [ ] `core.UploadLink`, `core/upload_links.py` (make, url, problem, resolve target, heading, attach held, clean expired), link page and URL, `clean_uploads` command and daily scheduler job, `DNB_APP_URL` setting and `.env.example`.
