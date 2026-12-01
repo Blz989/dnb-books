@@ -14,7 +14,7 @@
     <label><span><input type="checkbox" name="overdue" value="1"{% if overdue %} checked{% endif %}> Overdue only</span></label>
     <button type="submit" class="btn primary">Search</button>
   </form>
-  <table class="data">
+  <div class="table-scroll"><table class="data list">
     {% include "core/_list_head.html" %}
     <tbody>
     {% for r in rows %}{% with i=r.invoice s=table.show %}
@@ -35,7 +35,7 @@
     {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">No invoices match.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% include "core/_list_foot.html" %}
 </div>
 {% endblock %}

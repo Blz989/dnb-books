@@ -11,7 +11,7 @@
     {% include "core/_period_filter.html" %}
     <button type="submit" class="btn primary">Search</button>
   </form>
-  <table class="data">
+  <div class="table-scroll"><table class="data list">
     {% include "core/_list_head.html" %}
     <tbody>
     {% for r in rows %}{% with n=r.note s=table.show %}
@@ -28,7 +28,7 @@
     {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">No credit notes yet.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% include "core/_list_foot.html" %}
 </div>
 {% endblock %}

@@ -12,12 +12,14 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contacts.models import Vendor
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import NegativeStockWarning, StockError
 from ledger.errors import PostingError
 from sales.forms import VoidDocForm
 from sales.models import DocStatus, OrderStatus
 
+from .. import lists
 from ..balances import bill_applied, bill_balance, bill_total, bills_with_balances
 from ..errors import PurchasingError
 from ..forms import BillAdjustmentForm, BillFromPOForm, BillHeaderForm
@@ -63,18 +65,20 @@ def bill_list(request):
     overdue = request.GET.get("overdue") == "1"
     if overdue:
         bills = bills.filter(status=DocStatus.OPEN, due_date__lt=_today())
-    page = Paginator(bills, PAGE_SIZE).get_page(request.GET.get("page"))
+    bills, period_form = period_filter(request, bills)
+    table = Table(request, lists.BILLS, bills.select_related("purchase_order", "created_by"), page_size=PAGE_SIZE)
+    today = _today()
     rows = []
-    for bill in page:
-        balance = bill_balance(bill)
+    for bill in table.page:
+        total, balance = bill_total(bill), bill_balance(bill)
+        late = bill.status == DocStatus.OPEN and balance > 0 and bill.due_date < today
         rows.append({
-            "bill": bill, "total": bill_total(bill), "balance": balance,
-            "overdue": bill.status == DocStatus.OPEN and balance > 0 and bill.due_date < _today(),
+            "bill": bill, "total": total, "balance": balance, "paid": total - balance if bill.status != DocStatus.VOID else None,
+            "overdue": late, "days_overdue": (today - bill.due_date).days if late else None,
         })
-    qs = "&".join(f"{k}={v}" for k, v in (("status", status), ("vendor", vendor), ("q", q), ("overdue", "1" if overdue else "")) if v)
     return render(request, "purchasing/bill_list.html", {
-        "rows": rows, "page": page, "status": status, "vendor": vendor, "q": q, "overdue": overdue,
-        "querystring": qs, "vendors": Vendor.objects.all(), "nav_active": "bills",
+        "rows": rows, "table": table, "page": table.page, "querystring": table.querystring, "period_form": period_form,
+        "status": status, "vendor": vendor, "q": q, "overdue": overdue, "vendors": Vendor.objects.all(), "nav_active": "bills",
     })
 
 

@@ -11,12 +11,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from contacts.models import Vendor
+from core.listing import Table, period_filter
 from core.roles import is_admin
 from items.errors import NegativeStockWarning, StockError
 from items.models import Item
 from ledger.errors import PostingError
 from sales.models import DocStatus
 
+from .. import lists
 from ..balances import credit_total, vendor_credit_unapplied
 from ..errors import PurchasingError
 from ..forms import VendorCreditHeaderForm
@@ -54,11 +56,12 @@ def credit_list(request):
     q = request.GET.get("q", "").strip()
     if q:
         credits = credits.filter(Q(number__icontains=q) | Q(vendor__name__icontains=q))
-    page = Paginator(credits, PAGE_SIZE).get_page(request.GET.get("page"))
-    rows = [{"credit": c, "total": credit_total(c), "unapplied": vendor_credit_unapplied(c)} for c in page]
-    qs = "&".join(f"{k}={request.GET[k]}" for k in ("vendor", "q") if request.GET.get(k))
+    credits, period_form = period_filter(request, credits)
+    table = Table(request, lists.VENDOR_CREDITS, credits.select_related("created_by"), page_size=PAGE_SIZE)
+    rows = [{"credit": c, "total": credit_total(c), "unapplied": vendor_credit_unapplied(c)} for c in table.page]
     return render(request, "purchasing/credit_list.html", {
-        "rows": rows, "page": page, "vendor": vendor, "q": q, "querystring": qs, "vendors": Vendor.objects.all(),
+        "rows": rows, "table": table, "page": table.page, "period_form": period_form, "vendor": vendor, "q": q,
+        "querystring": table.querystring, "vendors": Vendor.objects.all(),
         "nav_active": "vendor-credits",
     })
 

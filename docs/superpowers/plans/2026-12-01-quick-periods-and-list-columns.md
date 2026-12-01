@@ -60,10 +60,10 @@ def save_columns(request, key)     # POST; "Columns saved." / "Columns reset to 
 - [x] Commit: `Sales lists: sort, columns, and period`
 
 ## Task 4: Purchasing lists and contacts
-- [ ] Bills, purchase orders, vendor payments, vendor credits, vendors, customers.
-- [ ] Tests in `tests/test_list_screens.py`.
-- [ ] Screenshots: bills with added columns, vendors sorted by balance.
-- [ ] Commit: `Purchasing and contact lists: sort, columns, and period`
+- [x] Bills, purchase orders, vendor payments, vendor credits, vendors, customers.
+- [x] Tests in `tests/test_list_screens.py`.
+- [x] Screenshots: bills with added columns, vendors sorted by balance.
+- [x] Commit: `Purchasing and contact lists: sort, columns, and period`
 
 ## Task 5: Items, journal entries, adjustments, transfers
 - [ ] Items (Python sort for On hand and Value, which are already computed for every item), journal entries, inventory adjustments, transfers.

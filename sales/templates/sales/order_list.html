@@ -15,7 +15,7 @@
   <form method="get" action="{% url 'purchasing:drop-ship-po-multi' %}" id="drop-ship-form">
   <div class="bulk"><button type="submit" class="btn">Create drop-ship PO</button> <span class="help">Check the orders to buy their drop-ship lines on one purchase order per vendor.</span></div>
   </form>
-  <table class="data">
+  <div class="table-scroll"><table class="data list">
     {% include "core/_list_head.html" with lead="Select" %}
     <tbody>
     {% for r in rows %}{% with o=r.order s=table.show %}
@@ -31,7 +31,7 @@
     {% empty %}<tr><td colspan="{{ table.colspan|add:1 }}" class="empty">No sales orders yet.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% include "core/_list_foot.html" %}
 </div>
 {% endblock %}

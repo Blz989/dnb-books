@@ -1,4 +1,5 @@
 from datetime import timedelta
+from core.listing import Table
 from core.urlnumbers import encode
 from decimal import Decimal
 
@@ -15,6 +16,7 @@ from django.views.decorators.http import require_POST
 from contacts.models import Vendor
 from sales.models import DocStatus
 
+from .. import lists
 from ..balances import (
     bill_balance, bills_with_balances, vendor_balance, vendor_credit_unapplied, vendor_payment_unapplied,
 )
@@ -53,17 +55,18 @@ def vendor_list(request):
     show_inactive = request.GET.get("inactive") == "1"
     if not show_inactive:
         vendors = vendors.filter(is_active=True)
-    page = Paginator(vendors, PAGE_SIZE).get_page(request.GET.get("page"))
     today = timezone.localdate()
     balances = {r.vendor.pk: r.balance for r in reports.vendor_balances()}
     overdue = {r.bill.vendor_id for r in reports.bills_due(today - timedelta(days=1), today)}
+    table = Table(request, lists.VENDORS, vendors.select_related("default_expense_account"), page_size=PAGE_SIZE,
+                  row_keys={"balance": lambda v: balances.get(v.pk, Decimal("0.00"))})
     rows = [
         {"vendor": v, "balance": balances.get(v.pk, Decimal("0.00")), "overdue": v.pk in overdue}
-        for v in page
+        for v in table.page
     ]
-    querystring = "&".join(f"{k}={v}" for k, v in (("q", q), ("inactive", "1" if show_inactive else "")) if v)
     return render(request, "purchasing/vendor_list.html", {
-        "rows": rows, "page": page, "q": q, "show_inactive": show_inactive, "querystring": querystring,
+        "rows": rows, "table": table, "page": table.page, "q": q, "show_inactive": show_inactive,
+        "querystring": table.querystring,
         "nav_active": "vendors",
     })
 

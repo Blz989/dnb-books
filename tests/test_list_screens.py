@@ -15,6 +15,12 @@ LISTS = {
     "customer_payments": ("/sales/payments/", True),
     "credit_notes": ("/sales/credits/", True),
     "deposits": ("/sales/deposits/", True),
+    "bills": ("/purchasing/bills/", True),
+    "purchase_orders": ("/purchasing/orders/", True),
+    "vendor_payments": ("/purchasing/payments/", True),
+    "vendor_credits": ("/purchasing/credits/", True),
+    "vendors": ("/vendors/", False),
+    "customers": ("/customers/", False),
 }
 
 
