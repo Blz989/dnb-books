@@ -217,7 +217,20 @@ def get_invoice(user, number: str) -> dict:
                    "price": fmt(l.price), "amount": fmt(l.amount), "ships": l.get_fulfillment_display()}
                   for l in inv.lines.select_related("item") if not l.is_adjustment],
         **invoice_totals(inv), "payments": apps, "credits": credits, "balance": fmt(invoice_balance(inv)),
+        "attachments": attachment_list(inv),
     }
+
+
+def attachment_list(record) -> list[dict]:
+    """Files on a record that haven't been removed. Claude sees names, not contents."""
+    from core.attachments import for_object
+    from core.templatetags.attachments import filesize
+
+    kinds = {"application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG"}
+    return [{"name": a.name, "type": kinds.get(a.mime, a.mime), "size": filesize(a.size),
+             "uploaded_at": timezone.localtime(a.uploaded_at).isoformat(timespec="minutes"),
+             "uploaded_by": a.uploaded_by.get_username(), "source": a.get_source_display()}
+            for a in for_object(record)]
 
 
 def invoice_totals(inv) -> dict:
@@ -291,6 +304,7 @@ def get_bill(user, number: str) -> dict:
         "expense_lines": [{"account": str(l.account), "description": l.description, "amount": fmt(l.amount)}
                           for l in b.expense_lines.select_related("account") if not l.is_adjustment],
         **bill_totals(b), "payments": pays, "credits": credits, "balance": fmt(bill_balance(b)),
+        "attachments": attachment_list(b),
     }
 
 

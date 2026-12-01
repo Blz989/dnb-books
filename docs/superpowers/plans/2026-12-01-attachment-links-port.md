@@ -23,11 +23,11 @@ Added to PR #61; its title becomes "Claude tools, packing slips, and upload link
 - [x] Commit: `Attachments: removing keeps the file and needs a reason; From Claude tag`
 
 ## Task 2: Upload links
-- [ ] `core.UploadLink`, `core/upload_links.py` (make, url, problem, resolve target, heading, attach held, clean expired), link page and URL, `clean_uploads` command and daily scheduler job, `DNB_APP_URL` setting and `.env.example`.
-- [ ] MCP: links in `create_bill`, `receive_payment`, `pay_bills` previews; confirm attaches held files; `attach_file` tool; attachments in `get_bill` and `get_invoice`; server instructions.
-- [ ] Tests `tests/test_upload_links.py`.
-- [ ] Screenshots: link page for a preview, for an existing bill, after upload, each error.
-- [ ] Commit: `Upload links from Claude`
+- [x] `core.UploadLink`, `core/upload_links.py` (make, url, problem, resolve target, heading, attach held, clean expired), link page and URL, `clean_uploads` command and daily scheduler job, `DNB_APP_URL` setting and `.env.example`.
+- [x] MCP: links in `create_bill`, `receive_payment`, `pay_bills` previews; confirm attaches held files; `attach_file` tool; attachments in `get_bill` and `get_invoice`; server instructions.
+- [x] Tests `tests/test_upload_links.py`.
+- [x] Screenshots: link page for a preview, for an existing bill, after upload, each error.
+- [x] Commit: `Upload links from Claude`
 
 ## Task 3: Docs and PR
 - [ ] README, CLAUDE.md (step 2 and source of truth), PR #61 title and body; close #45 with a comment.
