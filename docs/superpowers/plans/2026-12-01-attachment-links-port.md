@@ -30,6 +30,6 @@ Added to PR #61; its title becomes "Claude tools, packing slips, and upload link
 - [x] Commit: `Upload links from Claude`
 
 ## Task 3: Docs and PR
-- [ ] README, CLAUDE.md (step 2 and source of truth), PR #61 title and body; close #45 with a comment.
-- [ ] Full `uv run pytest -q`.
-- [ ] Commit: `Docs: upload links from Claude`
+- [x] README, CLAUDE.md (step 2 and source of truth), PR #61 title and body; close #45 with a comment.
+- [x] Full `uv run pytest -q`.
+- [x] Commit: `Docs: upload links from Claude`
