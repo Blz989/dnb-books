@@ -21,6 +21,7 @@ urlpatterns = [
     path("backup/", include("backup.urls")),
     path("attachments/", include("core.attachment_urls")),
     path("attach/<str:token>/", link_page, name="attach-link"),
+    path("lists/", include("core.list_urls")),
     path("brand/logo/", sales_logo, name="brand-logo"),
     path("brand/icon-<int:size>.png", brand_icon, name="brand-icon"),
     path("favicon.ico", favicon_ico, name="favicon"),
