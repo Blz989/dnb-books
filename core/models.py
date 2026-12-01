@@ -16,9 +16,16 @@ def attachment_path(instance, filename: str) -> str:
     return f"attachments/{now:%Y}/{now:%m}/{uuid.uuid4().hex}{ext}"
 
 
+class AttachmentSource(models.TextChoices):
+    APP = "APP", "App"
+    CLAUDE_LINK = "CLAUDE_LINK", "From Claude"
+
+
 class Attachment(models.Model):
-    content_type = models.ForeignKey(ContentType, on_delete=models.PROTECT, related_name="+")
-    object_id = models.PositiveIntegerField()
+    """One file on one record. Removing only marks it (who, when, why); the file is never deleted. A file uploaded
+    through an upload link for a preview has no record until the change is confirmed."""
+    content_type = models.ForeignKey(ContentType, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    object_id = models.PositiveIntegerField(null=True, blank=True)
     record = GenericForeignKey("content_type", "object_id")
     file = models.FileField(upload_to=attachment_path, max_length=200)
     name = models.CharField(max_length=255)
@@ -26,6 +33,13 @@ class Attachment(models.Model):
     mime = models.CharField(max_length=50)
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    source = models.CharField(max_length=12, choices=AttachmentSource.choices, default=AttachmentSource.APP)
+    upload_link = models.ForeignKey("UploadLink", null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name="attachments")
+    removed_at = models.DateTimeField(null=True, blank=True)
+    removed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name="+")
+    removed_reason = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["uploaded_at", "id"]
@@ -33,6 +47,19 @@ class Attachment(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class UploadLink(models.Model):
+    """A one-time page for adding files from Claude: for a previewed change, or for an existing record."""
+    token = models.CharField(max_length=64, unique=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    pending_change = models.ForeignKey("mcpserver.PendingChange", null=True, blank=True, on_delete=models.SET_NULL,
+                                       related_name="upload_links")
+    content_type = models.ForeignKey(ContentType, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    object_id = models.PositiveIntegerField(null=True, blank=True)
+    record = GenericForeignKey("content_type", "object_id")
+    created_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
 
 
 auditlog.register(Attachment, exclude_fields=["file"])

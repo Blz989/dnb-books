@@ -31,6 +31,8 @@ from sales.posting.invoices import InvoiceLineSpec, create_invoice, invoice_from
 from sales.posting.orders import remaining
 from sales.posting.receipts import oldest_first, receive_payment
 
+from core import upload_links
+
 from . import adjustments, lookup
 from .models import PendingChange
 from .read import bill_totals, invoice_totals
@@ -369,9 +371,12 @@ OPERATIONS = {
 # Imported here, after everything above is defined, because write_more borrows nothing from this module.
 from .write_more import OPERATIONS as _MORE  # noqa: E402
 from .write_void import GUARDED, OPERATIONS as _VOIDS, require_admin  # noqa: E402
+from .write_gaps import OPERATIONS as _GAPS  # noqa: E402
 
 OPERATIONS.update(_MORE)
 OPERATIONS.update(_VOIDS)
+OPERATIONS.update(_GAPS)
+_NAMED = {"create_recurring_bill", "create_recurring_journal_entry", "pause_recurring", "resume_recurring"}
 
 
 # ---- preview and confirm ----
@@ -410,14 +415,64 @@ def preview(user, operation: str, payload: dict) -> dict:
         number = payload.get("number", "")
         note = (f"Nothing is changed yet. To make this change, call confirm_change with this confirmation_id and "
                 f"confirm_document set to {number}.")
-    elif tool.startswith("save_"):
+    elif tool.startswith("save_") or tool in _NAMED:
         note = "Nothing is saved yet."
     else:
         note = f"Nothing is saved yet. The number {number} is the next free one and may change if someone saves first."
-    return {"preview": summary, "warnings": warnings, "confirmation_id": change.id,
-            "expires_in_minutes": int(EXPIRES.total_seconds() // 60),
-            "next_step": "Show this to the person. Call confirm_change with the confirmation_id only after they agree.",
-            "note": note}
+    result = {"preview": summary, "warnings": warnings, "confirmation_id": change.id,
+              "expires_in_minutes": int(EXPIRES.total_seconds() // 60),
+              "next_step": "Show this to the person. Call confirm_change with the confirmation_id only after they agree.",
+              "note": note}
+    if tool in upload_links.tool_models():
+        if upload_links.enabled():
+            link = upload_links.make_link(user, pending_change=change)
+            result.update(upload_link=upload_links.url(link), upload_link_expires=link.expires_at.isoformat(),
+                          attach_note=f"To attach the bill or receipt, open this link: {upload_links.url(link)}")
+        else:
+            result["attach_note"] = upload_links.LINK_OFF
+    return result
+
+
+def _clock(when) -> str:
+    t = timezone.localtime(when)
+    return f"{t.hour % 12 or 12}:{t:%M} {t:%p}"
+
+
+def _saved(change, number) -> str:
+    """The confirm message. Files held on the preview's upload links join the document here, inside the same
+    transaction as the posting."""
+    model = upload_links.tool_models().get(change.tool)
+    change_links = list(change.upload_links.all()) if model else []
+    if not change_links:
+        return f"Saved {number}."
+    count = upload_links.attach_held(change, model.objects.get(number=number))
+    if count:
+        return f"Saved {number} with {count} file{'s' if count != 1 else ''} attached."
+    until = max(l.expires_at for l in change_links)
+    return f"Saved {number}. No files attached yet; the upload link works until {_clock(until)}."
+
+
+def attach_file(user, document: str) -> dict:
+    """A one-time upload link for a document that already exists. It changes no figures."""
+    from django.apps import apps
+
+    from core.attachments import KINDS
+
+    number = (document or "").strip().upper()
+    record = None
+    for kind in KINDS.values():
+        model = apps.get_model(kind.model)
+        if any(f.name == "number" for f in model._meta.fields):
+            record = model.objects.filter(number__iexact=number).first()
+            if record is not None:
+                break
+    if record is None:
+        raise Refused(f"No document has the number {number}.")
+    if not upload_links.enabled():
+        raise Refused(upload_links.LINK_OFF)
+    link = upload_links.make_link(user, record=record)
+    return {"upload_link": upload_links.url(link), "upload_link_expires": link.expires_at.isoformat(),
+            "note": f"Open this link to attach files to {record.number}."}
 
 
 def confirm(user, confirmation_id: str, confirm_document: str = "") -> dict:
@@ -445,4 +500,5 @@ def confirm(user, confirmation_id: str, confirm_document: str = "") -> dict:
         except (NegativeStockWarning, DuplicateBillWarning) as w:
             raise Refused(CHANGED.format(warning=str(w).removesuffix(" Save anyway?"))) from None
         PendingChange.objects.filter(pk=change.pk).update(document=number)
-    return {"done": f"Saved {number}.", "document": number, "result": summary}
+        done = _saved(change, number)
+    return {"done": done, "document": number, "result": summary}

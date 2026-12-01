@@ -15,6 +15,8 @@ Amounts are strings like "125.00". Dates are YYYY-MM-DD.
 Changes are two steps. A create or save tool only returns a preview and a confirmation_id; nothing is saved.
 Show the preview to the person, and call confirm_change with the confirmation_id only after they say yes.
 A preview expires after 15 minutes.
+Bill and payment previews include an upload link. Give it to the person so they can attach the bill or receipt.
+You can't send files yourself. For a document that already exists, attach_file gives a new link.
 Voids and edits need an admin and the document number typed back in confirm_change. Void a document with its own void tool, never through its journal entry or stock movement. Month close is done in the app."""
 
 

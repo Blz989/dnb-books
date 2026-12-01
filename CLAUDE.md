@@ -12,6 +12,9 @@ Self-hosted replacement for Zoho Books and Zoho Inventory for a small business. 
 - **Adjustments:** spec `docs/superpowers/specs/2026-11-19-document-adjustments-design.md`, plan `docs/superpowers/plans/2026-11-19-document-adjustments.md` (one signed Adjustment on bills and invoices; bill adjustments spread into drop-ship order cost; in review).
 - **Manual backup with progress:** spec `docs/superpowers/specs/2026-11-24-manual-backup-progress-design.md`, plan `docs/superpowers/plans/2026-11-24-manual-backup-progress.md` (Back up now button, progress bar, step timings, slow-upload help; in review).
 - **Books gaps:** spec `docs/superpowers/specs/2026-11-28-books-gaps-design.md`, plan `docs/superpowers/plans/2026-11-28-books-gaps.md` (attachments, sales and purchase reports, recurring bills and journal entries, cash flow statement, bad debt write-off; in review).
+- **Claude tools and packing slips:** spec `docs/superpowers/specs/2026-11-28-claude-tools-and-packing-slips-design.md`, plan `docs/superpowers/plans/2026-11-28-claude-tools-and-packing-slips.md` (in review).
+- **Upload links from Claude and kept removals (ported from PR #45):** spec `docs/superpowers/specs/2026-12-01-attachment-links-port-design.md`, plan `docs/superpowers/plans/2026-12-01-attachment-links-port.md` (in review). PR #45's own spec `2026-11-08-attachments-design.md` is the source for the ported rules and messages; the rest of #45 was dropped.
+- **Before starting new work:** list open PRs and read any that touch the same area.
 - **Done:** Phases 1 to 5a (specs and plans in `docs/superpowers/`, merged), Docker deployment, Order profitability and handling, Phase 5b (Zoho migration and catch-up), shared drop-ship POs.
 
 Read the specs and the current plan before starting. The plan's Global Constraints, Review Focus, and per-task Interfaces blocks are binding. If the plan and spec conflict, or a plan step cannot work as written, stop and ask the owner rather than improvising a different design. Small mechanical fixes to the plan (a wrong import path, a typo in a test) are fine; note them in the PR.
@@ -19,7 +22,7 @@ Read the specs and the current plan before starting. The plan's Global Constrain
 ## How to execute the current plan
 
 1. Work on a new branch from `main` named after the work.
-2. Use the `superpowers:subagent-driven-development` skill to execute the plan task by task, unless the owner chooses inline execution (`superpowers:executing-plans`). Follow TDD as each task's steps describe: failing test, confirm it fails, implement, confirm it passes, commit.
+2. Execute the plan task by task in the session itself. Do not use the superpowers plugin or its skills; it was removed on purpose. (The `docs/superpowers/` folder name is only where specs and plans are kept.) Follow TDD as each task's steps describe: failing test, confirm it fails, implement, confirm it passes, commit.
 3. One commit per task at minimum, using the commit message given in the task.
 4. Tick the plan's checkboxes (`- [ ]` to `- [x]`) as steps complete, and commit that with the task.
 5. Use the finance skills where the plan names them (`finance:journal-entry`, `finance:financial-statements`, `finance:reconciliation`). Record findings in that task's commit body.

@@ -19,6 +19,7 @@ def upcoming_jobs(now):
     ]
     rec_h, rec_m = parse_time(settings.DNB_RECURRING_TIME)
     jobs.append((next_run(now, hour=rec_h, minute=rec_m), "run_recurring"))
+    jobs.append((next_run(now, hour=3, minute=30), "clean_uploads"))  # files held for expired Claude previews
     for entry in settings.DNB_BANK_SYNC_TIMES.split(","):
         if entry.strip():
             hour, minute = parse_time(entry.strip())

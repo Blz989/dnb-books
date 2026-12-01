@@ -5,7 +5,7 @@
   <thead><tr><th>File</th><th class="num">Size</th><th>Added by</th><th>Added</th><th></th></tr></thead>
   <tbody>
   {% for f in files %}
-    <tr><td><a href="{% url 'attachments:open' f.pk %}" target="_blank" rel="noopener">{{ f.name }}</a></td>
+    <tr><td><a href="{% url 'attachments:open' f.pk %}" target="_blank" rel="noopener">{{ f.name }}</a>{% if f.source == "CLAUDE_LINK" %} <span class="tag ns">From Claude</span>{% endif %}</td>
       <td class="num">{{ f.size|filesize }}</td><td>{{ f.uploaded_by.get_username }}</td><td>{{ f.uploaded_at|date:"Y-m-d H:i" }}</td>
       <td>{% if is_admin %}<a class="btn" href="{% url 'attachments:remove' f.pk %}?next={{ next|urlencode }}">Remove</a>{% endif %}</td></tr>
   {% empty %}
@@ -22,4 +22,17 @@
     <span class="sub">PDF, PNG, or JPEG, up to 10 MB.</span>
   </form>
 </div>
+{% if removed %}
+<details class="removed-files"><summary class="body">Removed files ({{ removed|length }})</summary>
+<table class="data">
+  <thead><tr><th>File</th><th>Removed by</th><th>Removed</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for f in removed %}
+    <tr><td><a href="{% url 'attachments:open' f.pk %}" target="_blank" rel="noopener">{{ f.name }}</a></td><td>{{ f.removed_by.get_username }}</td>
+      <td>{{ f.removed_at|date:"Y-m-d H:i" }}</td><td>{{ f.removed_reason }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</details>
+{% endif %}
 </div>
