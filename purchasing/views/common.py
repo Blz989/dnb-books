@@ -44,7 +44,7 @@ def parse_item_rows(rows: list[dict]):
             errors.append(f"Line {n}: more than one item is named {row['sku']}. Pick one from the list.")
             continue
         if item is None:
-            errors.append(f"Line {n}: no item has SKU {row['sku']}.")
+            errors.append(f"Line {n}: no item matches {row['sku']}. Pick one from the list.")
             continue
         try:
             quantity = int(row["quantity"])

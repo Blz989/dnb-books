@@ -32,7 +32,7 @@
         {% if s.days_overdue %}<td class="num">{% if r.days_overdue %}{{ r.days_overdue }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
         {% if s.created_by %}<td>{{ i.created_by.get_username }}</td>{% endif %}
       </tr>{% endwith %}
-    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">No invoices match.</td></tr>
+    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">{% if q or status or customer or overdue or unpaid or period_form.start.value %}No invoices match.{% else %}No invoices yet.{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

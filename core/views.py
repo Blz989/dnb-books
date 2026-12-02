@@ -10,6 +10,7 @@ from banking import status as banking_status
 from core.roles import is_admin
 from handling.periods import due_periods
 from items.models import InventorySettings
+from ledger.models import Account
 from items.reports import item_totals, low_stock
 from purchasing import reports as purchasing_reports
 from purchasing.models import PurchasingSettings
@@ -59,6 +60,7 @@ def home(request):
         "stock_value": stock_value,
         "low_stock_count": len(low_stock()),
         "inventory_unconfigured": is_admin(request.user) and not InventorySettings.load().is_configured,
+        "no_accounts": is_admin(request.user) and not Account.objects.exists(),
         **recurring_home(timezone.now()),
     })
 

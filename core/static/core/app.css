@@ -447,3 +447,13 @@ ul.plain { margin: 0; padding-left: 16px; }
 ul.plain li { margin: 2px 0; }
 .has-error { border-color: var(--error-border) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-border) 35%, transparent); }
 tr.row-error td { background: var(--error-bg); }
+
+
+
+/* UX audit pass 2 */
+.skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; }
+.skip-link:focus { top: 12px; }
+.kpi .note a.inline { text-decoration: underline; }
+.getting-started ol { margin: 6px 0 0; padding-left: 20px; }
+.getting-started li { margin: 3px 0; }
+td.nowrap-auto { white-space: nowrap; }

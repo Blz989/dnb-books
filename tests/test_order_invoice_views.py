@@ -77,7 +77,7 @@ def test_create_order_and_prefill_price(adm, customer, bolt, service):
 def test_order_form_errors_keep_the_rows(adm, customer, bolt):
     r = adm.post("/sales/orders/new/", order_post(customer, ("NOPE", 3, "1.00")))
     page = r.content.decode()
-    assert r.status_code == 200 and "Line 1: no item has SKU NOPE." in page and 'value="NOPE"' in page
+    assert r.status_code == 200 and "Line 1: no item matches NOPE. Pick one from the list." in page and 'value="NOPE"' in page
     r = adm.post("/sales/orders/new/", order_post(customer, ("BOLT", 0, "1.00")))
     assert "Line 1: enter a quantity above zero." in r.content.decode()
     r = adm.post("/sales/orders/new/", order_post(customer, ("BOLT", 1, "1.00", "", "DROP_SHIP", "")))

@@ -69,7 +69,7 @@ def test_sales_line_messages(widget, make_item):
         return parse_rows([{"index": 0, "sku": sku, "quantity": "1", "price": "", "description": "",
                             "fulfillment": "STOCK", "vendor": "", "ref": ""}])[1]
     assert one("Blue Widget") == ["Line 1: more than one item is named Blue Widget. Pick one from the list."]
-    assert one("NOPE") == ["Line 1: no item has SKU NOPE."]
+    assert one("NOPE") == ["Line 1: no item matches NOPE. Pick one from the list."]
 
 
 def test_search_returns_sale_price(adm, widget):
@@ -276,3 +276,40 @@ def test_month_close_shows_readiness(seeded):
 
 def test_base_loads_form_errors_script(adm, db):
     assert "core/form_errors.js" in adm.get("/").content.decode()
+
+
+# ---- pass 2, tables and wording ----
+
+def test_skip_link_and_main_target(adm, db):
+    html = adm.get("/").content.decode()
+    assert '<a class="skip-link" href="#main">Skip to content</a>' in html and '<main id="main" tabindex="-1">' in html
+
+
+def test_empty_lists_say_yet(adm, sales_settings, inv_settings):
+    assert "No invoices yet." in adm.get("/sales/invoices/").content.decode()
+    assert "No invoices match." in adm.get("/sales/invoices/", {"q": "zzz"}).content.decode()
+    assert "No items yet." in adm.get("/items/").content.decode()
+
+
+def test_vendor_balances_empty_message(adm, purchasing_settings):
+    assert "Nothing is owed to vendors on this date." in adm.get("/reports/vendor-balances/").content.decode()
+
+
+def test_labels(adm, db):
+    assert "<h1>Payments received</h1>" in adm.get("/sales/payments/").content.decode()
+    assert ">Save customer</button>" in adm.get("/customers/new/").content.decode()
+    assert ">Save vendor</button>" in adm.get("/vendors/new/").content.decode()
+
+
+def test_never_reconciled_and_return_to_vendor(seeded):
+    from items.models import Item
+
+    assert "Never reconciled" in seeded.get("/banking/reconcile/").content.decode()
+    html = seeded.get(f"/items/{Item.objects.get(sku='BOLT-14').sku}/").content.decode()
+    assert "Return to vendor" in html
+
+
+def test_getting_started_on_a_new_install(adm, db):
+    html = adm.get("/").content.decode()
+    assert "Getting started" in html and "Set up the chart of accounts" in html
+    assert html.index("Sales isn't set up yet.") < html.index("Inventory isn't set up yet.")

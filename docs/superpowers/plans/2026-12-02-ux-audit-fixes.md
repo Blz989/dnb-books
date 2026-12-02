@@ -64,9 +64,9 @@ PR title: "UX audit fixes"
 - [x] Commit: `Pass 2 workflows: payment credit question, settings guard, month close readiness, error summary`
 
 ## Task 10: Pass 2 tables and wording (findings 4, 6 to 11, 13, 14)
-- [ ] One-line dates, amounts, numbers in all tables; skip link; empty messages; Return to vendor; Never reconciled; labels; item message; Getting started; underlined links.
-- [ ] Tests; screenshots.
-- [ ] Commit: `Pass 2 tables and wording`
+- [x] One-line dates, amounts, numbers in all tables; skip link; empty messages; Return to vendor; Never reconciled; labels; item message; Getting started; underlined links.
+- [x] Tests; screenshots.
+- [x] Commit: `Pass 2 tables and wording`
 
 ## Task 11: Full run and PR update
 - [ ] One full `uv run pytest -q`; update the PR description.

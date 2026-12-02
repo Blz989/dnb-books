@@ -28,6 +28,7 @@
   {% endif %}
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 <div class="app{% if not user.is_authenticated %} bare{% endif %}">
   {% if user.is_authenticated %}
   <aside id="side">
@@ -133,7 +134,7 @@
     })();
   </script>
   {% endif %}
-  <main>
+  <main id="main" tabindex="-1">
     {% block top %}
     <div class="top">
       <div>

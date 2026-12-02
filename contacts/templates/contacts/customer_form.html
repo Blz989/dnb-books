@@ -12,7 +12,7 @@
     {% for e in field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
   </div>
   {% endfor %}
-  <button type="submit" class="btn primary">Save</button>
+  <button type="submit" class="btn primary">Save customer</button>
   <a class="btn" href="{% if customer %}{% url 'contacts:detail' customer.pk %}{% else %}{% url 'contacts:list' %}{% endif %}">Cancel</a>
 </form>
 </div></div>

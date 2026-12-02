@@ -60,7 +60,7 @@ def test_po_accepts_a_sku_a_name_or_the_picker_label(adm, stock):
 def test_unknown_and_ambiguous_names_keep_the_error_strings(adm, stock, make_item):
     vendor = Vendor.objects.create(name="Acme")
     r = adm.post(reverse("purchasing:po-new"), po_post(vendor, ("NOPE", 1, "")))
-    assert "Line 1: no item has SKU NOPE." in html.unescape(r.content.decode()) and 'value="NOPE"' in r.content.decode()
+    assert "Line 1: no item matches NOPE. Pick one from the list." in html.unescape(r.content.decode()) and 'value="NOPE"' in r.content.decode()
     make_item("DUP-A", name="Twin"), make_item("DUP-B", name="twin")
     r = adm.post(reverse("purchasing:po-new"), po_post(vendor, ("Twin", 1, ""), token="t2"))
     assert "Line 1: more than one item is named Twin. Pick one from the list." in html.unescape(r.content.decode())

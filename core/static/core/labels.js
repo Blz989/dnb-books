@@ -13,3 +13,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
+// Keep dates, amounts, and document numbers on one line in every table; only text columns wrap.
+document.addEventListener("DOMContentLoaded", function () {
+  var oneLine = /^(\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?|-?[\d,]+\.\d{2,4}|[A-Z]{1,6}-\d{3,}|-?\d+)$/;
+  document.querySelectorAll("table.data td").forEach(function (td) {
+    if (td.children.length > 1) return;
+    if (oneLine.test(td.textContent.trim())) td.classList.add("nowrap-auto");
+  });
+});

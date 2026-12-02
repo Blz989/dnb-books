@@ -101,7 +101,7 @@ def test_price_defaults_to_the_item_purchase_cost(adm, vendor, widget):
 
 def test_po_form_messages(adm, vendor, widget):
     r = adm.post("/purchasing/orders/new/", po_post(vendor, ("NOPE", 1, "1.00")))
-    assert "Line 1: no item has SKU NOPE." in text(r)
+    assert "Line 1: no item matches NOPE. Pick one from the list." in text(r)
     r = adm.post("/purchasing/orders/new/", po_post(vendor))
     assert "A purchase order needs at least one line." in text(r)
     assert PurchaseOrder.objects.count() == 0
