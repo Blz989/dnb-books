@@ -12,14 +12,14 @@
 {% if negative_stock_count %}
 <div class="banner warning">{{ negative_stock_count }} item{{ negative_stock_count|pluralize }} {{ negative_stock_count|pluralize:"is,are" }} below zero. Their cost is estimated until stock is received or counted. <a href="/reports/negative-stock/">Review →</a></div>
 {% endif %}
-{% if inventory_unconfigured %}
-<div class="banner info">Inventory isn't set up yet. Choose the inventory accounts in Settings. <a href="{% url 'items:settings' %}">Open settings</a></div>
-{% endif %}
-{% if sales_unconfigured %}
-<div class="banner info">Sales isn't set up yet. Choose the sales accounts in Sales settings. <a href="{% url 'sales:settings' %}">Open settings</a></div>
-{% endif %}
-{% if purchasing_unconfigured %}
-<div class="banner info">Purchasing isn't set up yet. Choose the accounts payable account in Purchasing settings. <a href="{% url 'purchasing:settings' %}">Open settings</a></div>
+{% if no_accounts or sales_unconfigured or purchasing_unconfigured or inventory_unconfigured %}
+<div class="banner info getting-started"><div><b>Getting started</b> · do these in order:
+  <ol>
+    {% if no_accounts %}<li>Set up the chart of accounts: run the Zoho import (README, "Import from Zoho"), or <a href="{% url 'books:account-new' %}">add accounts</a> by hand.</li>{% endif %}
+    {% if sales_unconfigured %}<li>Sales isn't set up yet. Choose the sales accounts in Sales settings. <a href="{% url 'sales:settings' %}">Open settings</a></li>{% endif %}
+    {% if purchasing_unconfigured %}<li>Purchasing isn't set up yet. Choose the accounts payable account in Purchasing settings. <a href="{% url 'purchasing:settings' %}">Open settings</a></li>{% endif %}
+    {% if inventory_unconfigured %}<li>Inventory isn't set up yet. Choose the inventory accounts in Settings. <a href="{% url 'items:settings' %}">Open settings</a></li>{% endif %}
+  </ol></div></div>
 {% endif %}
 {% for e in recurring_errors %}<div class="banner error">{{ e.label }} {{ e.p.name }} couldn't be created for {{ e.p.last_error_date|date:"Y-m-d" }}: {{ e.p.last_error }} <a href="{{ e.url }}">Open it →</a></div>{% endfor %}
 {% if backup.level != "ok" %}<div class="banner {{ backup.level }}">{{ backup.message }}</div>{% endif %}
@@ -41,7 +41,7 @@
 <div class="kpis">
   <div class="kpi"><div class="l">Bills due in 7 days</div><div class="v">{{ bills_due_total|floatformat:"2g" }}</div><div class="note"><a href="{% url 'reports:bills-due' %}?through={{ bills_due_through }}">{{ bills_due_count }} bill{{ bills_due_count|pluralize }} due</a></div></div>
   <div class="kpi{% if bills_overdue_count %} warn{% endif %}"><div class="l">Overdue bills</div><div class="v">{{ bills_overdue_total|floatformat:"2g" }}</div><div class="note"><a href="/purchasing/bills/?overdue=1">{{ bills_overdue_count }} overdue bill{{ bills_overdue_count|pluralize }}</a></div></div>
-  {% if handling_due %}<div class="kpi warn"><div class="l">Handling</div><div class="v" style="font-size:16px"><a href="{% url 'handling:preview' handling_due.end %}">Handling bill due for {{ handling_due.label }}</a></div><div class="note">{% if handling_due_count > 1 %}{{ handling_due_count }} periods are waiting. {% endif %}<a href="{% url 'handling:runs' %}">Handling bills</a></div></div>{% endif %}
+  {% if handling_due %}<div class="kpi warn"><div class="l">Handling</div><div class="v" style="font-size:16px"><a href="{% url 'handling:preview' handling_due.end %}">Handling bill due for {{ handling_due.label }}</a></div><div class="note">{% if handling_due_count > 1 %}{{ handling_due_count }} periods are waiting. {% endif %}<a class="inline" href="{% url 'handling:runs' %}">Handling bills</a></div></div>{% endif %}
 </div>
 {% if recurring_recent %}
 <div class="section-h">Created by recurring schedules</div>

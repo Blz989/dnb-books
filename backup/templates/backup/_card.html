@@ -1,7 +1,7 @@
 {% load static %}<div class="kpi backup-card{% if backup.level != "ok" %} warn{% endif %}" id="backup-card" data-status-url="{% url 'backup:status' %}">
   <div class="l">Backups</div>
   <div class="v">{% if backup.level == "ok" %}OK{% else %}Needs attention{% endif %}</div>
-  <div class="note">{{ backup.message }}</div>
+  {% if backup.level == "ok" %}<div class="note">{{ backup.message }}</div>{% endif %}{# otherwise the banner at the top of Home says it #}
   {% if backup_summary %}<div class="note">{{ backup_summary }}</div>{% endif %}
   {% if backup_live.active %}
   <div class="backup-progress" role="status" aria-live="polite">

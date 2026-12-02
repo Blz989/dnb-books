@@ -12,7 +12,7 @@
     {% for field in filter_form %}
       <label>{{ field.label }} {{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
     {% endfor %}
-    <button type="submit" class="btn primary">Show bills</button>
+    <button type="submit" class="btn">Show bills</button>
   </form>
 </div>
 <form method="post">{% csrf_token %}

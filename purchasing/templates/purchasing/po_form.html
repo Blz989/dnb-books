@@ -14,6 +14,7 @@
     {% endfor %}
   </div>
   {% include "purchasing/_item_rows.html" %}
+  {% include "core/_doc_total.html" with doc_word="purchase order" %}
   </div>
   <button type="submit" class="btn primary">Save purchase order</button>
   <a class="btn" href="{% if order %}{% url 'purchasing:po-detail' order.number %}{% else %}{% url 'purchasing:po-list' %}{% endif %}">Cancel</a>

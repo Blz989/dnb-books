@@ -86,7 +86,8 @@ def test_overpayment_shows_as_credit_on_the_customer_page(adm, customer, two_inv
     a, b = two_invoices
     adm.post("/sales/payments/new/", {
         "token": "p3", "customer": customer.pk, "date": "2026-10-10", "method": "CASH", "amount": "130.00",
-        f"apply-{a.pk}": "60.00", f"apply-{b.pk}": "50.00"})
+        f"apply-{a.pk}": "60.00", f"apply-{b.pk}": "50.00",
+        "leave_credit": "1"})  # UX audit pass 2: leaving credit while invoices are open is confirmed
     page = text(adm.get(f"/customers/{customer.pk}/"))
     assert "PMT-00001" in page and "20.00" in page and "/sales/payments/PMT-00001/apply/" in page
 
@@ -107,12 +108,13 @@ def test_payment_errors(adm, customer, two_invoices, bank):
 
 def test_ach_payment_goes_to_bank(adm, customer, bank, two_invoices):
     r = adm.post("/sales/payments/new/", {"token": "a1", "customer": customer.pk, "date": "2026-10-10", "method": "ACH",
-                                          "amount": "20.00", "bank_account": bank.pk})
+                                          "amount": "20.00", "bank_account": bank.pk, "leave_credit": "1"})
     assert r.status_code == 302 and Payment.objects.get().deposited_to == bank
 
 
 def test_payment_double_submit_saves_once(adm, customer, two_invoices):
-    data = {"token": "dup", "customer": customer.pk, "date": "2026-10-10", "method": "CHECK", "amount": "10.00"}
+    data = {"token": "dup", "customer": customer.pk, "date": "2026-10-10", "method": "CHECK", "amount": "10.00",
+            "leave_credit": "1"}
     adm.post("/sales/payments/new/", data)
     r = adm.post("/sales/payments/new/", data, follow=True)
     assert Payment.objects.count() == 1 and "This payment was already saved." in text(r)

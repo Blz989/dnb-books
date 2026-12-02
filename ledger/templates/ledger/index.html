@@ -2,11 +2,40 @@
 {% block title %}Reports{% endblock %}
 {% block breadcrumb %}{% endblock %}
 {% block page_title %}Reports{% endblock %}
-{% block page_subtitle %}<div class="sub">Pick a report from the list. These are used most.</div>{% endblock %}
+{% block page_subtitle %}<div class="sub">The most used are first. Every report is listed below.</div>{% endblock %}
 {% block report %}
 <div class="tiles">
   {% for r in featured %}
   <a class="tile" href="{{ r.url }}"><span class="tile-name">{{ r.name }}</span><span class="tile-desc">{{ r.description }}</span></a>
   {% endfor %}
 </div>
+<div class="report-index">
+  <input type="search" class="report-search" placeholder="Find a report" aria-label="Find a report" data-report-search>
+  <div class="report-cols">
+  {% for g in report_groups %}
+    <section class="report-col">
+      <h2 class="report-group-h">{{ g.label }}</h2>
+      {% for r in g.reports %}<div class="rep"><a href="{{ r.url }}">{{ r.name }}</a><small>{{ r.description }}</small></div>{% endfor %}
+    </section>
+  {% endfor %}
+  </div>
+  <p class="empty" data-report-none hidden>No report matches.</p>
+</div>
+<script>
+  (function () {
+    var box = document.querySelector("[data-report-search]");
+    box.addEventListener("input", function () {
+      var q = box.value.trim().toLowerCase(), any = false;
+      document.querySelectorAll(".report-col").forEach(function (g) {
+        var shown = 0;
+        g.querySelectorAll(".rep").forEach(function (a) {
+          var hit = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+          a.hidden = !hit; if (hit) shown++;
+        });
+        g.hidden = shown === 0; if (shown) any = true;
+      });
+      document.querySelector("[data-report-none]").hidden = any;
+    });
+  })();
+</script>
 {% endblock %}

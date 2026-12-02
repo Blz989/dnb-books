@@ -53,7 +53,7 @@
         {% if s.vendor_part %}<td>{{ i.vendor_part_number|default:"—" }}</td>{% endif %}
         {% if s.reorder_point %}<td class="num">{% if i.reorder_point is not None %}{{ i.reorder_point }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
       </tr>{% endwith %}
-    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">No items match.</td></tr>
+    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">{% if q or category or type %}No items match.{% else %}No items yet.{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

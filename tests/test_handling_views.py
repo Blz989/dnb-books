@@ -255,10 +255,10 @@ def test_settings_first_save_creates_55_percent_rate(client, admin_user, handlin
     client.post(SETTINGS, {"action": "settings", "vendor": v.pk, "expense_account": a.pk, "start_date": "2026-10-01"})
     assert HandlingRate.objects.count() == 1
     html = client.get(SETTINGS).content.decode()
-    assert "Oct 1, 2026" in html and "55%" in html
+    assert "2026-10-01" in html and "55%" in html  # UX audit fixes: one date format on screens
     # Purchasing settings shows the summary and links here.
     html = client.get("/purchasing/settings/").content.decode()
-    assert "Harbor Handling LLC" in html and "6400" in html and "Oct 1, 2026" in html and "55%" in html
+    assert "Harbor Handling LLC" in html and "6400" in html and "2026-10-01" in html and "55%" in html
     assert f'href="{SETTINGS}"' in html
 
 
@@ -278,7 +278,7 @@ def test_add_rate_from_settings(client, admin_user, setup):
     assert list(HandlingRate.objects.values_list("effective_from", "rate")) == [
         (d(11, 1), D("0.5250")), (d(10, 1), D("0.5500"))]
     html = client.get(SETTINGS).content.decode()
-    assert "Nov 1, 2026" in html and "52.5%" in html
+    assert "2026-11-01" in html and "52.5%" in html
 
     r = client.post(SETTINGS, {"action": "rate", "effective_from": "2026-11-01", "percent": "50"})
     assert "The new rate must start after Nov 1, 2026." in r.content.decode()

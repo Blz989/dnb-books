@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
   <script src="{% static 'core/theme.js' %}" defer></script>
   <script src="{% static 'core/periods.js' %}" defer></script>
+  <script src="{% static 'core/labels.js' %}" defer></script>
+  <script src="{% static 'core/form_errors.js' %}" defer></script>
   {% if user.is_authenticated %}{# Chrome and Edge fetch a page while its link is hovered, so the click is instant. Only read-only links (tests/test_speed.py checks). #}
   <script type="speculationrules">
   {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "a[href*='pdf'], a[href*='format='], a[href*='/accounts/'], [download], [target=_blank], [data-no-prefetch]"}}]}, "eagerness": "moderate"}]}
@@ -26,6 +28,7 @@
   {% endif %}
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 <div class="app{% if not user.is_authenticated %} bare{% endif %}">
   {% if user.is_authenticated %}
   <aside id="side">
@@ -89,16 +92,17 @@
       </details>
     </nav>
     <script>
-      // Collapsed sidebar groups are remembered per browser. The group holding the current page always opens.
+      // Groups start closed except the one holding the current page, so every heading fits a laptop screen.
+      // A group the user opens stays open on later pages (remembered per browser). Without JavaScript all stay open.
       (function () {
-        var KEY = "dnb-nav-collapsed", closed = [];
-        try { closed = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { closed = []; }
+        var KEY = "dnb-nav-open", opened = [];
+        try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { opened = []; }
         var groups = document.querySelectorAll("aside details.grp");
         groups.forEach(function (d) {
-          if (closed.indexOf(d.dataset.grp) !== -1 && !d.querySelector("a.on")) d.open = false;
+          d.open = !!d.querySelector("a.on") || opened.indexOf(d.dataset.grp) !== -1;
           d.addEventListener("toggle", function () {
             var now = [];
-            groups.forEach(function (g) { if (!g.open) now.push(g.dataset.grp); });
+            groups.forEach(function (g) { if (g.open && !g.querySelector("a.on")) now.push(g.dataset.grp); });
             try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) { /* storage unavailable */ }
           });
         });
@@ -130,7 +134,7 @@
     })();
   </script>
   {% endif %}
-  <main>
+  <main id="main" tabindex="-1">
     {% block top %}
     <div class="top">
       <div>

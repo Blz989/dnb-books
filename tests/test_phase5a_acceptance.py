@@ -185,7 +185,7 @@ def test_phase5a_scripted_month(world, admin_user, bank, checking, card, card_ac
     assert payoff_out.status == TxnStatus.MATCHED
     after_transfer = (balance(bank), balance(card))
     inbox_page = text(client.get(f"/banking/inbox/?account={card_account.pk}"))
-    assert "Transfer Cash to Company Visa" in inbox_page and ">75<" in inbox_page
+    assert "Transfer Cash to Company Visa" in inbox_page and ">75% match<" in inbox_page  # UX audit fixes: score reads "75% match"
     tok = re.search(rf'/banking/inbox/{payoff_in.pk}/confirm/" style="display:inline">.*?name="token" value="([^"]+)"',
                     inbox_page, re.S).group(1)
     client.post(f"/banking/inbox/{payoff_in.pk}/confirm/", {"token": tok})

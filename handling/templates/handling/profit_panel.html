@@ -33,18 +33,21 @@
 </table>
 </div>
 <h2>Handling billed</h2>
+{% if runs %}
 <div class="card">
 <table class="data">
   <thead><tr><th>Handling bill</th><th class="num">Amount</th></tr></thead>
   <tbody>
   {% for r in runs %}
     <tr><td>{% if r.url %}<a class="sku" href="{{ r.url }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</td><td class="num">{{ r.amount|floatformat:"2g" }}</td></tr>
-  {% empty %}<tr><td colspan="2" class="empty">Not billed yet.</td></tr>
   {% endfor %}
   {% if runs %}<tr class="total"><td>Total billed</td><td class="num">{{ p.billed|floatformat:"2g" }}</td></tr>{% endif %}
   </tbody>
 </table>
 </div>
+{% else %}
+<p class="empty-line">Not billed yet.</p>
+{% endif %}
 {% else %}
 <div class="card"><div class="empty">No profit yet. Nothing has been invoiced.</div></div>
 {% endif %}

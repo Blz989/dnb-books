@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Cash forecast{% endblock %}
 {% block page_title %}Cash forecast{% endblock %}
-{% block page_subtitle %}<div class="sub">From {{ f.today|date:"M j, Y" }}: cash on hand, plus open invoices when each customer usually pays, less open bills when they're due.</div>{% endblock %}
+{% block page_subtitle %}<div class="sub">From {{ f.today|date:"Y-m-d" }}: cash on hand, plus open invoices when each customer usually pays, less open bills when they're due.</div>{% endblock %}
 {% block report %}
 <div class="seg" role="group" aria-label="View">{% for key, label in views %}<a href="?view={{ key }}"{% if key == f.view %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div>
 <div class="kpis five">
@@ -10,7 +10,7 @@
   <div class="kpi"><div class="l">Coming in</div><div class="v">{{ f.total_in|floatformat:"2g" }}</div><div class="note">{{ ins|length }} invoice{{ ins|length|pluralize }}</div></div>
   <div class="kpi"><div class="l">Going out</div><div class="v">{{ f.total_out|floatformat:"2g" }}</div><div class="note">{{ outs|length }} bill{{ outs|length|pluralize }}</div></div>
   {% with low=f.low_point %}<div class="kpi{% if low.closing < 0 %} warn{% endif %}"><div class="l">Lowest point</div><div class="v">{{ low.closing|floatformat:"2g" }}</div><div class="note">{% if low.closing < 0 %}Short of cash · {% endif %}{{ low.label }}</div></div>{% endwith %}
-  <div class="kpi"><div class="l">Cash at end</div><div class="v">{{ f.ending_cash|floatformat:"2g" }}</div>{% with last=f.periods|last %}<div class="note">{{ last.end|date:"M j, Y" }}</div>{% endwith %}</div>
+  <div class="kpi"><div class="l">Cash at end</div><div class="v">{{ f.ending_cash|floatformat:"2g" }}</div>{% with last=f.periods|last %}<div class="note">{{ last.end|date:"Y-m-d" }}</div>{% endwith %}</div>
 </div>
 {% if f.late_receivables %}<div class="banner warning">{{ f.late_receivables|floatformat:"2g" }} in invoices is later than those customers usually pay. It's counted as coming in today, which may be optimistic.</div>{% endif %}
 {% include "core/_chart.html" with chart_title="Projected cash" chart_sub="Cash at the end of each period" svg=svg legend=None rows=rows head=head foot=None %}
@@ -32,12 +32,12 @@
 <div class="two-col">
   <div class="card"><div class="card-h">Money coming in</div>
   <table class="data"><thead><tr><th>Expected</th><th>Invoice</th><th>Customer</th><th class="num">Amount</th></tr></thead><tbody>
-  {% for x in ins %}<tr><td class="nowrap">{{ x.expected|date:"M j" }}<div class="dash small">{{ x.note }}</div></td><td><a class="sku" href="{% url x.url_name x.number %}">{{ x.label|default:x.number }}</a></td><td>{{ x.party }}</td><td class="num">{{ x.amount|floatformat:"2g" }}</td></tr>
+  {% for x in ins %}<tr><td class="nowrap">{{ x.expected|date:"Y-m-d" }}<div class="dash small">{{ x.note }}</div></td><td><a class="sku" href="{% url x.url_name x.number %}">{{ x.label|default:x.number }}</a></td><td>{{ x.party }}</td><td class="num">{{ x.amount|floatformat:"2g" }}</td></tr>
   {% empty %}<tr><td colspan="4" class="empty">No open invoices in this range.</td></tr>{% endfor %}
   </tbody></table></div>
   <div class="card"><div class="card-h">Money going out</div>
   <table class="data"><thead><tr><th>Expected</th><th>Bill</th><th>Vendor</th><th class="num">Amount</th></tr></thead><tbody>
-  {% for x in outs %}<tr><td class="nowrap">{{ x.expected|date:"M j" }}<div class="dash small">{{ x.note }}</div></td><td><a class="sku" href="{% url x.url_name x.number %}">{{ x.label|default:x.number }}</a></td><td>{{ x.party }}</td><td class="num">{{ x.amount|floatformat:"2g" }}</td></tr>
+  {% for x in outs %}<tr><td class="nowrap">{{ x.expected|date:"Y-m-d" }}<div class="dash small">{{ x.note }}</div></td><td><a class="sku" href="{% url x.url_name x.number %}">{{ x.label|default:x.number }}</a></td><td>{{ x.party }}</td><td class="num">{{ x.amount|floatformat:"2g" }}</td></tr>
   {% empty %}<tr><td colspan="4" class="empty">No open bills in this range.</td></tr>{% endfor %}
   </tbody></table></div>
 </div>

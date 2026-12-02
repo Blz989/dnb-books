@@ -47,7 +47,7 @@
     {% with m=h.movement %}
     <tr{% if m.voided %} style="text-decoration: line-through"{% endif %}>
       <td>{{ m.date|date:"Y-m-d" }}</td>
-      <td>{{ m.get_kind_display }}{% if m.voided %} <span class="tag ns">Voided</span>{% endif %}</td>
+      <td>{% if m.kind == "RECEIPT" and m.quantity < 0 %}Return to vendor{% else %}{{ m.get_kind_display }}{% endif %}{% if m.voided %} <span class="tag ns">Voided</span>{% endif %}</td>
       <td class="num{% if m.quantity < 0 %} neg{% endif %}">{{ m.quantity }}</td>
       <td class="num">{{ m.unit_cost|floatformat:4 }}</td>
       <td class="num{% if h.value < 0 %} neg{% endif %}">{{ h.value|floatformat:"2g" }}</td>

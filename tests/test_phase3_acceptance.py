@@ -88,7 +88,7 @@ def test_phase3_scripted_run(world, bank):
     assert r.status_code == 302
     r = client.post("/sales/payments/new/", {
         "token": "a6", "customer": customer.pk, "date": "2026-10-15", "method": "ACH", "bank_account": bank.pk,
-        "amount": "1300.00", f"apply-{second.pk}": "1254.00"})
+        "amount": "1300.00", f"apply-{second.pk}": "1254.00", "leave_credit": "1"})  # confirms the 46.00 credit
     assert r.status_code == 302
     check_pmt, ach_pmt = Payment.objects.order_by("id")
     assert payment_unapplied(ach_pmt) == D("46.00") and invoice_balance(second) == D("20.00")

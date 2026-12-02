@@ -2,7 +2,7 @@
 {% block title %}{{ deposit.number }}{% endblock %}
 {% block page_title %}{{ deposit.number }}{% endblock %}
 {% block page_subtitle %}<div class="sub">{{ deposit.date|date:"Y-m-d" }} · {{ deposit.bank_account }}{% if is_void %} <span class="tag void">Void</span>{% endif %}</div>{% endblock %}
-{% block page_actions %}{% if is_admin and not is_void %}<a class="btn" href="{% url 'sales:deposit-void' deposit.number %}">Void</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if is_admin and not is_void %}<a class="btn danger" href="{% url 'sales:deposit-void' deposit.number %}">Void</a>{% endif %}{% endblock %}
 {% block content %}
 {% if is_void %}<div class="banner error">Voided on {{ deposit.voided_on|date:"Y-m-d" }}: {{ deposit.void_reason }}. Its payments are waiting to be deposited again.</div>{% endif %}
 <div class="kpis"><div class="kpi"><div class="l">Deposit total</div><div class="v">{{ total|floatformat:"2g" }}</div></div>

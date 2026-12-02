@@ -1,0 +1,8 @@
+{% load static %}
+<div class="doc-total" data-doc-total aria-live="polite">
+  <div><span>Subtotal</span><b data-subtotal>0.00</b></div>
+  <div data-adj-row><span>Adjustment</span><b data-adj>0.00</b></div>
+  <div class="grand"><span>Total</span><b data-grand>0.00</b></div>
+  <p class="help">Worked out as you type. The saved {{ doc_word|default:"document" }} shows the final amounts.</p>
+</div>
+<script src="{% static 'core/doc_total.js' %}" defer></script>

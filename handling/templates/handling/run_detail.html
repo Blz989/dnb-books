@@ -2,10 +2,10 @@
 {% load handling_tags %}
 {% block title %}Handling {{ run.label }}{% endblock %}
 {% block page_title %}Handling {{ run.label }}{% endblock %}
-{% block page_subtitle %}<div class="sub">Created by {{ run.created_by.get_username }} on {{ run.created_at|date:"M j, Y" }} · <a href="{% url 'handling:runs' %}">All handling bills</a>{% if is_void %} <span class="tag void">Void</span>{% endif %}</div>{% endblock %}
+{% block page_subtitle %}<div class="sub">Created by {{ run.created_by.get_username }} on {{ run.created_at|date:"Y-m-d" }} · <a href="{% url 'handling:runs' %}">All handling bills</a>{% if is_void %} <span class="tag void">Void</span>{% endif %}</div>{% endblock %}
 {% block page_actions %}<a class="btn" href="{% url 'handling:statement' run.pk %}">Statement PDF</a>{% endblock %}
 {% block content %}
-{% if is_void %}<div class="banner error">Voided by {{ run.voided_by.get_username }} on {{ run.voided_at|date:"M j, Y" }}: {{ run.void_reason }}</div>{% endif %}
+{% if is_void %}<div class="banner error">Voided by {{ run.voided_by.get_username }} on {{ run.voided_at|date:"Y-m-d" }}: {{ run.void_reason }}</div>{% endif %}
 <div class="kpis">
   <div class="kpi"><div class="l">Total</div><div class="v">{{ run.total|floatformat:"2g" }}</div></div>
   <div class="kpi"><div class="l">{% if run.vendor_credit %}Vendor credit{% else %}Bill{% endif %}</div><div class="v" style="font-size:16px">{% if run.bill %}<a class="sku" href="{% url 'purchasing:bill-detail' run.bill.number %}">{{ run.bill.number }}</a>{% elif run.vendor_credit %}<a class="sku" href="{% url 'purchasing:credit-detail' run.vendor_credit.number %}">{{ run.vendor_credit.number }}</a>{% else %}Nothing to bill{% endif %}</div><div class="note">{% if run.bill %}{{ run.bill.vendor.name }}{% elif run.vendor_credit %}{{ run.vendor_credit.vendor.name }}{% else %}The period is marked as billed.{% endif %}</div></div>

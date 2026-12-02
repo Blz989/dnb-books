@@ -70,6 +70,10 @@ def _invoice_rows(customer, post=None, fill=None):
     return rows
 
 
+class _AskAboutCredit(Exception):
+    """Rolls back a payment that would leave money unapplied until the user confirms it."""
+
+
 def _read_applications(rows):
     applications, errors = [], []
     for r in rows:
@@ -159,6 +163,10 @@ def payment_new(request):
     applications, errors = _read_applications(rows)
     if form.is_valid() and not errors:
         d = form.cleaned_data
+        # Leaving money unapplied while the customer has open invoices is usually a slip: ask once. The save runs
+        # first and is rolled back, so every other check still speaks before the question.
+        left = d["amount"] - sum((a for _, a in applications), Decimal("0"))
+        ask = left > 0 and bool(rows) and request.POST.get("leave_credit") != "1"
         try:
             with transaction.atomic():
                 if not common._claim_token(token):
@@ -167,6 +175,10 @@ def payment_new(request):
                 payment = receive_payment(
                     customer=customer, date=d["date"], method=d["method"], amount=d["amount"], user=request.user,
                     reference=d["reference"], bank_account=d["bank_account"], applications=applications)
+                if ask:
+                    raise _AskAboutCredit
+        except _AskAboutCredit:
+            return render(request, "sales/payment_new.html", _payment_context(form, token, customer, rows, credit_check=left))
         except ERRORS as exc:
             return render(request, "sales/payment_new.html", _payment_context(form, token, customer, rows, **common.error_context(exc)))
         messages.success(request, f"Saved {payment.number}.")

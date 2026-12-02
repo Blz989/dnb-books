@@ -13,7 +13,6 @@ from contacts.models import Customer
 from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import NegativeStockWarning, StockError
-from items.models import Item
 from items.stock import on_hand
 from ledger.errors import PostingError
 from ledger.forms import date_field
@@ -48,9 +47,6 @@ def invoice_or_404(number: str) -> Invoice:
         raise Http404("No invoice has that number.")
     return invoice
 
-
-def _sku_options():
-    return Item.objects.filter(is_active=True).order_by("sku").values("sku", "name")[:1000]
 
 
 def _today():
@@ -108,7 +104,7 @@ def _specs(parsed, order=None):
 def _form_context(form, rows, token, invoice=None, adj_form=None, **extra):
     return {
         "form": form, "adj_form": adj_form or InvoiceAdjustmentForm(), "rows": rows, "token": token, "invoice": invoice, "shown": common.shown_count(rows),
-        "sku_options": _sku_options(), "nav_active": "invoices", **extra,
+        "nav_active": "invoices", **extra,
     }
 
 

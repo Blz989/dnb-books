@@ -4,7 +4,7 @@
 {% block page_subtitle %}<div class="sub">Accounts used by stock movements and new items.</div>{% endblock %}
 {% block settings_content %}
 <div class="card"><div class="body">
-<form method="post">{% csrf_token %}
+<form method="post" data-section="Settings">{% csrf_token %}
   {% for field in form %}
   <div class="form-row">
     <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
@@ -20,7 +20,7 @@
 <div class="card"><div class="body">
 <p class="help">New items get the next SKU in this series. You can still type a different one. Saving an item with a SKU in the series moves the next number past it.</p>
 {% if sku_form.non_field_errors %}<div class="banner error">{% for e in sku_form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
-<form method="post" data-sku-form>{% csrf_token %}
+<form method="post" data-section="SKU series" data-sku-form>{% csrf_token %}
   <input type="hidden" name="action" value="sku">
   <div class="form-grid" style="max-width:40rem">
   {% for field in sku_form %}
@@ -49,4 +49,5 @@
     f.addEventListener("input", show);
   })();
 </script>
+{% load static %}<script src="{% static 'core/unsaved.js' %}" defer></script>
 {% endblock %}

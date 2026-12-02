@@ -21,7 +21,7 @@
   <tbody>
   {% for r in rows %}
     <tr>
-      <td class="nowrap">{{ r.e.timestamp|date:"M j, Y" }}<div class="dash small">{{ r.e.timestamp|date:"g:i a" }}</div></td>
+      <td class="nowrap">{{ r.e.timestamp|date:"Y-m-d" }}<div class="dash small">{{ r.e.timestamp|date:"H:i" }}</div></td>
       <td class="nowrap">{% if r.e.actor %}{{ r.e.actor.username }}{% else %}<span class="dash">System</span>{% endif %}</td>
       <td><span class="tag{% if r.action == 'Deleted' %} void{% elif r.action == 'Changed' %} ns{% endif %}">{{ r.action }}</span></td>
       <td><div class="dash small">{{ r.type }}</div>{{ r.record|truncatechars:60 }}</td>

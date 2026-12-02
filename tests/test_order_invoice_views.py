@@ -77,7 +77,7 @@ def test_create_order_and_prefill_price(adm, customer, bolt, service):
 def test_order_form_errors_keep_the_rows(adm, customer, bolt):
     r = adm.post("/sales/orders/new/", order_post(customer, ("NOPE", 3, "1.00")))
     page = r.content.decode()
-    assert r.status_code == 200 and "Line 1: no item has SKU NOPE." in page and 'value="NOPE"' in page
+    assert r.status_code == 200 and "Line 1: no item matches NOPE. Pick one from the list." in page and 'value="NOPE"' in page
     r = adm.post("/sales/orders/new/", order_post(customer, ("BOLT", 0, "1.00")))
     assert "Line 1: enter a quantity above zero." in r.content.decode()
     r = adm.post("/sales/orders/new/", order_post(customer, ("BOLT", 1, "1.00", "", "DROP_SHIP", "")))
@@ -101,7 +101,7 @@ def test_edit_order(adm, customer, bolt):
     adm.post("/sales/orders/new/", order_post(customer, ("BOLT", 10, "")))
     line = SalesOrder.objects.get().lines.get()
     page = adm.get("/sales/orders/SO-00001/edit/").content.decode()
-    assert 'value="BOLT"' in page
+    assert 'value="Item BOLT (BOLT)"' in page  # changed by the UX audit fixes: one item picker, "Name (SKU)"
     data = {"customer": customer.pk, "date": "2026-10-06", "ship_to": "", "notes": "Updated",
             **lines(("BOLT", 12, "0.85")), "lines-0-ref": str(line.pk)}
     assert adm.post("/sales/orders/SO-00001/edit/", data).status_code == 302
@@ -191,7 +191,8 @@ def edit_data(customer, token, *rows, **extra):
 
 def test_edit_creates_a_revision_and_the_revision_page_shows_old_lines(adm, customer, invoice, bolt):
     page = adm.get("/sales/invoices/INV-000001/edit/").content.decode()
-    assert 'value="BOLT"' in page and 'name="lines-0-quantity" value="6"' in page
+    # Changed by the UX audit fixes: the item picker shows "Name (SKU)".
+    assert 'value="Item BOLT (BOLT)"' in page and 'name="lines-0-quantity" value="6"' in page
     r = adm.post("/sales/invoices/INV-000001/edit/", edit_data(customer, "e1", ("BOLT", 3, "0.85")))
     assert r.status_code == 302
     invoice.refresh_from_db()
