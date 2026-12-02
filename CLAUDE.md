@@ -24,12 +24,12 @@ Read the specs and the current plan before starting. The plan's Global Constrain
 ## How to execute the current plan
 
 1. Work on a new branch from `main` named after the work.
-2. Execute the plan task by task in the session itself. Do not use the superpowers plugin or its skills; it was removed on purpose. (The `docs/superpowers/` folder name is only where specs and plans are kept.) Follow TDD as each task's steps describe: failing test, confirm it fails, implement, confirm it passes, commit.
+2. Execute the plan task by task in the session itself. Do not use the superpowers plugin or its skills; it was removed on purpose. (The `docs/superpowers/` folder name is only where specs and plans are kept.) Follow TDD as each task's steps describe: failing test, confirm it fails, implement, confirm it passes, commit. While working, run only the tests relevant to the change (the new tests and the existing test files for the screens and modules touched), not the full suite.
 3. One commit per task at minimum, using the commit message given in the task.
 4. Tick the plan's checkboxes (`- [ ]` to `- [x]`) as steps complete, and commit that with the task.
 5. Use the finance skills where the plan names them (`finance:journal-entry`, `finance:financial-statements`, `finance:reconciliation`). Record findings in that task's commit body.
 6. Keep `README.md` current, including the "Status" line once the PR is ready. Do not remove the overview, roadmap, or cutover criteria.
-7. When all tasks pass, open a PR into `main` with the title the plan gives. The PR body must not be empty: it lists each task with its status, the final `uv run pytest -q` output, any deviations from the plan and why, every screenshot set sent, and any manual checks the owner must do on the server.
+7. When all tasks pass, open a PR into `main` with the title the plan gives. The PR body must not be empty: it lists each task with its status, the output of one full `uv run pytest -q` run made just before opening the PR, any deviations from the plan and why, every screenshot set sent, and any manual checks the owner must do on the server.
 
 ## Standing rule: send screenshots of anything the owner will see
 
