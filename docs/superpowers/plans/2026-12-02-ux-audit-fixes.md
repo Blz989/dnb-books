@@ -51,6 +51,6 @@ PR title: "UX audit fixes"
 - [x] Commit: `Polish: phone headers, labels, contrast, one date format, home, pay bills`
 
 ## Task 7: Docs and PR
-- [ ] README status line; CLAUDE.md source of truth.
-- [ ] Full `uv run pytest -q`.
-- [ ] Commit: `Docs: UX audit fixes`; open the PR.
+- [x] README status line; CLAUDE.md source of truth.
+- [x] Full `uv run pytest -q`.
+- [x] Commit: `Docs: UX audit fixes`; open the PR.
