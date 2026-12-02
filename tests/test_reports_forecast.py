@@ -233,8 +233,9 @@ def test_forecast_link_in_sidebar_and_reports(adm, db):
 def test_sidebar_groups_collapse(adm, db):
     html = adm.get("/").content.decode()
     for key in ("sales", "purchases", "banking", "inventory", "accountant"):
-        assert f'<details class="grp" data-grp="{key}" open>' in html, key
-    assert "dnb-nav-collapsed" in html
+        assert f'<details class="grp" data-grp="{key}" open>' in html, key  # open without JavaScript
+    # Changed by the UX audit fixes: the script now remembers opened groups and closes the rest.
+    assert "dnb-nav-open" in html
 
 
 def test_report_groups_have_headers(adm, db):

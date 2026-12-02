@@ -89,16 +89,17 @@
       </details>
     </nav>
     <script>
-      // Collapsed sidebar groups are remembered per browser. The group holding the current page always opens.
+      // Groups start closed except the one holding the current page, so every heading fits a laptop screen.
+      // A group the user opens stays open on later pages (remembered per browser). Without JavaScript all stay open.
       (function () {
-        var KEY = "dnb-nav-collapsed", closed = [];
-        try { closed = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { closed = []; }
+        var KEY = "dnb-nav-open", opened = [];
+        try { opened = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { opened = []; }
         var groups = document.querySelectorAll("aside details.grp");
         groups.forEach(function (d) {
-          if (closed.indexOf(d.dataset.grp) !== -1 && !d.querySelector("a.on")) d.open = false;
+          d.open = !!d.querySelector("a.on") || opened.indexOf(d.dataset.grp) !== -1;
           d.addEventListener("toggle", function () {
             var now = [];
-            groups.forEach(function (g) { if (!g.open) now.push(g.dataset.grp); });
+            groups.forEach(function (g) { if (g.open && !g.querySelector("a.on")) now.push(g.dataset.grp); });
             try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) { /* storage unavailable */ }
           });
         });
