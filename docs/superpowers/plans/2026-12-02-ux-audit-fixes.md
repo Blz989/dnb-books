@@ -69,5 +69,5 @@ PR title: "UX audit fixes"
 - [x] Commit: `Pass 2 tables and wording`
 
 ## Task 11: Full run and PR update
-- [ ] One full `uv run pytest -q`; update the PR description.
+- [x] One full `uv run pytest -q`; update the PR description.
 
