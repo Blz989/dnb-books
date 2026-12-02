@@ -84,3 +84,21 @@ def test_four_forms_have_picker_amounts_and_totals(adm, sales_settings, purchasi
         assert f'data-price="{price}" data-total' in html and 'class="item-pick"' in html, path
         assert "data-amount" in html and "data-doc-total" in html and "core/doc_total.js" in html, path
         assert 'list="sku-list"' not in html, path
+
+
+# ---- 3. bank inbox ----
+
+def test_inbox_row_has_one_main_action_and_a_more_menu(adm, db):
+    from django.core.management import call_command
+
+    call_command("seed_demo", verbosity=0)
+    html = adm.get("/banking/inbox/").content.decode()
+    body = html.split("<tbody>")[1].split("</tbody>")[0]
+    rows = [r for r in body.split("</tr>") if "<td" in r]
+    assert rows
+    for r in rows:
+        assert r.count('class="btn primary"') == 1  # Confirm, or Choose when there is no suggestion
+        assert '<details class="more"><summary class="btn">More</summary>' in r
+    assert "% match</span>" in body
+    assert html.index("Confirm ticked rows") < html.index("<tbody>")  # also above the table
+    assert "data-tick-all" in html

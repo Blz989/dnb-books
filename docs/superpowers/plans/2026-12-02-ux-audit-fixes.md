@@ -28,9 +28,9 @@ PR title: "UX audit fixes"
 - [x] Commit: `Entry forms: totals, one item picker, clear dropdown placeholders`
 
 ## Task 3: Bank inbox (finding 3)
-- [ ] One primary button per row, More menu, "% match", top Confirm ticked rows, phone cards.
-- [ ] Tests; screenshots desktop and phone.
-- [ ] Commit: `Bank inbox: one clear action per row`
+- [x] One primary button per row, More menu, "% match", top Confirm ticked rows, phone cards.
+- [x] Tests; screenshots desktop and phone.
+- [x] Commit: `Bank inbox: one clear action per row`
 
 ## Task 4: Document pages (findings 4, 15)
 - [ ] Danger style and order for Void and Delete; primary next step; hide paid actions; one-line empty sections.

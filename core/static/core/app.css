@@ -383,4 +383,26 @@ table.lots tr.lot-start td { border-top: 1px solid var(--border); }
 .doc-total .grand { font-size: 16px; border-top: 2px solid var(--text); margin-top: 4px; padding-top: 6px; }
 .doc-total .help { margin: 6px 0 0; text-align: right; }
 td.amt { white-space: nowrap; color: var(--muted); min-width: 80px; }
+details.more { display: inline-block; position: relative; vertical-align: top; }
+details.more > summary { list-style: none; cursor: pointer; }
+details.more > summary::-webkit-details-marker { display: none; }
+.more-menu { text-align: left; white-space: normal; position: absolute; right: 0; top: calc(100% + 4px); z-index: 25; min-width: 220px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: grid; gap: 2px; }
+.more-menu a { display: block; padding: 8px 10px; border-radius: 4px; color: var(--text); text-decoration: none; }
+.more-menu a:hover { background: var(--hover); }
+.more-menu form { display: flex; gap: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--border); margin-top: 4px; }
+.more-menu form input { flex: 1; min-width: 0; }
+table.inbox td.acts { white-space: nowrap; text-align: right; }
+.card:has(details.more[open]) { overflow: visible; }
+@media (max-width: 600px) {
+  table.inbox thead { display: none; }
+  table.inbox tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 12px; border-bottom: 1px solid var(--row-border); }
+  table.inbox td { border: 0; padding: 0; }
+  table.inbox td.tick { grid-row: 1; grid-column: 1; }
+  table.inbox td.date { grid-row: 1; grid-column: 2; color: var(--muted); }
+  table.inbox td.amt { grid-row: 1; grid-column: 3; }
+  table.inbox td.desc, table.inbox td.sugg, table.inbox td.acts { grid-column: 1 / -1; }
+  table.inbox td.acts { text-align: left; padding-top: 6px; }
+  table.inbox td.acts .btn { min-height: 40px; }
+  .more-menu { left: 0; right: auto; }
+}
 
