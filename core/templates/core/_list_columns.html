@@ -1,0 +1,13 @@
+<details class="columns-picker">
+  <summary class="btn">Columns</summary>
+  <form method="post" action="{% url 'lists:columns' table.spec.key %}" class="columns-panel">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <fieldset><legend>Show columns</legend>
+    {% for c in table.picker %}
+      <label><input type="checkbox" name="columns" value="{{ c.key }}"{% if c.checked %} checked{% endif %}{% if c.always %} disabled{% endif %}> {{ c.label }}</label>
+    {% endfor %}
+    </fieldset>
+    <div class="actions"><button type="submit" class="btn primary">Save</button> <button type="submit" name="reset" value="1" class="btn">Reset to default</button></div>
+  </form>
+</details>

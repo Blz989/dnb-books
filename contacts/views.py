@@ -1,12 +1,12 @@
 from decimal import Decimal
 
+from core.listing import Table
 from core.urlnumbers import encode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
@@ -15,6 +15,7 @@ from sales import reports
 from sales.balances import credit_unapplied, customer_balance, payment_unapplied
 from sales.models import DocStatus
 
+from . import lists
 from .forms import CustomerForm
 from .models import Customer
 
@@ -34,16 +35,17 @@ def customer_list(request):
     show_inactive = request.GET.get("inactive") == "1"
     if not show_inactive:
         customers = customers.filter(is_active=True)
-    page = Paginator(customers, PAGE_SIZE).get_page(request.GET.get("page"))
     balances = {r.customer.pk: r.balance for r in reports.customer_balances()}
     overdue = {r.invoice.customer_id for r in reports.open_invoices(overdue_only=True)}
+    table = Table(request, lists.CUSTOMERS, customers, page_size=PAGE_SIZE,
+                  row_keys={"balance": lambda c: balances.get(c.pk, Decimal("0.00"))})
     rows = [
         {"customer": c, "balance": balances.get(c.pk, Decimal("0.00")), "overdue": c.pk in overdue}
-        for c in page
+        for c in table.page
     ]
-    querystring = "&".join(f"{k}={v}" for k, v in (("q", q), ("inactive", "1" if show_inactive else "")) if v)
     return render(request, "contacts/customer_list.html", {
-        "rows": rows, "page": page, "q": q, "show_inactive": show_inactive, "querystring": querystring,
+        "rows": rows, "table": table, "page": table.page, "q": q, "show_inactive": show_inactive,
+        "querystring": table.querystring,
         "nav_active": "customers",
     })
 

@@ -2,30 +2,33 @@
 {% block title %}Credit notes{% endblock %}
 {% block page_title %}Credit notes{% endblock %}
 {% block page_subtitle %}<div class="sub">{{ page.paginator.count }} credit note{{ page.paginator.count|pluralize }}</div>{% endblock %}
-{% block page_actions %}<a class="btn primary" href="{% url 'sales:credit-new' %}">+ New credit note</a>{% endblock %}
+{% block page_actions %}{% include "core/_list_columns.html" %}<a class="btn primary" href="{% url 'sales:credit-new' %}">+ New credit note</a>{% endblock %}
 {% block content %}
 <div class="card">
   <form method="get" class="filters">
     <label class="grow">Search<input type="search" name="q" value="{{ q }}" placeholder="Number or customer"></label>
     <label>Customer<select name="customer"><option value="">All customers</option>{% for c in customers %}<option value="{{ c.pk }}"{% if customer == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+    {% include "core/_period_filter.html" %}
     <button type="submit" class="btn primary">Search</button>
   </form>
-  <table class="data">
-    <thead><tr><th>Credit note</th><th>Customer</th><th>Date</th><th>Reason</th><th class="num">Total</th><th class="num">Unapplied</th></tr></thead>
+  <div class="table-scroll"><table class="data list">
+    {% include "core/_list_head.html" %}
     <tbody>
-    {% for r in rows %}
-      <tr{% if r.note.status == "VOID" %} style="text-decoration: line-through"{% endif %}>
-        <td><a class="sku" href="{% url 'sales:credit-detail' r.note.number %}">{{ r.note.number }}</a>{% if r.note.status == "VOID" %} <span class="tag void">Void</span>{% endif %}</td>
-        <td>{{ r.note.customer.name }}</td><td>{{ r.note.date|date:"Y-m-d" }}</td><td>{{ r.note.reason|default:"—" }}</td>
-        <td class="num">{{ r.total|floatformat:"2g" }}</td><td class="num">{{ r.unapplied|floatformat:"2g" }}</td></tr>
-    {% empty %}<tr><td colspan="6" class="empty">No credit notes yet.</td></tr>
+    {% for r in rows %}{% with n=r.note s=table.show %}
+      <tr{% if n.status == "VOID" %} style="text-decoration: line-through"{% endif %}>
+        <td><a class="sku" href="{% url 'sales:credit-detail' n.number %}">{{ n.number }}</a>{% if n.status == "VOID" %} <span class="tag void">Void</span>{% endif %}</td>
+        {% if s.customer %}<td>{{ n.customer.name }}</td>{% endif %}
+        {% if s.date %}<td>{{ n.date|date:"Y-m-d" }}</td>{% endif %}
+        {% if s.reason %}<td>{{ n.reason|default:"—" }}</td>{% endif %}
+        {% if s.total %}<td class="num">{{ r.total|floatformat:"2g" }}</td>{% endif %}
+        {% if s.unapplied %}<td class="num">{{ r.unapplied|floatformat:"2g" }}</td>{% endif %}
+        {% if s.write_off_of %}<td>{% if n.write_off_of %}<a href="{% url 'sales:invoice-detail' n.write_off_of.number %}">{{ n.write_off_of.number }}</a>{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
+        {% if s.created_by %}<td>{{ n.created_by.get_username }}</td>{% endif %}
+      </tr>{% endwith %}
+    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">No credit notes yet.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
-  <div class="foot">
-    <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
-    <span>{% if page.has_previous %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">← Prev</a>{% else %}← Prev{% endif %} ·
-      {% if page.has_next %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Next →</a>{% else %}Next →{% endif %}</span>
-  </div>
+  </table></div>
+  {% include "core/_list_foot.html" %}
 </div>
 {% endblock %}

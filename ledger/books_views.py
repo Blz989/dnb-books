@@ -1,11 +1,9 @@
 """Books: journal entries, chart of accounts, and month close, as app screens (not Django admin)."""
 import calendar
-from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.http import Http404
@@ -14,9 +12,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 
-from . import sources
+from . import lists, sources
 from .errors import PeriodCloseBlockedError, PostingError
 from .forms import AccountForm, CloseAnywayForm, EntryHeaderForm, ReopenForm, VoidForm
 from .locks import void_block_message
@@ -41,10 +40,9 @@ def _ctx(nav, **extra):
 
 @login_required
 def journal_list(request):
-    entries = JournalEntry.objects.annotate(amount=Sum("lines__debit")).order_by("-date", "-id")
+    entries = JournalEntry.objects.annotate(amount=Sum("lines__debit")).select_related("created_by", "posted_by")
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
-    start, end = request.GET.get("start", ""), request.GET.get("end", "")
     if q:
         number = q.upper().removeprefix("JE-")
         match = Q(memo__icontains=q) | Q(reference__icontains=q) | Q(source_id__icontains=q)
@@ -53,20 +51,13 @@ def journal_list(request):
         entries = entries.filter(match)
     if status in EntryStatus.values:
         entries = entries.filter(status=status)
-    try:
-        if start:
-            entries = entries.filter(date__gte=date.fromisoformat(start))
-        if end:
-            entries = entries.filter(date__lte=date.fromisoformat(end))
-    except ValueError:
-        messages.error(request, "Enter a date like 2026-01-31.")
-    page = Paginator(entries, 50).get_page(request.GET.get("page"))
-    rows = [{"entry": e, "source": sources.describe(e)} for e in page]
-    query = request.GET.copy()
-    query.pop("page", None)
+    entries, period_form = period_filter(request, entries)
+    table = Table(request, lists.JOURNAL, entries)
+    rows = [{"entry": e, "source": sources.describe(e)} for e in table.page]
+    filtered = bool(q or status or period_form["start"].value() or period_form["end"].value())
     return render(request, "books/journal_list.html", _ctx(
-        "journal", page=page, rows=rows, q=q, status=status, start=start, end=end,
-        statuses=EntryStatus.choices, query=query.urlencode(),
+        "journal", page=table.page, table=table, rows=rows, q=q, status=status, period_form=period_form,
+        filtered=filtered, statuses=EntryStatus.choices, query=table.querystring,
     ))
 
 

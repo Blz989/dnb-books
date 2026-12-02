@@ -2,34 +2,36 @@
 {% block title %}Sales orders{% endblock %}
 {% block page_title %}Sales orders{% endblock %}
 {% block page_subtitle %}<div class="sub">{{ page.paginator.count }} order{{ page.paginator.count|pluralize }}</div>{% endblock %}
-{% block page_actions %}<a class="btn primary" href="{% url 'sales:order-new' %}">+ New sales order</a>{% endblock %}
+{% block page_actions %}{% include "core/_list_columns.html" %}<a class="btn primary" href="{% url 'sales:order-new' %}">+ New sales order</a>{% endblock %}
 {% block content %}
 <div class="card">
   <form method="get" class="filters">
     <label class="grow">Search<input type="search" name="q" value="{{ q }}" placeholder="Order number or customer"></label>
     <label>Status<select name="status"><option value="">All</option><option value="OPEN"{% if status == "OPEN" %} selected{% endif %}>Open</option><option value="CLOSED"{% if status == "CLOSED" %} selected{% endif %}>Closed</option></select></label>
     <label>Customer<select name="customer"><option value="">All customers</option>{% for c in customers %}<option value="{{ c.pk }}"{% if customer == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+    {% include "core/_period_filter.html" %}
     <button type="submit" class="btn primary">Search</button>
   </form>
   <form method="get" action="{% url 'purchasing:drop-ship-po-multi' %}" id="drop-ship-form">
   <div class="bulk"><button type="submit" class="btn">Create drop-ship PO</button> <span class="help">Check the orders to buy their drop-ship lines on one purchase order per vendor.</span></div>
   </form>
-  <table class="data">
-    <thead><tr><th class="check"><span class="sr-only">Select</span></th><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Units left to invoice</th></tr></thead>
+  <div class="table-scroll"><table class="data list">
+    {% include "core/_list_head.html" with lead="Select" %}
     <tbody>
-    {% for r in rows %}
-      <tr><td class="check"><input type="checkbox" name="order" value="{{ r.order.number }}" form="drop-ship-form" aria-label="Select {{ r.order.number }}"></td><td><a class="sku" href="{% url 'sales:order-detail' r.order.number %}">{{ r.order.number }}</a></td>
-        <td>{{ r.order.customer.name }}</td><td>{{ r.order.date|date:"Y-m-d" }}</td>
-        <td><span class="tag{% if r.order.status == 'CLOSED' %} ns{% endif %}">{{ r.order.get_status_display }}</span></td>
-        <td class="num">{% if r.order.status == "OPEN" %}{{ r.left }}{% else %}<span class="dash">—</span>{% endif %}</td></tr>
-    {% empty %}<tr><td colspan="6" class="empty">No sales orders yet.</td></tr>
+    {% for r in rows %}{% with o=r.order s=table.show %}
+      <tr><td class="check"><input type="checkbox" name="order" value="{{ o.number }}" form="drop-ship-form" aria-label="Select {{ o.number }}"></td><td><a class="sku" href="{% url 'sales:order-detail' o.number %}">{{ o.number }}</a></td>
+        {% if s.customer %}<td>{{ o.customer.name }}</td>{% endif %}
+        {% if s.date %}<td>{{ o.date|date:"Y-m-d" }}</td>{% endif %}
+        {% if s.status %}<td><span class="tag{% if o.status == 'CLOSED' %} ns{% endif %}">{{ o.get_status_display }}</span></td>{% endif %}
+        {% if s.left %}<td class="num">{% if o.status == "OPEN" %}{{ r.left }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
+        {% if s.expected %}<td>{% if o.expected_delivery_date %}{{ o.expected_delivery_date|date:"Y-m-d" }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
+        {% if s.total %}<td class="num">{{ r.total|floatformat:"2g" }}</td>{% endif %}
+        {% if s.created_by %}<td>{{ o.created_by.get_username }}</td>{% endif %}
+      </tr>{% endwith %}
+    {% empty %}<tr><td colspan="{{ table.colspan|add:1 }}" class="empty">No sales orders yet.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
-  <div class="foot">
-    <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
-    <span>{% if page.has_previous %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">← Prev</a>{% else %}← Prev{% endif %} ·
-      {% if page.has_next %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Next →</a>{% else %}Next →{% endif %}</span>
-  </div>
+  </table></div>
+  {% include "core/_list_foot.html" %}
 </div>
 {% endblock %}

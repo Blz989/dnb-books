@@ -2,7 +2,6 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404
@@ -14,14 +13,16 @@ from django.views.decorators.http import require_POST
 from contacts.models import Vendor
 from items.errors import StockError
 from ledger.errors import PostingError
-from sales.models import DocStatus, OrderStatus, SalesOrder
+from sales.models import OrderStatus, SalesOrder
 
+from .. import lists
 from ..balances import bill_total, po_line_amount, po_total
 from ..errors import PurchasingError, UnresolvedVendors
 from ..forms import PurchaseOrderHeaderForm
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 
-from ..models import PurchaseOrder, PurchaseOrderAllocation, PurchaseOrderLine
+from ..models import PurchaseOrder, PurchaseOrderAllocation
 from ..posting.deletion import delete_po, po_delete_blocker
 from ..posting.orders import (
     POLineSpec, billed_quantity, close_po, create_drop_ship_pos, create_po, drop_ship_candidates, po_remaining,
@@ -53,15 +54,15 @@ def po_list(request):
     q = request.GET.get("q", "").strip()
     if q:
         orders = orders.filter(Q(number__icontains=q) | Q(vendor__name__icontains=q))
-    page = Paginator(orders, PAGE_SIZE).get_page(request.GET.get("page"))
+    orders, period_form = period_filter(request, orders)
+    table = Table(request, lists.PURCHASE_ORDERS, orders.select_related("created_by"), page_size=PAGE_SIZE)
     rows = []
-    for order in page:
+    for order in table.page:
         left = sum(max(po_remaining(l), 0) for l in order.lines.all()) if order.status == OrderStatus.OPEN else 0
         rows.append({"order": order, "left": left, "total": po_total(order.lines.all())})
-    qs = "&".join(f"{k}={v}" for k, v in (("status", status), ("vendor", vendor), ("q", q)) if v)
     return render(request, "purchasing/po_list.html", {
-        "rows": rows, "page": page, "status": status, "vendor": vendor, "q": q, "querystring": qs,
-        "vendors": Vendor.objects.all(), "nav_active": "purchase-orders",
+        "rows": rows, "table": table, "page": table.page, "querystring": table.querystring, "period_form": period_form,
+        "status": status, "vendor": vendor, "q": q, "vendors": Vendor.objects.all(), "nav_active": "purchase-orders",
     })
 
 

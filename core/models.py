@@ -63,3 +63,16 @@ class UploadLink(models.Model):
 
 
 auditlog.register(Attachment, exclude_fields=["file"])
+
+
+class ListPreference(models.Model):
+    """One user's columns and last sort on one list screen. A display choice, so not audited."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="list_preferences")
+    list_key = models.CharField(max_length=40)
+    columns = models.JSONField(default=list, blank=True)
+    sort = models.CharField(max_length=40, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "list_key"], name="one_list_preference_per_user")]

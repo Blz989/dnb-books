@@ -1,14 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.http import Http404
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from core.listing import Table, period_filter
 from core.roles import is_admin
 from ..forms import DepositForm
+from .. import lists
 from ..models import Deposit, DocStatus
 from ..posting.deposits import make_deposit, undeposited_payments, void_deposit
 from . import common
@@ -19,10 +20,14 @@ PAGE_SIZE = 50
 
 @login_required
 def deposit_list(request):
-    page = Paginator(Deposit.objects.select_related("bank_account"), PAGE_SIZE).get_page(request.GET.get("page"))
-    rows = [{"deposit": d, "count": d.all_payments.count(), "total": sum((p.amount for p in d.all_payments.all()), 0)}
-            for d in page]
-    return render(request, "sales/deposit_list.html", {"rows": rows, "page": page, "nav_active": "deposits"})
+    deposits, period_form = period_filter(request, Deposit.objects.select_related("bank_account", "created_by"))
+    table = Table(request, lists.DEPOSITS, deposits.prefetch_related("all_payments"), page_size=PAGE_SIZE)
+    rows = []
+    for d in table.page:
+        payments = d.all_payments.all()
+        rows.append({"deposit": d, "count": len(payments), "total": sum((p.amount for p in payments), 0)})
+    return render(request, "sales/deposit_list.html", {
+        "rows": rows, "table": table, "page": table.page, "period_form": period_form, "nav_active": "deposits"})
 
 
 def _new_context(form, token, payments, selected, **extra):

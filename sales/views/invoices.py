@@ -1,7 +1,6 @@
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
@@ -11,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contacts.models import Customer
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import NegativeStockWarning, StockError
 from items.models import Item
@@ -18,6 +18,7 @@ from items.stock import on_hand
 from ledger.errors import PostingError
 from ledger.forms import date_field
 
+from .. import lists
 from ..balances import (
     _TOLERANCE as UNPAID_TOLERANCE, invoice_applied, invoice_balance, invoice_total, invoices_with_balances,
     invoices_with_open_balance,
@@ -74,19 +75,21 @@ def invoice_list(request):
     overdue = request.GET.get("overdue") == "1"
     if overdue:
         invoices = invoices.filter(status=DocStatus.OPEN, due_date__lt=_today())
-    page = Paginator(invoices, PAGE_SIZE).get_page(request.GET.get("page"))
+    invoices, period_form = period_filter(request, invoices)
+    table = Table(request, lists.INVOICES, invoices.select_related("sales_order", "created_by"), page_size=PAGE_SIZE)
+    today = _today()
     rows = []
-    for invoice in page:
-        balance = invoice_balance(invoice)
+    for invoice in table.page:
+        total, balance = invoice_total(invoice), invoice_balance(invoice)
+        late = invoice.status == DocStatus.OPEN and balance > 0 and invoice.due_date < today
         rows.append({
-            "invoice": invoice, "total": invoice_total(invoice), "balance": balance,
-            "overdue": invoice.status == DocStatus.OPEN and balance > 0 and invoice.due_date < _today(),
+            "invoice": invoice, "total": total, "balance": balance, "paid": total - balance if invoice.status != DocStatus.VOID else None,
+            "overdue": late, "days_overdue": (today - invoice.due_date).days if late else None,
         })
-    qs = "&".join(f"{k}={v}" for k, v in (("status", status), ("customer", customer), ("q", q), ("overdue", "1" if overdue else ""),
-                                              ("unpaid", "1" if unpaid else "")) if v)
     return render(request, "sales/invoice_list.html", {
-        "rows": rows, "page": page, "status": status, "customer": customer, "q": q, "overdue": overdue, "unpaid": unpaid,
-        "querystring": qs, "customers": Customer.objects.all(), "nav_active": "invoices",
+        "rows": rows, "table": table, "page": table.page, "querystring": table.querystring, "period_form": period_form,
+        "status": status, "customer": customer,
+        "q": q, "overdue": overdue, "unpaid": unpaid, "customers": Customer.objects.all(), "nav_active": "invoices",
     })
 
 

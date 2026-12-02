@@ -2,7 +2,6 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
@@ -11,12 +10,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from contacts.models import Vendor
+from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import StockError
 from ledger.errors import PostingError
 from sales.forms import ApplyForm, VoidDocForm
 from sales.models import DocStatus
 
+from .. import lists
 from ..balances import bill_balance, bills_with_balances, vendor_payment_unapplied
 from ..errors import PurchasingError
 from ..forms import PayDetailsForm, PayFilterForm, VendorPaymentForm, pay_from_accounts
@@ -169,11 +170,12 @@ def payment_list(request):
     if q:
         payments = payments.filter(
             Q(number__icontains=q) | Q(vendor__name__icontains=q) | Q(check_number__icontains=q) | Q(reference__icontains=q))
-    page = Paginator(payments, PAGE_SIZE).get_page(request.GET.get("page"))
-    rows = [{"payment": p, "unapplied": vendor_payment_unapplied(p)} for p in page]
-    qs = "&".join(f"{k}={request.GET[k]}" for k in ("method", "vendor", "status", "q") if request.GET.get(k))
+    payments, period_form = period_filter(request, payments)
+    table = Table(request, lists.VENDOR_PAYMENTS, payments.select_related("created_by"), page_size=PAGE_SIZE)
+    rows = [{"payment": p, "unapplied": vendor_payment_unapplied(p)} for p in table.page]
     return render(request, "purchasing/payment_list.html", {
-        "rows": rows, "page": page, "method": method, "vendor": vendor, "status": status, "q": q, "querystring": qs,
+        "rows": rows, "table": table, "page": table.page, "period_form": period_form, "method": method, "vendor": vendor,
+        "status": status, "q": q, "querystring": table.querystring,
         "vendors": Vendor.objects.all(), "methods": VendorPaymentMethod.choices, "nav_active": "pay-bills",
     })
 

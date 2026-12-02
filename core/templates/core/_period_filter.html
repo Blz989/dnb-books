@@ -1,0 +1,4 @@
+{# Period, From, To for a list's filter form. `period_form` is a core.listing.ListPeriodForm. #}
+{% for field in period_form %}<label>{{ field.label }} {{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>{% endfor %}
+{% for error in period_form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+{% if table and table.request.GET.sort %}<input type="hidden" name="sort" value="{{ table.request.GET.sort }}">{% endif %}

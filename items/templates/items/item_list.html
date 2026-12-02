@@ -3,6 +3,7 @@
 {% block page_title %}Items{% endblock %}
 {% block page_subtitle %}<div class="sub">{{ active_count }} active item{{ active_count|pluralize }} · stock valued as of today</div>{% endblock %}
 {% block page_actions %}
+  {% include "core/_list_columns.html" %}
   {% if is_admin %}<a class="btn" href="/items/import/">Import CSV</a>{% endif %}
   <a class="btn primary" href="{% url 'items:new' %}">+ New item</a>
 {% endblock %}
@@ -30,34 +31,32 @@
     <label><span><input type="checkbox" name="inactive" value="1"{% if show_inactive %} checked{% endif %}> Show inactive</span></label>
     <button type="submit" class="btn primary">Search</button>
   </form>
-  <table class="data">
-    <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Type</th><th class="num">On hand</th><th class="num">Unit cost</th><th class="num">Value</th></tr></thead>
+  <div class="table-scroll"><table class="data list">
+    {% include "core/_list_head.html" %}
     <tbody>
-    {% for r in rows %}
+    {% for r in rows %}{% with i=r.item s=table.show %}
       <tr>
-        <td><a class="sku" href="{% url 'items:detail' r.item.sku %}">{{ r.item.sku }}</a></td>
-        <td>{{ r.item.name }}{% if not r.item.is_active %} <span class="tag ns">Inactive</span>{% endif %}</td>
-        <td>{% if r.item.category %}{{ r.item.category.name }}{% else %}<span class="dash">—</span>{% endif %}</td>
-        <td>{% if r.item.is_stock %}<span class="tag">{% if r.item.costing_method == "FIFO" %}FIFO{% else %}Avg{% endif %}</span>{% else %}<span class="tag ns">Non-stock</span>{% endif %}</td>
-        {% if r.item.is_stock %}
-        <td class="num{% if r.quantity < 0 %} neg{% endif %}">{{ r.quantity }}</td>
-        <td class="num">{{ r.unit_cost|floatformat:4 }}</td>
-        <td class="num{% if r.value < 0 %} neg{% endif %}">{{ r.value|floatformat:"2g" }}</td>
+        <td><a class="sku" href="{% url 'items:detail' i.sku %}">{{ i.sku }}</a></td>
+        {% if s.name %}<td>{{ i.name }}{% if not i.is_active %} <span class="tag ns">Inactive</span>{% endif %}</td>{% endif %}
+        {% if s.category %}<td>{% if i.category %}{{ i.category.name }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
+        {% if s.type %}<td>{% if i.is_stock %}<span class="tag">{% if i.costing_method == "FIFO" %}FIFO{% else %}Avg{% endif %}</span>{% else %}<span class="tag ns">Non-stock</span>{% endif %}</td>{% endif %}
+        {% if i.is_stock %}
+        {% if s.on_hand %}<td class="num{% if r.quantity < 0 %} neg{% endif %}">{{ r.quantity }}</td>{% endif %}
+        {% if s.unit_cost %}<td class="num">{{ r.unit_cost|floatformat:4 }}</td>{% endif %}
+        {% if s.value %}<td class="num{% if r.value < 0 %} neg{% endif %}">{{ r.value|floatformat:"2g" }}</td>{% endif %}
         {% else %}
-        <td class="num dash">—</td><td class="num dash">—</td><td class="num dash">—</td>
+        {% if s.on_hand %}<td class="num dash">—</td>{% endif %}{% if s.unit_cost %}<td class="num dash">—</td>{% endif %}{% if s.value %}<td class="num dash">—</td>{% endif %}
         {% endif %}
-      </tr>
-    {% empty %}<tr><td colspan="7" class="empty">No items match.</td></tr>
+        {% if s.sale_price %}<td class="num">{{ i.sale_price|floatformat:"2g" }}</td>{% endif %}
+        {% if s.purchase_cost %}<td class="num">{{ i.purchase_cost|floatformat:"2g" }}</td>{% endif %}
+        {% if s.unit %}<td>{{ i.unit|default:"—" }}</td>{% endif %}
+        {% if s.vendor_part %}<td>{{ i.vendor_part_number|default:"—" }}</td>{% endif %}
+        {% if s.reorder_point %}<td class="num">{% if i.reorder_point is not None %}{{ i.reorder_point }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
+      </tr>{% endwith %}
+    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">No items match.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
-  <div class="foot">
-    <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
-    <span>
-      {% if page.has_previous %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">← Prev</a>{% else %}← Prev{% endif %}
-      ·
-      {% if page.has_next %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Next →</a>{% else %}Next →{% endif %}
-    </span>
-  </div>
+  </table></div>
+  {% include "core/_list_foot.html" %}
 </div>
 {% endblock %}
