@@ -114,7 +114,9 @@ def pay_bills_view(request):
     vendor = filter_form.cleaned_data.get("vendor") if filters_ok else None
     through = filter_form.cleaned_data.get("through") if filters_ok else None
     if request.method != "POST":
-        details = PayDetailsForm(initial={"date": _today().isoformat(), "method": "ACH"})
+        # Paid from starts on the account the last vendor payment came from.
+        last = VendorPayment.objects.exclude(status=DocStatus.VOID).order_by("-date", "-id").values_list("paid_from", flat=True).first()
+        details = PayDetailsForm(initial={"date": _today().isoformat(), "method": "ACH", "paid_from": last})
         rows = open_bill_rows(vendor=vendor, through=through)
         return render(request, "purchasing/pay_bills.html", _pay_context(request, filter_form, details, rows, common.new_token()))
     token = request.POST.get("token", "")

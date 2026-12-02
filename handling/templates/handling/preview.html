@@ -31,7 +31,7 @@
   <input type="hidden" name="token" value="{{ token }}">
   <button type="submit" class="btn primary">{{ button }}</button>
   <a class="btn" href="{% url 'handling:runs' %}">Cancel</a>
-  <span class="dash">{% if pv.total > 0 %}A bill to the handling company for {{ pv.total|floatformat:"2g" }}, dated {{ period.end|date:"M j, Y" }}.{% elif pv.total < 0 %}A credit from the handling company for {{ pv.total|floatformat:"2g"|cut:"-" }}, dated {{ period.end|date:"M j, Y" }}.{% else %}Nothing to bill. The period is marked as billed.{% endif %}</span>
+  <span class="dash">{% if pv.total > 0 %}A bill to the handling company for {{ pv.total|floatformat:"2g" }}, dated {{ period.end|date:"Y-m-d" }}.{% elif pv.total < 0 %}A credit from the handling company for {{ pv.total|floatformat:"2g"|cut:"-" }}, dated {{ period.end|date:"Y-m-d" }}.{% else %}Nothing to bill. The period is marked as billed.{% endif %}</span>
 </form>
 {% endif %}
 {% endif %}

@@ -20,7 +20,7 @@
 <div class="top">
   <div>
     <h1>Zoho tie-out</h1>
-    <div class="sub">DNB Books compared with Zoho's own reports{% if t.as_of %}, as of {{ t.as_of|date:"M j, Y" }}{% endif %}</div>
+    <div class="sub">DNB Books compared with Zoho's own reports{% if t.as_of %}, as of {{ t.as_of|date:"Y-m-d" }}{% endif %}</div>
   </div>
   {% if not pdf %}<div class="toggle" role="group" aria-label="Theme">
     <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
@@ -126,7 +126,7 @@
   <table class="data">
     <thead><tr><th>Order</th><th>Date</th><th class="num">Profit</th><th class="num">Handling at 50%</th><th class="num">Handling at 55%</th></tr></thead>
     <tbody>{% for order, profit, at_50, at_55 in t.after.unbilled_orders %}
-      <tr><td>{{ order.number }}</td><td>{{ order.date|date:"M j, Y" }}</td><td class="num">{{ profit|floatformat:"2g" }}</td>
+      <tr><td>{{ order.number }}</td><td>{{ order.date|date:"Y-m-d" }}</td><td class="num">{{ profit|floatformat:"2g" }}</td>
         <td class="num">{{ at_50|floatformat:"2g" }}</td><td class="num">{{ at_55|floatformat:"2g" }}</td></tr>
     {% endfor %}</tbody>
   </table>

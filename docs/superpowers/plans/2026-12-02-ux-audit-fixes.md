@@ -43,12 +43,12 @@ PR title: "UX audit fixes"
 - [x] Commit: `Reports page: every report in view`
 
 ## Task 6: Phone, labels, contrast, dates, home, pay bills (findings 8 to 14)
-- [ ] Phone header CSS; tap targets; theme switch contrast; line input labels.
-- [ ] Screen dates to Y-m-d (not PDFs, not the home greeting).
-- [ ] Home without duplicate banners.
-- [ ] Pay bills: plain Show bills; Paid from defaults to the last account used.
-- [ ] Tests; screenshots; rerun the audit crawl and accessibility scan and compare.
-- [ ] Commit: `Polish: phone headers, labels, contrast, one date format, home, pay bills`
+- [x] Phone header CSS; tap targets; theme switch contrast; line input labels.
+- [x] Screen dates to Y-m-d (not PDFs, not the home greeting).
+- [x] Home without duplicate banners.
+- [x] Pay bills: plain Show bills; Paid from defaults to the last account used.
+- [x] Tests; screenshots; rerun the audit crawl and accessibility scan and compare.
+- [x] Commit: `Polish: phone headers, labels, contrast, one date format, home, pay bills`
 
 ## Task 7: Docs and PR
 - [ ] README status line; CLAUDE.md source of truth.

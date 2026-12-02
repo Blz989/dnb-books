@@ -18,7 +18,7 @@
   <tbody>
   {% for r in rows %}{% with e=r.entry s=table.show %}
     <tr>
-      {% if s.date %}<td class="nowrap">{{ e.date|date:"M j, Y" }}</td>{% endif %}
+      {% if s.date %}<td class="nowrap">{{ e.date|date:"Y-m-d" }}</td>{% endif %}
       <td class="nowrap"><a class="sku" href="{% url 'books:journal-detail' e.pk %}">{{ e.display_number }}</a></td>
       {% if s.reference %}<td class="wrap">{{ e.reference|default:"" }}</td>{% endif %}
       {% if s.memo %}<td class="wrap">{{ e.memo|truncatechars:70 }}</td>{% endif %}

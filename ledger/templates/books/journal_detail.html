@@ -3,7 +3,7 @@
 {% block title %}{{ entry.display_number }}{% endblock %}
 {% block breadcrumb %}<div class="crumb"><a href="{% url 'books:journal' %}">Journal entries</a></div>{% endblock %}
 {% block page_title %}{{ entry.display_number }} {% if entry.status == "VOID" %}<span class="tag void">Void</span>{% elif entry.status == "DRAFT" %}<span class="tag ns">Draft</span>{% else %}<span class="tag">Posted</span>{% endif %}{% endblock %}
-{% block page_subtitle %}<div class="sub">{{ entry.date|date:"M j, Y" }}{% if entry.memo %} · {{ entry.memo }}{% endif %}</div>{% endblock %}
+{% block page_subtitle %}<div class="sub">{{ entry.date|date:"Y-m-d" }}{% if entry.memo %} · {{ entry.memo }}{% endif %}</div>{% endblock %}
 {% block page_actions %}
 {% if is_draft %}
   <form method="post" action="{% url 'books:journal-post' entry.pk %}">{% csrf_token %}<button class="btn primary">Post entry</button></form>
@@ -15,7 +15,7 @@
 {% if void_blocked %}<div class="banner info">{{ void_blocked }}</div>{% endif %}
 <div class="card"><div class="body">
 <dl class="facts">
-  <dt>Date</dt><dd>{{ entry.date|date:"M j, Y" }}</dd>
+  <dt>Date</dt><dd>{{ entry.date|date:"Y-m-d" }}</dd>
   <dt>Reference</dt><dd>{{ entry.reference|default:"—" }}</dd>
   <dt>Source</dt><dd>{% if source %}{{ source.label }}{% if source.number %} {% if source.url %}<a href="{{ source.url }}">{{ source.number }}</a>{% else %}{{ source.number }}{% endif %}{% endif %}{% else %}Manual entry{% endif %}</dd>
   <dt>Created by</dt><dd>{{ entry.created_by.get_username }}</dd>

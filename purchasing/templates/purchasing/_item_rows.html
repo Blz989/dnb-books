@@ -5,7 +5,7 @@
   {% for r in rows %}
     <tr{% if r.index >= shown %} hidden data-extra{% endif %}>
       <td>{{ forloop.counter }}<input type="hidden" name="lines-{{ r.index }}-ref" value="{{ r.ref }}"></td>
-      <td><input type="text" class="item-pick" name="lines-{{ r.index }}-sku" value="{% if r.label %}{{ r.label }}{% else %}{{ r.sku }}{% endif %}" maxlength="260" autocomplete="off" placeholder="Search by name or SKU" role="combobox" aria-autocomplete="list" aria-label="Line {{ forloop.counter }} item"></td>
+      <td><input type="text" class="item-pick" name="lines-{{ r.index }}-sku" value="{% if r.label %}{{ r.label }}{% else %}{{ r.sku }}{% endif %}" maxlength="260" autocomplete="off" placeholder="Search by name or SKU" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="item-suggest" aria-label="Line {{ forloop.counter }} item"></td>
       <td class="num"><input type="text" inputmode="numeric" name="lines-{{ r.index }}-quantity" value="{{ r.quantity }}" style="text-align:right"></td>
       <td class="num"><input type="text" inputmode="decimal" name="lines-{{ r.index }}-price" value="{{ r.price }}" placeholder="Cost" style="text-align:right"></td>
       <td class="num amt" data-amount></td>

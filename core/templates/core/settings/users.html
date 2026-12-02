@@ -15,7 +15,7 @@
       <td>{{ r.user.email|default:"" }}</td>
       <td><span class="tag{% if r.role == 'Standard' %} ns{% endif %}">{{ r.role }}</span></td>
       <td>{% if r.user.is_active %}Active{% else %}<span class="tag void">Can't sign in</span>{% endif %}</td>
-      <td>{% if r.user.last_login %}{{ r.user.last_login|date:"M j, Y" }}{% else %}<span class="dash">Never</span>{% endif %}</td>
+      <td>{% if r.user.last_login %}{{ r.user.last_login|date:"Y-m-d" }}{% else %}<span class="dash">Never</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

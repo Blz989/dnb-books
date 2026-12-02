@@ -84,8 +84,9 @@ nav .pill { font-size: 11px; background: var(--warn-bg); color: var(--warn-text)
 .side-settings:hover { opacity: 1; background: color-mix(in srgb, var(--side-active) 55%, transparent); }
 .side-settings.on { background: var(--side-active); opacity: 1; font-weight: 600; }
 .side-toggle { margin: 0 8px; border-color: var(--side-active); }
-.side-toggle button { flex: 1; background: transparent; color: var(--side-text); opacity: .75; }
-.side-toggle button[aria-pressed="true"] { background: var(--side-active); color: var(--side-text); opacity: 1; }
+/* .toggle.side-toggle: beats the generic .toggle rules further down, which made unselected labels faint. */
+.toggle.side-toggle button { flex: 1; background: transparent; color: var(--side-text); opacity: .85; }
+.toggle.side-toggle button[aria-pressed="true"] { background: var(--side-active); color: var(--side-text); opacity: 1; font-weight: 600; }
 .side-user { display: flex; align-items: center; gap: 10px; padding: 4px 8px; font-size: 13px; }
 .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--side-active); display: grid; place-items: center; font-weight: 600; flex: none; }
 .who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
@@ -417,4 +418,13 @@ table.inbox td.acts { white-space: nowrap; text-align: right; }
 .report-col .rep a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
 .report-col .rep a::after { content: ""; position: absolute; inset: 0; }
 .report-col .rep small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+/* UX audit fixes 8 and 12: phone page headers and tap targets. */
+@media (max-width: 600px) {
+  .top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .top .actions { justify-content: flex-start; }
+  .top h1 { overflow-wrap: anywhere; }
+  table.data td a, table.data th a.sort, .foot a, .report-col .rep a { display: inline-flex; align-items: center; min-height: 32px; }
+  .btn.small, .btn { min-height: 36px; }
+}
 
+.logo-preview .dash { color: #6f655a; } /* the preview box is always white, in both themes */

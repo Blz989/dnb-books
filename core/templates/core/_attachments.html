@@ -17,7 +17,7 @@
   <form method="post" enctype="multipart/form-data" action="{% url 'attachments:add' kind obj.pk %}" class="attach-form">
     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
     <input type="hidden" name="next" value="{{ next }}">
-    <input type="file" name="file" accept="application/pdf,image/png,image/jpeg">
+    <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" aria-label="File to attach">
     <button type="submit" class="btn">Add file</button>
     <span class="sub">PDF, PNG, or JPEG, up to 10 MB.</span>
   </form>

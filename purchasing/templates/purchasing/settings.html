@@ -68,7 +68,7 @@
   <dl class="facts">
     <dt>Handling vendor</dt><dd>{{ h.settings.vendor.name|default:"—" }}</dd>
     <dt>Expense account</dt><dd>{% if h.settings.expense_account %}{{ h.settings.expense_account.number }} {{ h.settings.expense_account.name }}{% else %}—{% endif %}</dd>
-    <dt>Start date</dt><dd>{{ h.settings.start_date|date:"M j, Y"|default:"—" }}</dd>
+    <dt>Start date</dt><dd>{{ h.settings.start_date|date:"Y-m-d"|default:"—" }}</dd>
     <dt>Current rate</dt><dd>{% if h.current_rate is not None %}{{ h.current_rate|percent }}{% elif h.has_rates %}None yet. The first rate starts later.{% else %}—{% endif %}</dd>
   </dl>
   <p><a class="btn" href="{% url 'handling:settings' %}">Edit handling settings</a></p>

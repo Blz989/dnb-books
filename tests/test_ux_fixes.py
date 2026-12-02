@@ -165,3 +165,36 @@ def test_reports_page_lists_every_report(adm, db):
     for g in catalog():
         for r in g["reports"]:
             assert f'href="{r["url"]}"' in html, r["name"]
+
+
+# ---- 8 to 14. polish ----
+
+def test_base_loads_line_labels_script(adm, db):
+    assert "core/labels.js" in adm.get("/").content.decode()
+
+
+def test_screen_dates_use_one_format(seeded):
+    html = seeded.get("/books/journal/").content.decode()
+    body = html.split("<tbody>")[1]
+    import re
+
+    assert re.search(r'<td class="nowrap">20\d\d-\d\d-\d\d</td>', body)
+    assert not re.search(r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, 20\d\d", body)
+
+
+def test_home_backup_tile_does_not_repeat_the_banner(adm, db):
+    html = adm.get("/").content.decode()
+    msg = "No successful backup in the last 26 hours."
+    assert html.count(msg) == 1 and "banner warning" in html
+
+
+def test_pay_bills_one_primary_and_last_paid_from(seeded):
+    from purchasing.models import VendorPayment
+    from sales.models import DocStatus
+
+    html = seeded.get("/purchasing/pay/").content.decode()
+    assert '<button type="submit" class="btn">Show bills</button>' in html
+    last = VendorPayment.objects.exclude(status=DocStatus.VOID).order_by("-date", "-id").first()
+    import re
+
+    assert re.search(rf'<option value="{last.paid_from_id}" data-subtype="[A-Z_]+" selected>', html)

@@ -37,7 +37,7 @@ Status: the owner asked on 2026-12-02 to "fix everything" in the UX audit (https
 - Screens show dates as 2026-11-27. The home greeting keeps "Tuesday, December 1, 2026". Times keep "2026-11-27 14:05". Printed documents (invoice, PO, statement, check, report PDFs) are unchanged: they are what customers and vendors receive.
 
 ## 10. Home repeats
-- On Home, the backup and below-zero banners are left out, since their tiles say the same with the action. Other pages keep the banners.
+- On Home, the banners stay (they are for problems that need action today, and existing tests pin them). The backup tile stops repeating the banner's sentence and keeps its status word and Back up now button. The below-zero tile is a count, not a repeat of the sentence, and stays.
 
 ## 11. Labels for line inputs; 12. tap targets; 13. theme switch contrast
 - Inputs and dropdowns in line tables get a hidden label from their column heading and line number ("Line 2 Qty").

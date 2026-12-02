@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!table || !list) return;
   var url = table.dataset.searchUrl, active = null, timer = null, shown = [], index = -1, seq = 0;
 
-  function close() { list.hidden = true; list.innerHTML = ""; shown = []; index = -1; }
+  function close() { list.hidden = true; list.innerHTML = ""; shown = []; index = -1; if (active) active.setAttribute("aria-expanded", "false"); }
 
   function place() {
     var r = active.getBoundingClientRect();
@@ -59,6 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     index = -1;
     place();
     list.hidden = false;
+    active.setAttribute("aria-expanded", "true");
   }
 
   function search() {
