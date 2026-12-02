@@ -5,7 +5,7 @@
 {% block page_subtitle %}<div class="sub"><a href="/vendors/{{ credit.vendor.pk }}/">{{ credit.vendor.name }}</a> · {{ credit.date|date:"Y-m-d" }} · {{ credit.get_kind_display }}{% if credit.reason %} · {{ credit.reason }}{% endif %}{% if is_void %} <span class="tag void">Void</span>{% endif %}</div>{% endblock %}
 {% block page_actions %}
   {% if not is_void and unapplied > 0 %}<a class="btn primary" href="{% url 'purchasing:credit-apply' credit.number %}">Apply</a>{% endif %}
-  {% if is_admin and not is_void %}<a class="btn" href="{% url 'purchasing:credit-void' credit.number %}">Void</a>{% endif %}
+  {% if is_admin and not is_void %}<a class="btn danger" href="{% url 'purchasing:credit-void' credit.number %}">Void</a>{% endif %}
 {% endblock %}
 {% block content %}
 {% if is_void %}<div class="banner error">Voided on {{ credit.voided_on|date:"Y-m-d" }}: {{ credit.void_reason }}</div>{% endif %}

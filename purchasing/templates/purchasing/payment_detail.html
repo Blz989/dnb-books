@@ -7,7 +7,7 @@
 {% block page_actions %}
   {% if payment|to_print %}<a class="btn primary" href="{% url 'banking:check-print' payment.number %}">Print check</a>{% endif %}
   {% if not is_void and unapplied > 0 %}<a class="btn primary" href="{% url 'purchasing:payment-apply' payment.number %}">Apply</a>{% endif %}
-  {% if is_admin and not is_void %}<a class="btn" href="{% url 'purchasing:payment-void' payment.number %}">Void</a>{% endif %}
+  {% if is_admin and not is_void %}<a class="btn danger" href="{% url 'purchasing:payment-void' payment.number %}">Void</a>{% endif %}
 {% endblock %}
 {% block content %}
 {% if is_void %}<div class="banner error">Voided on {{ payment.voided_on|date:"Y-m-d" }}: {{ payment.void_reason }}</div>{% endif %}

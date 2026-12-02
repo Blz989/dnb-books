@@ -8,7 +8,7 @@
 {% block page_actions %}
   {% if not is_void %}<a class="btn" href="{% url 'purchasing:bill-edit' bill.number %}">Edit</a>{% endif %}
   {% if not is_void and balance > 0 %}<a class="btn primary" href="/purchasing/pay/?vendor={{ bill.vendor.pk }}">Pay</a>{% endif %}
-  {% if is_admin and not is_void %}<a class="btn" href="{% url 'purchasing:bill-void' bill.number %}">Void</a>{% endif %}
+  {% if is_admin and not is_void %}<a class="btn danger" href="{% url 'purchasing:bill-void' bill.number %}">Void</a>{% endif %}
   {% if is_admin and is_void and not bill.deleted_at %}<a class="btn danger" href="{% url 'purchasing:bill-delete' bill.number %}">Delete</a>{% endif %}
 {% endblock %}
 {% block content %}
@@ -88,6 +88,7 @@
 </div>
 
 <h2>Revisions</h2>
+{% if revisions %}
 <div class="card">
 <table class="data">
   <thead><tr><th>Revision</th><th>Saved over on</th><th>By</th><th>Reason</th></tr></thead>
@@ -95,10 +96,12 @@
   {% for r in revisions %}
     <tr><td><a class="sku" href="{% url 'purchasing:bill-revision' bill.number r.revision %}">Revision {{ r.revision }}</a></td>
       <td>{{ r.edited_at|date:"Y-m-d H:i" }}</td><td>{{ r.edited_by.get_username }}</td><td>{{ r.reason|default:"—" }}</td></tr>
-  {% empty %}<tr><td colspan="4" class="empty">This bill hasn't been edited.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
+{% else %}
+<p class="empty-line">This bill hasn't been edited.</p>
+{% endif %}
 {% attachments_card bill %}
 {% endblock %}

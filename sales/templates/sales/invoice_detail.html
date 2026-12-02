@@ -10,9 +10,9 @@
   {% if not is_void %}<a class="btn" href="{% url 'sales:invoice-edit' invoice.number %}">Edit</a>{% endif %}
   <a class="btn" href="{% url 'sales:invoice-pdf' invoice.number %}">Download PDF</a>
   <a class="btn" href="{% url 'sales:invoice-packing-slip' invoice.number %}" target="_blank" rel="noopener">Packing slip</a>
-  {% if not is_void %}<a class="btn" href="/sales/payments/new/?customer={{ invoice.customer.pk }}&amp;invoice={{ invoice.number }}">Receive payment</a>{% endif %}
+  {% if not is_void and balance > 0 %}<a class="btn primary" href="/sales/payments/new/?customer={{ invoice.customer.pk }}&amp;invoice={{ invoice.number }}">Receive payment</a>{% endif %}
   {% if is_admin and not is_void and balance > 0 %}<a class="btn" href="{% url 'sales:invoice-write-off' invoice.number %}">Write off</a>{% endif %}
-  {% if is_admin and not is_void %}<a class="btn" href="{% url 'sales:invoice-void' invoice.number %}">Void</a>{% endif %}
+  {% if is_admin and not is_void %}<a class="btn danger" href="{% url 'sales:invoice-void' invoice.number %}">Void</a>{% endif %}
   {% if is_admin and is_void and not invoice.deleted_at %}<a class="btn danger" href="{% url 'sales:invoice-delete' invoice.number %}">Delete</a>{% endif %}
 {% endblock %}
 {% block content %}
@@ -70,6 +70,7 @@
 </div>
 
 <h2>Revisions</h2>
+{% if revisions %}
 <div class="card">
 <table class="data">
   <thead><tr><th>Revision</th><th>Saved over on</th><th>By</th><th>Reason</th></tr></thead>
@@ -77,10 +78,12 @@
   {% for r in revisions %}
     <tr><td><a class="sku" href="{% url 'sales:invoice-revision' invoice.number r.revision %}">Revision {{ r.revision }}</a></td>
       <td>{{ r.edited_at|date:"Y-m-d H:i" }}</td><td>{{ r.edited_by.get_username }}</td><td>{{ r.reason|default:"—" }}</td></tr>
-  {% empty %}<tr><td colspan="4" class="empty">This invoice hasn't been edited.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
+{% else %}
+<p class="empty-line">This invoice hasn't been edited.</p>
+{% endif %}
 {% attachments_card invoice %}
 {% endblock %}
