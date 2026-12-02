@@ -33,14 +33,14 @@ PR title: "UX audit fixes"
 - [x] Commit: `Bank inbox: one clear action per row`
 
 ## Task 4: Document pages (findings 4, 15)
-- [ ] Danger style and order for Void and Delete; primary next step; hide paid actions; one-line empty sections.
-- [ ] Tests; screenshots of a paid invoice, an open invoice, an open bill.
-- [ ] Commit: `Document pages: clear next step, red Void, no empty tables`
+- [x] Danger style and order for Void and Delete; primary next step; hide paid actions; one-line empty sections.
+- [x] Tests; screenshots of a paid invoice, an open invoice, an open bill.
+- [x] Commit: `Document pages: clear next step, red Void, no empty tables`
 
 ## Task 5: Reports page (finding 5)
-- [ ] Full-width grouped list with search; tiles kept.
-- [ ] Tests; screenshot.
-- [ ] Commit: `Reports page: every report in view`
+- [x] Full-width grouped list with search; tiles kept.
+- [x] Tests; screenshot.
+- [x] Commit: `Reports page: every report in view`
 
 ## Task 6: Phone, labels, contrast, dates, home, pay bills (findings 8 to 14)
 - [ ] Phone header CSS; tap targets; theme switch contrast; line input labels.

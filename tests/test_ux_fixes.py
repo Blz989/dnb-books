@@ -102,3 +102,66 @@ def test_inbox_row_has_one_main_action_and_a_more_menu(adm, db):
     assert "% match</span>" in body
     assert html.index("Confirm ticked rows") < html.index("<tbody>")  # also above the table
     assert "data-tick-all" in html
+
+
+# ---- 4 and 15. document pages ----
+
+@pytest.fixture
+def seeded(adm, db):
+    from django.core.management import call_command
+
+    call_command("seed_demo", verbosity=0)
+    return adm
+
+
+def _actions(html):
+    return html.split('class="page-actions"')[1].split("</div>")[0] if 'class="page-actions"' in html else html
+
+
+def test_paid_invoice_hides_payment_actions_and_void_is_red(seeded):
+    from sales.balances import invoice_balance
+    from sales.models import Invoice
+
+    paid = next(i for i in Invoice.objects.filter(status="OPEN") if invoice_balance(i) == 0)
+    html = seeded.get(f"/sales/invoices/{paid.number}/").content.decode()
+    assert "Receive payment</a>" not in html and ">Write off<" not in html
+    assert f'class="btn danger" href="/sales/invoices/{paid.number}/void/"' in html
+
+
+def test_open_invoice_makes_receive_payment_primary(seeded):
+    from sales.balances import invoice_balance
+    from sales.models import Invoice
+
+    due = next(i for i in Invoice.objects.filter(status="OPEN") if invoice_balance(i) > 0)
+    html = seeded.get(f"/sales/invoices/{due.number}/").content.decode()
+    assert '<a class="btn primary" href="/sales/payments/new/?customer=' in html
+
+
+@pytest.mark.parametrize("path", ["/sales/payments/PMT-00001/", "/sales/credits/CN-00001/", "/sales/deposits/DEP-00001/",
+                                  "/purchasing/bills/BILL-00001/", "/purchasing/payments/VP-00001/",
+                                  "/purchasing/credits/VC-00001/"])
+def test_void_is_red_everywhere(seeded, path):
+    html = seeded.get(path).content.decode()
+    assert 'class="btn danger"' in html and ">Void</a>" in html
+    assert '<a class="btn" href="' + path + 'void/"' not in html
+
+
+def test_empty_sections_are_one_line(seeded):
+    from sales.models import Invoice
+
+    inv = Invoice.objects.filter(revision=1, status="OPEN").first()
+    html = seeded.get(f"/sales/invoices/{inv.number}/").content.decode()
+    assert "<p class=\"empty-line\">This invoice hasn't been edited.</p>" in html
+    assert "<th>Saved over on</th>" not in html
+
+
+# ---- 5. reports page ----
+
+def test_reports_page_lists_every_report(adm, db):
+    from core.report_catalog import catalog
+
+    html = adm.get("/reports/").content.decode()
+    assert 'class="subnav report-nav"' not in html and "data-report-search" in html
+    for g in catalog():
+        for r in g["reports"]:
+            assert f'href="{r["url"]}"' in html, r["name"]

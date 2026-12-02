@@ -405,4 +405,16 @@ table.inbox td.acts { white-space: nowrap; text-align: right; }
   table.inbox td.acts .btn { min-height: 40px; }
   .more-menu { left: 0; right: auto; }
 }
+.empty-line { color: var(--muted); margin: -4px 0 16px; font-size: 14px; }
+.report-index { margin-top: 24px; }
+.report-index .report-search { width: 100%; max-width: 420px; margin-bottom: 16px; }
+.report-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 24px; align-items: start; }
+.report-col[hidden] { display: none; }
+.report-col h2.report-group-h { margin: 0 0 6px; }
+.report-col .rep { display: flex; flex-direction: column; padding: 7px 10px; border-radius: 5px; position: relative; }
+.report-col .rep[hidden] { display: none; }
+.report-col .rep:hover { background: var(--hover); }
+.report-col .rep a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
+.report-col .rep a::after { content: ""; position: absolute; inset: 0; }
+.report-col .rep small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 
