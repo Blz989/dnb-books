@@ -376,3 +376,11 @@ table.lots tr.lot-start td { border-top: 1px solid var(--border); }
 .backup-progress .step [data-pct] { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500; }
 .backup-progress .note:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .backup-progress .bar span { transition: none; } }
+.doc-total { margin: 4px 16px 16px auto; max-width: 340px; padding: 12px 0 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.doc-total > div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+.doc-total > div[hidden] { display: none; }
+.doc-total b { font-weight: 600; }
+.doc-total .grand { font-size: 16px; border-top: 2px solid var(--text); margin-top: 4px; padding-top: 6px; }
+.doc-total .help { margin: 6px 0 0; text-align: right; }
+td.amt { white-space: nowrap; color: var(--muted); min-width: 80px; }
+

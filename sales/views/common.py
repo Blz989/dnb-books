@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.http import QueryDict
 
 from items.errors import SettingsMissingError
-from items.models import Item
+from items.sku import item_label, resolve_item
 from items.views import _claim_token, _token_used  # noqa: F401  (the Phase 2 one-time token helpers)
 
 from ..errors import SalesSettingsMissing
@@ -60,7 +60,7 @@ def rows_from_lines(lines, ref=lambda line: line.pk) -> list[dict]:
     rows = []
     for i, line in enumerate(lines):
         rows.append({
-            "index": i, "sku": line.item.sku, "quantity": str(line.quantity), "price": price_text(line.price),
+            "index": i, "sku": line.item.sku, "label": item_label(line.item.name, line.item.sku), "quantity": str(line.quantity), "price": price_text(line.price),
             "description": line.description, "fulfillment": line.fulfillment, "vendor": line.drop_ship_vendor,
             "ref": str(ref(line) or ""),
         })
@@ -79,9 +79,12 @@ def parse_rows(rows: list[dict]):
         if is_blank(row):
             continue
         n += 1
-        item = Item.objects.filter(sku__iexact=row["sku"]).first() if row["sku"] else None
         if not row["sku"]:
             errors.append(f"Line {n}: choose an item.")
+            continue
+        item, problem = resolve_item(row["sku"])
+        if problem == "several":
+            errors.append(f"Line {n}: more than one item is named {row['sku']}. Pick one from the list.")
             continue
         if item is None:
             errors.append(f"Line {n}: no item has SKU {row['sku']}.")

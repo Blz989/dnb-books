@@ -1,5 +1,6 @@
 // Item picker for document line tables. Type a name or a SKU; suggestions come from the item search endpoint
-// (a few at a time, so it stays fast with thousands of items). Picking fills "Item name (SKU)".
+// (a few at a time, so it stays fast with thousands of items). Picking fills "Item name (SKU)". Used on invoices,
+// sales orders, bills, and purchase orders.
 document.addEventListener("DOMContentLoaded", function () {
   var table = document.querySelector("table[data-search-url]");
   var list = document.getElementById("item-suggest");
@@ -20,12 +21,17 @@ document.addEventListener("DOMContentLoaded", function () {
     Array.prototype.forEach.call(list.children, function (li, n) { li.classList.toggle("on", n === i); });
   }
 
+  // Picking fills the price when its box is empty: the sale price on sales lines, the cost on purchase lines.
+  var priceKey = table.dataset.price === "sale" ? "price" : "cost";
   function pick(row) {
     active.value = row.label;
     var description = active.closest("tr").querySelector("input[name$='-description']");
     if (description) description.placeholder = row.name;
     var price = active.closest("tr").querySelector("input[name$='-price']");
-    if (price && !price.value) price.placeholder = "Cost " + row.cost;
+    if (price && !price.value && row[priceKey]) {
+      price.value = row[priceKey];
+      price.dispatchEvent(new Event("input", { bubbles: true }));
+    }
     close();
   }
 

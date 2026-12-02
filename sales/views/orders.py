@@ -12,7 +12,6 @@ from django.views.decorators.http import require_POST
 
 from contacts.models import Customer
 from items.errors import StockError
-from items.models import Item
 from items.stock import on_hand
 from ledger.errors import PostingError
 
@@ -39,9 +38,6 @@ def order_or_404(number: str) -> SalesOrder:
         raise Http404("No sales order has that number.")
     return order
 
-
-def _sku_options():
-    return Item.objects.filter(is_active=True).order_by("sku").values("sku", "name")[:1000]
 
 
 @login_required
@@ -73,7 +69,7 @@ def order_list(request):
 def _form_context(request, form, rows, token, order=None, **extra):
     return {
         "form": form, "rows": rows, "token": token, "order": order, "shown": common.shown_count(rows),
-        "sku_options": _sku_options(), "nav_active": "orders", **extra,
+        "nav_active": "orders", **extra,
     }
 
 

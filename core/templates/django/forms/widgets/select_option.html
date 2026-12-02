@@ -1,0 +1,1 @@
+{% load forms_extra %}<option value="{{ widget.value|stringformat:'s' }}"{% include "django/forms/widgets/attrs.html" %}>{% if widget.label == "---------" %}{{ widget.name|blank_choice }}{% else %}{{ widget.label }}{% endif %}</option>

@@ -67,8 +67,8 @@ def item_search(request):
     items = Item.objects.filter(is_active=True)
     if q:
         items = items.filter(Q(sku__icontains=q) | Q(name__icontains=q))
-    rows = list(items.values("sku", "name", "purchase_cost")[:500]) if q else list(
-        items.values("sku", "name", "purchase_cost")[:SEARCH_LIMIT])
+    fields = ("sku", "name", "purchase_cost", "sale_price")
+    rows = list(items.values(*fields)[:500]) if q else list(items.values(*fields)[:SEARCH_LIMIT])
     low = q.lower()
 
     def rank(row):
@@ -79,7 +79,7 @@ def item_search(request):
         rows.sort(key=rank)
     return JsonResponse({"results": [
         {"sku": r["sku"], "name": r["name"], "label": item_label(r["name"], r["sku"]),
-         "cost": f"{r['purchase_cost']:.2f}"} for r in rows[:SEARCH_LIMIT]]})
+         "cost": f"{r['purchase_cost']:.2f}", "price": f"{r['sale_price']:.2f}"} for r in rows[:SEARCH_LIMIT]]})
 
 
 @login_required

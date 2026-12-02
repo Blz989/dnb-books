@@ -18,6 +18,7 @@
   <h2 style="margin:12px 16px 0">Expenses</h2>
   {% include "purchasing/_expense_rows.html" %}
   {% include "purchasing/_adjustment.html" %}
+  {% include "core/_doc_total.html" with doc_word="bill" %}
   </div>
   <button type="submit" class="btn primary">Save bill</button>
   <a class="btn" href="{% if bill %}{% url 'purchasing:bill-detail' bill.number %}{% else %}{% url 'purchasing:bill-list' %}{% endif %}">Cancel</a>

@@ -20,12 +20,12 @@ PR title: "UX audit fixes"
 - [x] Commit: `Sidebar: open only the current group`
 
 ## Task 2: Entry forms (findings 2, 6, 7)
-- [ ] `items.sku.resolve_item` shared by bills and sales lines; search results carry the sale price.
-- [ ] Sales line tables use the item picker; picker fills the price.
-- [ ] `core/static/core/doc_total.js`: Amount column and Subtotal, Adjustment, Total footer on the four forms.
-- [ ] Dropdown empty-choice labels via an override of Django's option template.
-- [ ] Tests; screenshots of the four forms with lines filled.
-- [ ] Commit: `Entry forms: totals, one item picker, clear dropdown placeholders`
+- [x] `items.sku.resolve_item` shared by bills and sales lines; search results carry the sale price.
+- [x] Sales line tables use the item picker; picker fills the price.
+- [x] `core/static/core/doc_total.js`: Amount column and Subtotal, Adjustment, Total footer on the four forms.
+- [x] Dropdown empty-choice labels via an override of Django's option template.
+- [x] Tests; screenshots of the four forms with lines filled.
+- [x] Commit: `Entry forms: totals, one item picker, clear dropdown placeholders`
 
 ## Task 3: Bank inbox (finding 3)
 - [ ] One primary button per row, More menu, "% match", top Confirm ticked rows, phone cards.

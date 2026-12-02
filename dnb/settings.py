@@ -75,7 +75,11 @@ INSTALLED_APPS = [
     "backup",
     "migration",
     "mcpserver",
+    "django.forms",  # last, so core/templates/django/forms/ can override a widget template
 ]
+
+# Lets project templates override Django's widget templates (the empty choice of dropdowns, UX audit fix 6).
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
