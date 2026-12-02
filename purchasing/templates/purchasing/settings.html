@@ -6,7 +6,7 @@
 {% block settings_content %}
 {% if form.non_field_errors %}<div class="banner error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
 <div class="card"><div class="body">
-<form method="post">{% csrf_token %}
+<form method="post" data-section="Settings">{% csrf_token %}
   <input type="hidden" name="action" value="settings">
   {% for field in form %}
   <div class="form-row">
@@ -23,7 +23,7 @@
 <h2>Numbering</h2>
 <div class="card"><div class="body">
 <p class="help">Set the prefix and the next number for each document. Use this to carry on from Zoho's last numbers. A next number can't be at or below a number already used.</p>
-<form method="post">{% csrf_token %}
+<form method="post" data-section="Numbering">{% csrf_token %}
   <input type="hidden" name="action" value="numbering">
   <table class="data">
     <thead><tr><th>Document</th><th>Prefix</th><th>Next number</th></tr></thead>
@@ -43,7 +43,7 @@
 <h2>1099 thresholds</h2>
 <div class="card"><div class="body">
 <p class="help">The amount a vendor must be paid by check or ACH in a calendar year before a 1099 is filed. Add a new year here before filing season.</p>
-<form method="post">{% csrf_token %}
+<form method="post" data-section="1099 thresholds">{% csrf_token %}
   <input type="hidden" name="action" value="thresholds">
   <table class="data">
     <thead><tr><th>Year</th><th>Threshold</th></tr></thead>
@@ -73,4 +73,5 @@
   </dl>
   <p><a class="btn" href="{% url 'handling:settings' %}">Edit handling settings</a></p>
 </div></div>
+{% load static %}<script src="{% static 'core/unsaved.js' %}" defer></script>
 {% endblock %}

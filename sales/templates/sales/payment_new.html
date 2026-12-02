@@ -7,7 +7,7 @@
 {% include "sales/_errors.html" %}
 {% if not customer %}
 <div class="card"><div class="body">
-  <form method="get">
+  <form method="get" data-autosubmit>
     <div class="form-row"><label for="id_customer">Customer</label>{{ form.customer }}
       {% for e in form.customer.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
     <button type="submit" class="btn primary">Continue</button>
@@ -18,11 +18,13 @@
 <form method="post">{% csrf_token %}
   <input type="hidden" name="token" value="{{ token }}">
   <input type="hidden" name="customer" value="{{ customer.pk }}">
+  {% if credit_check %}<div class="banner warning" role="alert"><div>{{ credit_check|floatformat:"2g" }} isn't applied to any invoice, and {{ customer.name }} has open invoices. Leave it as credit, or apply it oldest first?</div>
+    <span class="actions"><button type="submit" name="fill" value="oldest" class="btn primary">Apply oldest first</button><button type="submit" name="leave_credit" value="1" class="btn">Leave {{ credit_check|floatformat:"2g" }} as credit</button></span></div>{% endif %}
   <div class="card"><div class="body form-grid">
+    <div class="form-row"><label for="id_amount">Amount</label>{{ form.amount }}{% for e in form.amount.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
     <div class="form-row"><label for="id_date">Date</label>{{ form.date }}{% for e in form.date.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
     <div class="form-row"><label for="id_method">Method</label>{{ form.method }}{% for e in form.method.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
     <div class="form-row"><label for="id_reference">{{ form.reference.label }}</label>{{ form.reference }}</div>
-    <div class="form-row"><label for="id_amount">Amount</label>{{ form.amount }}{% for e in form.amount.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
     <div class="form-row" id="bank-row"{% if form.method.value != "ACH" and form.method.value != "WIRE" %} hidden{% endif %}><label for="id_bank_account">{{ form.bank_account.label }}</label>{{ form.bank_account }}
       <span class="help">{{ form.bank_account.help_text }}</span>{% for e in form.bank_account.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
   </div>
@@ -46,4 +48,10 @@
 </form>
 <script src="{% static 'sales/payment.js' %}" defer></script>
 {% endif %}
+<script>
+  // Picking the customer loads their invoices straight away; Continue stays for no JavaScript.
+  document.querySelectorAll("form[data-autosubmit] select").forEach(function (s) {
+    s.addEventListener("change", function () { if (s.value) s.form.submit(); });
+  });
+</script>
 {% endblock %}

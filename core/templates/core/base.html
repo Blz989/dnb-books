@@ -20,6 +20,7 @@
   <script src="{% static 'core/theme.js' %}" defer></script>
   <script src="{% static 'core/periods.js' %}" defer></script>
   <script src="{% static 'core/labels.js' %}" defer></script>
+  <script src="{% static 'core/form_errors.js' %}" defer></script>
   {% if user.is_authenticated %}{# Chrome and Edge fetch a page while its link is hovered, so the click is instant. Only read-only links (tests/test_speed.py checks). #}
   <script type="speculationrules">
   {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "a[href*='pdf'], a[href*='format='], a[href*='/accounts/'], [download], [target=_blank], [data-no-prefetch]"}}]}, "eagerness": "moderate"}]}

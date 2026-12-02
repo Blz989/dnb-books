@@ -443,4 +443,7 @@ details.report-group[hidden] { display: none; }
 @media (max-width: 860px) {
   .split.reports.list-hidden .report-show { writing-mode: horizontal-tb; transform: none; position: static; }
 }
-
+ul.plain { margin: 0; padding-left: 16px; }
+ul.plain li { margin: 2px 0; }
+.has-error { border-color: var(--error-border) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-border) 35%, transparent); }
+tr.row-error td { background: var(--error-bg); }

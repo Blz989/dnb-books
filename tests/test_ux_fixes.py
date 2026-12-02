@@ -215,3 +215,64 @@ def test_wide_reports_get_the_list_hidden_by_default(adm, db):
 
 def test_report_page_shows_no_template_comment(adm, db):
     assert "The report list sits on the left" not in adm.get("/reports/ap-aging/").content.decode()
+
+
+# ---- pass 2, 1. unapplied payment asks first ----
+
+def test_payment_left_unapplied_asks_first(seeded):
+    from sales.models import Payment
+    from contacts.models import Customer
+
+    c = Customer.objects.get(name="Riverside School District")
+    before = Payment.objects.count()
+    data = {"token": "ask1", "customer": c.pk, "date": "2026-12-01", "method": "CHECK", "amount": "50.00"}
+    html = seeded.post("/sales/payments/new/", data).content.decode()
+    assert "50.00 isn't applied to any invoice" in html and 'name="leave_credit" value="1"' in html
+    assert 'name="fill" value="oldest" class="btn primary"' in html and Payment.objects.count() == before
+    r = seeded.post("/sales/payments/new/", {**data, "leave_credit": "1"})
+    assert r.status_code == 302 and Payment.objects.count() == before + 1
+
+
+def test_fully_applied_payment_does_not_ask(seeded):
+    from sales.balances import invoice_balance
+    from sales.models import Invoice, Payment
+
+    inv = next(i for i in Invoice.objects.filter(status="OPEN") if invoice_balance(i) > 0)
+    amt = f"{invoice_balance(inv):.2f}"
+    r = seeded.post("/sales/payments/new/", {"token": "ask2", "customer": inv.customer_id, "date": "2026-12-01",
+                                            "method": "CHECK", "amount": amt, f"apply-{inv.pk}": amt})
+    assert r.status_code == 302 and Payment.objects.filter(amount=amt).exists()
+
+
+# ---- pass 2, 2. settings pages warn about unsaved sections ----
+
+@pytest.mark.parametrize("path,sections", [
+    ("/sales/settings/", ["Settings", "Document numbering"]),
+    ("/purchasing/settings/", ["Settings", "Numbering", "1099 thresholds"]),
+    ("/items/settings/", ["Settings", "SKU series"]),
+])
+def test_settings_sections_are_named(adm, sales_settings, purchasing_settings, inv_settings, path, sections):
+    html = adm.get(path).content.decode()
+    for s in sections:
+        assert f'data-section="{s}"' in html, s
+    assert "core/unsaved.js" in html
+
+
+# ---- pass 2, 3. month close readiness ----
+
+def test_month_close_shows_readiness(seeded):
+    import calendar
+
+    from django.utils import timezone
+
+    html = seeded.get("/books/month-close/").content.decode()
+    today = timezone.localdate()
+    row = html.split(f"{calendar.month_name[today.month]} {today.year}")[1].split("</tr>")[0]
+    assert "In progress" in row and "Close month" not in row
+    assert "Not ready" in html and '<ul class="plain">' in html
+
+
+# ---- pass 2, 5. form errors ----
+
+def test_base_loads_form_errors_script(adm, db):
+    assert "core/form_errors.js" in adm.get("/").content.decode()

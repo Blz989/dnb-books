@@ -5,7 +5,7 @@
 {% block settings_content %}
 {% if form.non_field_errors %}<div class="banner error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
 <div class="card"><div class="body">
-<form method="post">{% csrf_token %}
+<form method="post" data-section="Settings">{% csrf_token %}
   <input type="hidden" name="action" value="settings">
   <p class="help">Company name, address, and logo are under <a href="{% url 'settings:company' %}">Company profile</a>.</p>
   {% for field in form %}
@@ -23,7 +23,7 @@
 <h2>Document numbering</h2>
 <div class="card"><div class="body">
 <p class="help">Set the prefix and the next number for each document. Use this to carry on from Zoho's last numbers. A next number can't be at or below a number already used.</p>
-<form method="post">{% csrf_token %}
+<form method="post" data-section="Document numbering">{% csrf_token %}
   <input type="hidden" name="action" value="numbering">
   <table class="data">
     <thead><tr><th>Document</th><th>Prefix</th><th>Next number</th></tr></thead>
@@ -39,4 +39,5 @@
   <p><button type="submit" class="btn primary">Save numbering</button></p>
 </form>
 </div></div>
+{% load static %}<script src="{% static 'core/unsaved.js' %}" defer></script>
 {% endblock %}

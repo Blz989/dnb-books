@@ -52,3 +52,23 @@ Status: the owner asked on 2026-12-02 to "fix everything" in the UX audit (https
 
 ## Out of scope
 New features, printed document layouts, Django admin screens.
+
+## Pass 2 (second audit, https://claude.ai/artifact/8gGNTTTVWYEQyfdjTJFRv8)
+
+Owner asked on 2026-12-02 to fix all 14 pass-2 findings in this PR. Numbers match the pass-2 audit.
+
+1. Receive payment: when money would be left unapplied and the customer has open invoices, the save is checked and rolled back, and the page asks: "Leave it as credit, or apply it oldest first?" with both buttons. Every other check speaks first. A payment with no open invoices, or one fully applied, saves as before. Amount is the first field, and picking the customer loads their invoices at once.
+2. Settings pages with several Save buttons (Sales, Purchasing, Items): pressing one section's Save while another section has unsaved changes stops once and names that section; pressing again saves only this section. Leaving the page with unsaved changes asks first.
+3. Month close: each open month shows Ready to close, or Not ready with what blocks it. The current month shows In progress and no Close month button. Close month is primary on a ready month.
+4. Tables on record pages keep dates, amounts, and document numbers on one line.
+5. After a failed save, the red box at the top lists every error, including field errors further down; fields and lines with problems are outlined; the cursor goes to the first problem.
+6. A "Skip to content" link appears on the first Tab.
+7. Empty lists with no filter say "No invoices yet." and "No items yet."; Vendor balances says "Nothing is owed to vendors on this date."
+8. A return to a vendor reads "Return to vendor" in stock history.
+9. Accounts never reconciled say "Never reconciled".
+10. The payments page is titled "Payments received"; customer, vendor, item, and bank account forms say Save customer, Save vendor, Save item, Save bank account.
+11. An unknown item reads "Line N: no item matches X. Pick one from the list."
+12. (With 1.)
+13. A new install shows one Getting started list in order instead of three banners.
+14. Links inside sentences are underlined.
+

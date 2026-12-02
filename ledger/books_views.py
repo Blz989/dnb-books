@@ -284,11 +284,17 @@ def _parse_month(month: str) -> tuple[int, int]:
 @login_required
 def periods(request):
     stored = {(p.year, p.month): p for p in AccountingPeriod.objects.select_related("closed_by")}
+    today = timezone.localdate()
     rows = []
     for y, m in _months():
         p = stored.get((y, m))
+        closed = bool(p and p.is_closed)
+        # An open month shows what still blocks it, so nobody has to click Close month to find out.
+        in_progress = (y, m) >= (today.year, today.month)
+        label = f"{calendar.month_name[m]} {y}"
+        problems = [] if closed or in_progress else [x.removeprefix(f"{label}: ") for x in close_problems(y, m)]
         rows.append({"key": f"{y}-{m:02d}", "label": f"{calendar.month_name[m]} {y}", "period": p,
-                     "closed": bool(p and p.is_closed)})
+                     "closed": closed, "in_progress": in_progress, "problems": problems})
     return render(request, "books/periods.html", _ctx("periods", rows=rows, can_manage=is_admin(request.user)))
 
 

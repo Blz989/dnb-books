@@ -54,3 +54,20 @@ PR title: "UX audit fixes"
 - [x] README status line; CLAUDE.md source of truth.
 - [x] Full `uv run pytest -q`.
 - [x] Commit: `Docs: UX audit fixes`; open the PR.
+
+## Task 9: Pass 2 workflows (findings 1, 2, 3, 5, 12)
+- [x] Payment credit question (rolled-back check), Amount first, customer auto-loads.
+- [x] Unsaved-section guard on settings pages (`core/static/core/unsaved.js`).
+- [x] Month close readiness and In progress.
+- [x] Form error summary and outlines (`core/static/core/form_errors.js`).
+- [x] Tests; screenshots.
+- [x] Commit: `Pass 2 workflows: payment credit question, settings guard, month close readiness, error summary`
+
+## Task 10: Pass 2 tables and wording (findings 4, 6 to 11, 13, 14)
+- [ ] One-line dates, amounts, numbers in all tables; skip link; empty messages; Return to vendor; Never reconciled; labels; item message; Getting started; underlined links.
+- [ ] Tests; screenshots.
+- [ ] Commit: `Pass 2 tables and wording`
+
+## Task 11: Full run and PR update
+- [ ] One full `uv run pytest -q`; update the PR description.
+
