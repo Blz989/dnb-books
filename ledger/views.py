@@ -29,8 +29,8 @@ def _wants_csv(request):
 def index(request):
     from core.report_catalog import featured
 
-    # wide: no side list here; the page itself lists every report.
-    return render(request, "ledger/index.html", {"nav_active": "reports", "featured": featured(), "wide": True})
+    # report_index: no side list here; the page itself lists every report.
+    return render(request, "ledger/index.html", {"nav_active": "reports", "featured": featured(), "report_index": True})
 
 
 @login_required

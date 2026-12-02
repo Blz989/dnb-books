@@ -161,7 +161,7 @@ def test_reports_page_lists_every_report(adm, db):
     from core.report_catalog import catalog
 
     html = adm.get("/reports/").content.decode()
-    assert 'class="subnav report-nav"' not in html and "data-report-search" in html
+    assert 'class="subnav report-nav"' not in html and "data-report-search" in html and "data-report-split" not in html
     for g in catalog():
         for r in g["reports"]:
             assert f'href="{r["url"]}"' in html, r["name"]
@@ -198,3 +198,20 @@ def test_pay_bills_one_primary_and_last_paid_from(seeded):
     import re
 
     assert re.search(rf'<option value="{last.paid_from_id}" data-subtype="[A-Z_]+" selected>', html)
+
+
+def test_report_pages_keep_a_collapsible_list(adm, db):
+    html = adm.get("/reports/ap-aging/").content.decode()
+    assert 'class="subnav report-nav"' in html and html.count('<details class="report-group"') == 6
+    assert 'href="/reports/ap-aging/" class="on" aria-current="page"' in html
+    assert "data-report-hide" in html and "data-report-show" in html and '"dnb-report-groups-open"' in html
+    assert '<div class="split reports" data-report-split>' in html
+
+
+def test_wide_reports_get_the_list_hidden_by_default(adm, db):
+    html = adm.get("/reports/bank-register/").content.decode()
+    assert '<div class="split reports wide-default" data-report-split>' in html
+
+
+def test_report_page_shows_no_template_comment(adm, db):
+    assert "The report list sits on the left" not in adm.get("/reports/ap-aging/").content.decode()

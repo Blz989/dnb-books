@@ -2,40 +2,73 @@
 {% block breadcrumb %}<div class="crumb"><a href="{% url 'reports:index' %}">Reports</a></div>{% endblock %}
 {% block page_actions %}{% block report_actions %}{% endblock %}{% if pdf_url and request.resolver_match.url_name != "index" %}<a class="btn" href="{{ pdf_url }}" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download PDF</a>{% endif %}{% endblock %}
 {% block content %}
-{# wide: a report with many columns gets the full width; the breadcrumb still leads back to Reports. #}
-{% if not pdf and not wide %}
-<div class="split reports">
+{% comment %}The report list sits on the left of every report page. Only the current report's group opens; "Hide list"
+folds it to a strip (remembered per browser). Wide reports start with it hidden. The Reports index lists everything itself.{% endcomment %}
+{% if not pdf and not report_index %}
+<div class="split reports{% if wide %} wide-default{% endif %}" data-report-split>
   <nav class="subnav report-nav" aria-label="Reports">
-    <input type="search" class="report-search" placeholder="Find a report" aria-label="Find a report" data-report-search>
-    {% for g in report_groups %}
-    <div class="report-group">
-      <div class="report-group-h">{{ g.label }}</div>
-      {% for r in g.reports %}<a href="{{ r.url }}"{% if r.on %} class="on" aria-current="page"{% endif %}>{{ r.name }}</a>{% endfor %}
+    <div class="report-nav-top">
+      <input type="search" class="report-search" placeholder="Find a report" aria-label="Find a report" data-report-search>
+      <button type="button" class="btn small" data-report-hide aria-label="Hide the report list" title="Hide the report list">«</button>
     </div>
+    {% for g in report_groups %}
+    <details class="report-group" data-rgrp="{{ forloop.counter }}" open>
+      <summary class="report-group-h">{{ g.label }}</summary>
+      {% for r in g.reports %}<a href="{{ r.url }}"{% if r.on %} class="on" aria-current="page"{% endif %}>{{ r.name }}</a>{% endfor %}
+    </details>
     {% endfor %}
     <p class="empty small" data-report-none hidden>No report matches.</p>
   </nav>
+  <button type="button" class="btn report-show" data-report-show aria-label="Show the report list">Reports »</button>
   <section class="split-main">
 {% endif %}
 {% block report %}{% endblock %}
-{% if not pdf and not wide %}
+{% if not pdf and not report_index %}
   </section>
 </div>
 <script>
   (function () {
-    var box = document.querySelector("[data-report-search]");
-    if (!box) return;
+    var split = document.querySelector("[data-report-split]");
+    if (!split) return;
+    var OPEN = "dnb-report-groups-open", HIDE = "dnb-report-list";
+    function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } }
+    function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+    // Shown or hidden: the saved choice, else hidden for wide reports and shown for the rest.
+    var choice = load(HIDE, "null");
+    split.classList.toggle("list-hidden", choice === null ? split.classList.contains("wide-default") : choice === "hidden");
+    split.querySelector("[data-report-hide]").addEventListener("click", function () { split.classList.add("list-hidden"); save(HIDE, "hidden"); });
+    split.querySelector("[data-report-show]").addEventListener("click", function () { split.classList.remove("list-hidden"); save(HIDE, "shown"); });
+    // Groups: only the current report's group opens, plus any the user opened before.
+    var opened = load(OPEN, "[]"), groups = split.querySelectorAll("details.report-group"), searching = false;
+    groups.forEach(function (d) {
+      d.open = !!d.querySelector("a.on") || opened.indexOf(d.dataset.rgrp) !== -1;
+      d.addEventListener("toggle", function () {
+        if (searching) return;
+        var now = [];
+        groups.forEach(function (g) { if (g.open && !g.querySelector("a.on")) now.push(g.dataset.rgrp); });
+        save(OPEN, now);
+      });
+    });
+    var current = split.querySelector(".report-nav a.on");
+    if (current) current.scrollIntoView({ block: "nearest" });
+    // Search opens every group with a match; clearing it puts the groups back as they were.
+    var box = split.querySelector("[data-report-search]"), before = null;
     box.addEventListener("input", function () {
       var q = box.value.trim().toLowerCase(), any = false;
-      document.querySelectorAll(".report-group").forEach(function (g) {
+      if (q && before === null) before = Array.prototype.map.call(groups, function (g) { return g.open; });
+      searching = true;
+      groups.forEach(function (g, i) {
         var shown = 0;
         g.querySelectorAll("a").forEach(function (a) {
           var hit = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
           a.hidden = !hit; if (hit) shown++;
         });
         g.hidden = shown === 0; if (shown) any = true;
+        if (q) g.open = shown > 0; else if (before) g.open = before[i];
       });
-      document.querySelector("[data-report-none]").hidden = any;
+      if (!q) before = null;
+      setTimeout(function () { searching = false; }, 0);
+      split.querySelector("[data-report-none]").hidden = any;
     });
   })();
 </script>

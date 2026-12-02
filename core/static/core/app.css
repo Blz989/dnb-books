@@ -428,3 +428,19 @@ table.inbox td.acts { white-space: nowrap; text-align: right; }
 }
 
 .logo-preview .dash { color: #6f655a; } /* the preview box is always white, in both themes */
+/* Report list on report pages: collapsible groups, and a Hide list strip. */
+.report-nav-top { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.report-nav-top .report-search { flex: 1; min-width: 0; }
+details.report-group > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+details.report-group > summary::-webkit-details-marker { display: none; }
+details.report-group > summary::after { content: "›"; transform: rotate(90deg); transition: transform .15s ease; font-size: 14px; }
+details.report-group:not([open]) > summary::after { transform: none; }
+details.report-group[hidden] { display: none; }
+.split.reports .report-show { display: none; }
+.split.reports.list-hidden { grid-template-columns: auto minmax(0, 1fr); }
+.split.reports.list-hidden .report-nav { display: none; }
+.split.reports.list-hidden .report-show { display: inline-flex; position: sticky; top: 16px; writing-mode: vertical-rl; transform: rotate(180deg); padding: 12px 6px; }
+@media (max-width: 860px) {
+  .split.reports.list-hidden .report-show { writing-mode: horizontal-tb; transform: none; position: static; }
+}
+

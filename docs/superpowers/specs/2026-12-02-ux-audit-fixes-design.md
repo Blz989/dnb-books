@@ -28,7 +28,9 @@ Status: the owner asked on 2026-12-02 to "fix everything" in the UX audit (https
 - On invoice and bill pages, "Handling billed" and "Revisions" show as one line of text when empty ("Not billed yet.", "This invoice hasn't been edited.") instead of an empty table.
 
 ## 5. Reports page
-- The page lists every report in its groups across the full width, in columns, with "Find a report" filtering them. The six most used stay as tiles at the top. The left panel is removed from the index page only; report pages keep their side list.
+- The page lists every report in its groups across the full width, in columns, with "Find a report" filtering them. The six most used stay as tiles at the top. The left panel is removed from the index page only.
+- On report pages (owner's choice on 2026-12-02) the left list stays, and its groups fold: only the current report's group opens; a group the user opens stays open (key `dnb-report-groups-open`). Searching opens every group with a match and hides the rest; clearing the search restores the groups. The current report scrolls into view.
+- "«" hides the list to a thin "Reports »" strip, remembered per browser (key `dnb-report-list`). Wide reports (FIFO cost lot tracking, Bank register) now have the list too and start with it hidden until the user chooses.
 
 ## 8. Phone page headers
 - Below 600 px the page actions sit on their own row under the title and wrap.
