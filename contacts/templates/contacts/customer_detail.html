@@ -17,7 +17,7 @@
 <div class="kpis">
   <div class="kpi{% if balance > 0 %} warn{% endif %}"><div class="l">Balance</div><div class="v">{{ balance|floatformat:"2g" }}</div><div class="note">{% if balance < 0 %}The customer has credit{% elif balance > 0 %}Owed to you{% else %}Settled{% endif %}</div></div>
   <div class="kpi"><div class="l">Open invoices</div><div class="v">{{ open_rows|length }}</div></div>
-  <div class="kpi"><div class="l">Unapplied credits</div><div class="v">{{ credits|length }}</div></div>
+  <div class="kpi"><div class="l">Unapplied payments and credits</div><div class="v">{{ credits|length }}</div></div>
 </div>
 <div class="card"><div class="body">
   <dl class="facts">
@@ -47,7 +47,7 @@
 </table>
 </div>
 
-<h2>Unapplied credits</h2>
+<h2>Unapplied payments and credits</h2>
 <div class="card">
 <table class="data">
   <thead><tr><th>Document</th><th>Date</th><th class="num">Unapplied</th><th></th></tr></thead>

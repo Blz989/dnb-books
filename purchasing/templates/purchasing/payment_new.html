@@ -7,7 +7,7 @@
 {% include "purchasing/_errors.html" %}
 {% if not vendor %}
 <div class="card"><div class="body">
-  <form method="get">
+  <form method="get" data-autosubmit>
     <div class="form-row"><label for="id_vendor">Vendor</label>{{ form.vendor }}
       {% for e in form.vendor.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
     <button type="submit" class="btn primary">Continue</button>
@@ -47,4 +47,10 @@
 </form>
 <script src="{% static 'purchasing/pay.js' %}" defer></script>
 {% endif %}
+<script>
+  // Picking the vendor loads their bills straight away; Continue stays for no JavaScript.
+  document.querySelectorAll("form[data-autosubmit] select").forEach(function (s) {
+    s.addEventListener("change", function () { if (s.value) s.form.submit(); });
+  });
+</script>
 {% endblock %}

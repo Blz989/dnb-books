@@ -172,7 +172,7 @@ def reconcile_cancel(request, account_id, pk):
     except ReconcileError as exc:
         messages.error(request, str(exc))
         return redirect(_work_url(rec))
-    messages.success(request, "Cancelled. Nothing was changed in the books.")
+    messages.success(request, "Canceled. Nothing was changed in the books.")
     return redirect(reverse("banking:reconcile-start", args=[account_id]))
 
 

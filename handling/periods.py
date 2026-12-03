@@ -15,6 +15,11 @@ class Period:
     def label(self) -> str:
         return f"{self.start:%b} {self.start.day}–{self.end.day}, {self.end.year}"
 
+    @property
+    def screen_label(self) -> str:
+        """How screens show the period. `label` stays for text written into bills."""
+        return f"{self.start:%Y-%m-%d} to {self.end:%Y-%m-%d}"
+
     @classmethod
     def containing(cls, day: date) -> "Period":
         if day.day <= 15:

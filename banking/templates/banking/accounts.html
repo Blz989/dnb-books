@@ -2,7 +2,7 @@
 {% block title %}Bank accounts{% endblock %}
 {% block page_title %}Bank accounts{% endblock %}
 {% block page_subtitle %}<div class="sub">Banks, cards, and loans connected to the books</div>{% endblock %}
-{% block page_actions %}{% if is_admin %}{% if plaid_ready %}<a class="btn" href="{% url 'banking:link' %}">Link with Plaid</a>{% endif %}<a class="btn primary" href="{% url 'banking:account-new' %}">+ Add account</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if is_admin %}{% if plaid_ready %}<a class="btn" href="{% url 'banking:link' %}">Link with Plaid</a>{% endif %}<a class="btn primary" href="{% url 'banking:account-new' %}">+ New bank account</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="card">
   <form method="get" class="filters">

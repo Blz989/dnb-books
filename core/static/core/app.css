@@ -121,6 +121,7 @@ h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
 .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
 .btn.danger { color: var(--error-text); border-color: var(--error-border); }
 .btn.danger:hover { background: var(--error-bg); }
+a.danger-link { color: var(--error-text); }
 .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
 .btn.small { padding: 4px 10px; font-size: 12.5px; }
 .actions form { display: inline; margin: 0; }
@@ -156,6 +157,7 @@ table.compare td.cur { font-weight: 600; }
 .empty.small { padding: 10px; font-size: 13px; }
 .split-main { min-width: 0; }
 .split-main > .card { overflow-x: auto; }
+.split-main table.data th { white-space: nowrap; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; }
 .tile:hover { border-color: var(--accent); }
@@ -265,12 +267,13 @@ table.data tr.total td { font-weight: 600; border-top: 2px solid var(--text); }
 #adjust-lines th:nth-child(6) { width: 24%; }
 #adjust-lines input[type=text], #adjust-lines select { width: 100%; min-width: 0; }
 #doc-lines { table-layout: fixed; }
+/* # | Item | Description | Qty | Price | Amount | Ship from | Drop-ship vendor (sales only) */
 #doc-lines th:nth-child(1) { width: 40px; }
-#doc-lines th:nth-child(2) { width: 17%; }
-#doc-lines th:nth-child(3) { width: 80px; }
-#doc-lines th:nth-child(4) { width: 110px; }
-#doc-lines th:nth-child(6) { width: 150px; }
-#doc-lines th:nth-child(7) { width: 16%; }
+#doc-lines th:nth-child(2) { width: 23%; }
+#doc-lines th:nth-child(4) { width: 80px; }
+#doc-lines th:nth-child(5) { width: 115px; }
+#doc-lines th:nth-child(6) { width: 110px; }
+#doc-lines th:nth-child(7) { width: 190px; }
 #doc-lines input[type=text], #doc-lines select { width: 100%; min-width: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 20px; }
 .form-grid .form-row { max-width: none; }
@@ -441,7 +444,8 @@ details.report-group[hidden] { display: none; }
 .split.reports.list-hidden .report-nav { display: none; }
 .split.reports.list-hidden .report-show { display: inline-flex; position: sticky; top: 16px; writing-mode: vertical-rl; transform: rotate(180deg); padding: 12px 6px; }
 @media (max-width: 860px) {
-  .split.reports.list-hidden .report-show { writing-mode: horizontal-tb; transform: none; position: static; }
+  .split.reports.list-hidden { grid-template-columns: 1fr; gap: 12px; }
+  .split.reports.list-hidden .report-show { writing-mode: horizontal-tb; transform: none; position: static; justify-self: start; }
 }
 ul.plain { margin: 0; padding-left: 16px; }
 ul.plain li { margin: 2px 0; }
@@ -457,3 +461,29 @@ tr.row-error td { background: var(--error-bg); }
 .getting-started ol { margin: 6px 0 0; padding-left: 20px; }
 .getting-started li { margin: 3px 0; }
 td.nowrap-auto { white-space: nowrap; }
+
+/* UX audit pass 3, finding 1: line-entry tables become one card per line on phones. */
+@media (max-width: 600px) {
+  table.line-entry { table-layout: auto; }
+  table.line-entry, table.line-entry tbody, table.line-entry tfoot { display: block; width: 100%; }
+  table.line-entry thead { display: none; }
+  table.line-entry tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 12px; border-bottom: 1px solid var(--row-border); }
+  table.line-entry tbody tr[hidden] { display: none; }
+  table.line-entry tbody td { display: block; grid-column: 1 / -1; padding: 0; border: 0; width: auto; text-align: left; }
+  table.line-entry tbody td.num { grid-column: auto; }
+  table.line-entry tbody td[data-l]::before { content: attr(data-l); display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+  table.line-entry tbody tr:hover td, table.line-entry tbody tr.row-error td { background: transparent; }
+  table.line-entry tbody tr.row-error { background: var(--error-bg); }
+  table.line-entry tbody td.ln { font-weight: 600; }
+  table.line-entry tbody td.ln::before { content: "Line "; }
+  table.line-entry tbody td.amt:empty { display: none; }
+  table.line-entry input, table.line-entry select { width: 100%; min-width: 0; }
+  table.line-entry tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; }
+  table.line-entry tfoot td { border: 0; padding: 0; }
+}
+
+/* Entry line widths and the drop-ship vendor box (UX audit 3, finding 6). */
+#doc-lines tr.ds-off td.ds-vendor input { visibility: hidden; }
+@media (max-width: 600px) {
+  table.line-entry tr.ds-off td.ds-vendor { display: none; }
+}

@@ -2,7 +2,6 @@
 {% block title %}Low stock{% endblock %}
 {% block page_title %}Low stock{% endblock %}
 {% block page_subtitle %}<div class="sub">Stock items whose on hand plus on order is at or below their reorder point. Set a reorder point on each item to track it.</div>{% endblock %}
-{% block report_actions %}<a class="btn" href="?format=csv">Download CSV</a>{% endblock %}
 {% block report %}
 {% if rows %}<div class="banner warning">{{ rows|length }} item{{ rows|length|pluralize }} to reorder.</div>{% endif %}
 <div class="card">

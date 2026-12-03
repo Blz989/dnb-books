@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load doc_status %}
 {% block title %}Bills{% endblock %}
 {% block page_title %}Bills{% endblock %}
 {% block page_subtitle %}<div class="sub">{{ page.paginator.count }} bill{{ page.paginator.count|pluralize }}</div>{% endblock %}
@@ -7,9 +8,8 @@
 <div class="card">
   <form method="get" class="filters">
     <label class="grow">Search<input type="search" name="q" value="{{ q }}" placeholder="Bill number, vendor, or vendor invoice"></label>
-    <label>Status<select name="status"><option value="">All</option><option value="OPEN"{% if status == "OPEN" %} selected{% endif %}>Open</option><option value="VOID"{% if status == "VOID" %} selected{% endif %}>Void</option></select></label>
+    <label>Status<select name="status">{% for value, label in status_filters %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     <label>Vendor<select name="vendor"><option value="">All vendors</option>{% for v in vendors %}<option value="{{ v.pk }}"{% if vendor == v.pk|stringformat:"s" %} selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></label>
-    <label><span><input type="checkbox" name="overdue" value="1"{% if overdue %} checked{% endif %}> Overdue only</span></label>
     {% include "core/_period_filter.html" %}
     <button type="submit" class="btn primary">Search</button>
   </form>
@@ -24,7 +24,7 @@
         {% if s.due %}<td>{{ b.due_date|date:"Y-m-d" }}</td>{% endif %}
         {% if s.total %}<td class="num">{{ r.total|floatformat:"2g" }}</td>{% endif %}
         {% if s.balance %}<td class="num">{{ r.balance|floatformat:"2g" }}</td>{% endif %}
-        {% if s.status %}<td>{% if b.status == "VOID" %}<span class="tag void">Void</span>{% elif r.overdue %}<span class="tag overdue">Overdue</span>{% elif r.balance == 0 %}<span class="tag ns">Paid</span>{% endif %}</td>{% endif %}
+        {% if s.status %}<td>{% status_tag b r.balance %}</td>{% endif %}
         {% if s.purchase_order %}<td>{% if b.purchase_order %}<a href="{% url 'purchasing:po-detail' b.purchase_order.number %}">{{ b.purchase_order.number }}</a>{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
         {% if s.terms %}<td>{{ b.get_terms_display }}</td>{% endif %}
         {% if s.paid %}<td class="num">{% if r.paid is not None %}{{ r.paid|floatformat:"2g" }}{% endif %}</td>{% endif %}

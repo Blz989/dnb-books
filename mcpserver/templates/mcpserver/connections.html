@@ -56,7 +56,7 @@
   <tbody>
   {% for c in calls %}
     <tr>
-      <td class="nowrap">{{ c.at|date:"M j, Y g:i A" }}</td>
+      <td class="nowrap">{{ c.at|date:"Y-m-d H:i" }}</td>
       <td>{% if c.user %}{% firstof c.user.get_full_name c.user.username %}{% else %}{{ c.email }}{% endif %}</td>
       <td><code>{{ c.tool }}</code></td>
       <td>{% if c.ok %}OK{% else %}<span class="neg">{{ c.error }}</span>{% endif %}</td>

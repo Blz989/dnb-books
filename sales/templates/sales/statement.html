@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
-{% block title %}Statement: {{ customer.name }}{% endblock %}
-{% block page_title %}Statement{% endblock %}
+{% block title %}Statement for {{ customer.name }}{% endblock %}
+{% block page_title %}Statement for {{ customer.name }}{% endblock %}
 {% block page_subtitle %}<div class="sub"><a href="{% url 'contacts:detail' customer.pk %}">{{ customer.name }}</a></div>{% endblock %}
 {% block page_actions %}{% if statement %}<a class="btn primary" href="{% url 'sales:statement-pdf' customer.pk %}?start={{ statement.start|date:'Y-m-d' }}&amp;end={{ statement.end|date:'Y-m-d' }}">Download PDF</a>{% endif %}{% endblock %}
 {% block content %}

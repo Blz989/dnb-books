@@ -53,6 +53,7 @@ def unreconciled_accounts(today=None) -> list[BankAccount]:
         last = (
             account.reconciliations.filter(status=ReconStatus.FINISHED).order_by("-statement_date").first()
         )
+        account.never_reconciled = last is None
         if last is not None:
             if last.statement_date < cutoff:
                 late.append(account)

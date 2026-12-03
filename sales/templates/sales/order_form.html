@@ -17,7 +17,7 @@
   {% include "sales/_lines_table.html" %}
   {% include "core/_doc_total.html" with doc_word="order" %}
   </div>
-  <button type="submit" class="btn primary">Save order</button>
+  <button type="submit" class="btn primary">Save sales order</button>
   <a class="btn" href="{% if order %}{% url 'sales:order-detail' order.number %}{% else %}{% url 'sales:order-list' %}{% endif %}">Cancel</a>
 </form>
 <script src="{% static 'core/lines.js' %}" defer></script>

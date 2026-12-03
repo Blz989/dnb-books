@@ -1,6 +1,6 @@
 {% extends pdf|yesno:"core/report_pdf.html,core/base.html" %}
 {% block breadcrumb %}<div class="crumb"><a href="{% url 'reports:index' %}">Reports</a></div>{% endblock %}
-{% block page_actions %}{% block report_actions %}{% endblock %}{% if pdf_url and request.resolver_match.url_name != "index" %}<a class="btn" href="{{ pdf_url }}" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download PDF</a>{% endif %}{% endblock %}
+{% block page_actions %}{% block report_actions %}{% endblock %}{% if pdf_url and request.resolver_match.url_name != "index" %}<a class="btn" href="{{ pdf_url }}" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download PDF</a>{% endif %}{% if csv_url and request.resolver_match.url_name != "index" and csv_allowed is not False %}<a class="btn" href="{{ csv_url }}"><svg class="bi" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download CSV</a>{% endif %}{% endblock %}
 {% block content %}
 {% comment %}The report list sits on the left of every report page. Only the current report's group opens; "Hide list"
 folds it to a strip (remembered per browser). Wide reports start with it hidden. The Reports index lists everything itself.{% endcomment %}
@@ -33,9 +33,9 @@ folds it to a strip (remembered per browser). Wide reports start with it hidden.
     var OPEN = "dnb-report-groups-open", HIDE = "dnb-report-list";
     function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || d); } catch (e) { return JSON.parse(d); } }
     function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
-    // Shown or hidden: the saved choice, else hidden for wide reports and shown for the rest.
-    var choice = load(HIDE, "null");
-    split.classList.toggle("list-hidden", choice === null ? split.classList.contains("wide-default") : choice === "hidden");
+    // Shown or hidden: the saved choice, else hidden for wide reports and on phones, and shown for the rest.
+    var choice = load(HIDE, "null"), phone = window.matchMedia("(max-width: 600px)").matches;
+    split.classList.toggle("list-hidden", choice === null ? (phone || split.classList.contains("wide-default")) : choice === "hidden");
     split.querySelector("[data-report-hide]").addEventListener("click", function () { split.classList.add("list-hidden"); save(HIDE, "hidden"); });
     split.querySelector("[data-report-show]").addEventListener("click", function () { split.classList.remove("list-hidden"); save(HIDE, "shown"); });
     // Groups: only the current report's group opens, plus any the user opened before.

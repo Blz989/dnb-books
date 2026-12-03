@@ -26,6 +26,11 @@ def nav(request):
         query = request.GET.copy()
         query["format"] = "pdf"
         out["pdf_url"] = f"{request.path}?{query.urlencode()}"
+        from core.report_catalog import NO_CSV
+
+        if match.url_name not in NO_CSV:
+            query["format"] = "csv"
+            out["csv_url"] = f"{request.path}?{query.urlencode()}"
         out["pdf"] = getattr(request, "report_pdf", False)
         if out["pdf"]:
             from core.company import logo_uri

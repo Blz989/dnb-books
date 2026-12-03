@@ -2,7 +2,7 @@
 {% block title %}Inbox{% endblock %}
 {% block page_title %}Inbox{% endblock %}
 {% block page_subtitle %}<div class="sub">Bank activity waiting for you. Confirm a suggestion, or choose what it is. Nothing is booked until you do.</div>{% endblock %}
-{% block page_actions %}<a class="btn" href="{% url 'banking:rules' %}">Rules</a><a class="btn" href="{% url 'banking:transfer-new' %}">New transfer</a>{% endblock %}
+{% block page_actions %}<a class="btn" href="{% url 'banking:rules' %}">Rules</a><a class="btn" href="{% url 'banking:transfer-new' %}">+ New transfer</a>{% endblock %}
 {% block content %}
 <div class="card">
   <form method="get" class="filters">

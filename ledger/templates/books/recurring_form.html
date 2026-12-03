@@ -19,7 +19,7 @@
   {% else %}<div class="form-row wide"><label for="{{ form.memo.id_for_label }}">Memo</label>{{ form.memo }}</div>{% endif %}
 </div></div>
 <div class="card">
-<table class="data" id="je-lines">
+<table class="data line-entry" id="je-lines">
   <thead><tr><th>Account</th><th>Description</th>{% if kind.is_bill %}<th class="num">Amount</th>{% else %}<th class="num">Debit</th><th class="num">Credit</th>{% endif %}</tr></thead>
   <tbody>
   {% for r in rows %}
@@ -37,9 +37,9 @@
   </tbody>
   <tfoot>
     {% if kind.is_bill %}
-    <tr><td><button type="button" class="btn small" id="add-line" data-table="je-lines">Add line</button></td><td></td><td></td></tr>
+    <tr><td><button type="button" class="btn small" id="add-line" data-table="je-lines">+ Add line</button></td><td></td><td></td></tr>
     {% else %}
-    <tr class="total"><td><button type="button" class="btn small" id="add-line" data-table="je-lines">Add line</button></td><td>Total</td><td class="num" data-total="debit">0.00</td><td class="num" data-total="credit">0.00</td></tr>
+    <tr class="total"><td><button type="button" class="btn small" id="add-line" data-table="je-lines">+ Add line</button></td><td>Total</td><td class="num" data-total="debit">0.00</td><td class="num" data-total="credit">0.00</td></tr>
     <tr><td></td><td class="dash">Difference</td><td class="num" colspan="2" data-total="difference">0.00</td></tr>
     {% endif %}
   </tfoot>

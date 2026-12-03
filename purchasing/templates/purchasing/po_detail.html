@@ -1,14 +1,15 @@
 {% extends "core/base.html" %}
 {% load attachments %}
+{% load doc_status %}
 {% block title %}{{ order.number }}{% endblock %}
 {% block page_title %}{{ order.number }}{% endblock %}
 {% block page_subtitle %}<div class="sub"><a href="/vendors/{{ order.vendor.pk }}/">{{ order.vendor.name }}</a> · {{ order.date|date:"Y-m-d" }}{% if order.expected_date %} · expected {{ order.expected_date|date:"Y-m-d" }}{% endif %} · <span class="tag{% if order.status == 'CLOSED' %} ns{% endif %}">{{ order.get_status_display }}</span>
   {% if sales_orders %}· drop ship for {% for so in sales_orders %}<a href="{% url 'sales:order-detail' so.number %}">{{ so.number }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>{% endblock %}
 {% block page_actions %}
-  <a class="btn" href="{% url 'purchasing:po-pdf' order.number %}" target="_blank" rel="noopener">Download PDF</a>
   {% if order.status == "OPEN" %}<a class="btn" href="{% url 'purchasing:po-edit' order.number %}">Edit</a>{% endif %}
-  {% if can_bill %}<a class="btn primary" href="{% url 'purchasing:po-bill' order.number %}">Bill this order</a>{% endif %}
+  <a class="btn" href="{% url 'purchasing:po-pdf' order.number %}" target="_blank" rel="noopener">Download PDF</a>
   {% if not order.deleted_at %}<form method="post" action="{% url 'purchasing:po-close' order.number %}" style="display:inline">{% csrf_token %}<button class="btn" type="submit">{% if order.status == "OPEN" %}Close order{% else %}Reopen order{% endif %}</button></form>{% endif %}
+  {% if can_bill %}<a class="btn primary" href="{% url 'purchasing:po-bill' order.number %}">Bill this order</a>{% endif %}
   {% if is_admin and not order.deleted_at %}<a class="btn danger" href="{% url 'purchasing:po-delete' order.number %}">Delete</a>{% endif %}
 {% endblock %}
 {% block content %}
@@ -38,7 +39,7 @@
   {% for b in bills %}
     <tr><td><a class="sku" href="{% url 'purchasing:bill-detail' b.bill.number %}">{{ b.bill.number }}</a></td>
       <td>{{ b.bill.vendor_invoice_number|default:"—" }}</td><td>{{ b.bill.date|date:"Y-m-d" }}</td>
-      <td>{% if b.bill.status == "VOID" %}<span class="tag void">Void</span>{% else %}Open{% endif %}</td>
+      <td>{% status_tag b.bill b.balance %}</td>
       <td class="num">{{ b.total|floatformat:"2g" }}</td></tr>
   {% empty %}<tr><td colspan="5" class="empty">Nothing has been billed yet.</td></tr>
   {% endfor %}

@@ -11,7 +11,7 @@
     <div class="form-row" style="max-width:14rem"><label for="id_date">Date</label>{{ date_form.date }}
       {% for e in date_form.date.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
   </div>
-  <table class="data" id="adjust-lines">
+  <table class="data line-entry" id="adjust-lines">
     <thead><tr><th>#</th><th>Item SKU</th><th class="num">Quantity (±)</th><th>Reason</th><th>Note</th><th>Account</th></tr></thead>
     <tbody>
     {% for r in rows %}

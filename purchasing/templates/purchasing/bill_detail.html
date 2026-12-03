@@ -1,9 +1,10 @@
 {% extends "core/base.html" %}
 {% load attachments %}
+{% load doc_status %}
 {% block title %}{{ bill.number }}{% endblock %}
 {% block page_title %}{{ bill.number }}{% endblock %}
 {% block page_subtitle %}<div class="sub"><a href="/vendors/{{ bill.vendor.pk }}/">{{ bill.vendor.name }}</a> · {{ bill.date|date:"Y-m-d" }} · due {{ bill.due_date|date:"Y-m-d" }} · {{ bill.get_terms_display }}
-  {% if is_void %}<span class="tag void">Void</span>{% endif %}{% if bill.revision > 1 %} <span class="tag ns">Revision {{ bill.revision }}</span>{% endif %}
+  · {% status_tag bill balance %}{% if bill.revision > 1 %} <span class="tag ns">Revision {{ bill.revision }}</span>{% endif %}
   {% if bill.purchase_order %}· <a href="{% url 'purchasing:po-detail' bill.purchase_order.number %}">{{ bill.purchase_order.number }}</a>{% endif %}</div>{% endblock %}
 {% block page_actions %}
   {% if not is_void %}<a class="btn" href="{% url 'purchasing:bill-edit' bill.number %}">Edit</a>{% endif %}

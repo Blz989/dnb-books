@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -16,7 +16,7 @@ from items.stock import on_hand
 from ledger.errors import PostingError
 
 from .. import lists
-from ..balances import invoice_total
+from ..balances import invoice_balance, invoice_total
 from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 
@@ -157,11 +157,13 @@ def order_detail(request, number):
     for line in order.lines.select_related("item"):
         lines.append({
             "line": line, "invoiced": invoiced_quantity(line), "left": remaining(line),
+            # display only, rounded the way an invoice line is
+            "amount": (line.quantity * line.price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
             "on_hand": on_hand(line.item) if line.item.is_stock else None,
         })
-    invoices = [{"invoice": i, "total": invoice_total(i)} for i in order.invoices.filter(deleted_at__isnull=True).order_by("date", "id")]
+    invoices = [{"invoice": i, "total": invoice_total(i), "balance": invoice_balance(i)} for i in order.invoices.filter(deleted_at__isnull=True).order_by("date", "id")]
     return render(request, "sales/order_detail.html", {
-        "order": order, "lines": lines, "invoices": invoices,
+        "order": order, "lines": lines, "invoices": invoices, "total": sum((l["amount"] for l in lines), Decimal("0.00")),
         "can_invoice": order.status == OrderStatus.OPEN and any(l["left"] > 0 for l in lines),
         "is_admin": is_admin(request.user),
         "nav_active": "orders",

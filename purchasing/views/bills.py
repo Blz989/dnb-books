@@ -11,15 +11,17 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contacts.models import Vendor
+from core.doc_status import STATUS_FILTERS, filter_by_status, status_choice
 from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import NegativeStockWarning, StockError
 from ledger.errors import PostingError
+from sales.balances import _TOLERANCE as BALANCE_TOLERANCE
 from sales.forms import VoidDocForm
 from sales.models import DocStatus, OrderStatus
 
 from .. import lists
-from ..balances import bill_applied, bill_balance, bill_total, bills_with_balances
+from ..balances import bill_applied, bill_balance, bill_total, bills_with_balances, bills_with_open_balance
 from ..errors import PurchasingError
 from ..forms import BillAdjustmentForm, BillFromPOForm, BillHeaderForm
 from ..models import Bill, BillLineKind, BillPaymentApplication, PurchaseOrderLine, VendorCreditApplication
@@ -51,19 +53,15 @@ def _today():
 
 @login_required
 def bill_list(request):
-    bills = bills_with_balances().filter(deleted_at__isnull=True)
-    status = request.GET.get("status", "")
-    if status in DocStatus.values:
-        bills = bills.filter(status=status)
+    status = status_choice(request.GET)
+    bills = filter_by_status(status, bills_with_balances(), bills_with_open_balance(None), BALANCE_TOLERANCE, _today())
+    bills = bills.filter(deleted_at__isnull=True)
     vendor = request.GET.get("vendor", "")
     if common.safe_id(vendor):
         bills = bills.filter(vendor_id=common.safe_id(vendor))
     q = request.GET.get("q", "").strip()
     if q:
         bills = bills.filter(Q(number__icontains=q) | Q(vendor__name__icontains=q) | Q(vendor_invoice_number__icontains=q))
-    overdue = request.GET.get("overdue") == "1"
-    if overdue:
-        bills = bills.filter(status=DocStatus.OPEN, due_date__lt=_today())
     bills, period_form = period_filter(request, bills)
     table = Table(request, lists.BILLS, bills.select_related("purchase_order", "created_by"), page_size=PAGE_SIZE)
     today = _today()
@@ -77,7 +75,7 @@ def bill_list(request):
         })
     return render(request, "purchasing/bill_list.html", {
         "rows": rows, "table": table, "page": table.page, "querystring": table.querystring, "period_form": period_form,
-        "status": status, "vendor": vendor, "q": q, "overdue": overdue, "vendors": Vendor.objects.all(), "nav_active": "bills",
+        "status": status, "status_filters": STATUS_FILTERS, "vendor": vendor, "q": q, "vendors": Vendor.objects.all(), "nav_active": "bills",
     })
 
 

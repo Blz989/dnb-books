@@ -7,7 +7,7 @@
 <div class="banner info">Voiding posts a reversing entry. Bank rows linked to this transfer go back to the inbox.</div>
 <form method="post">{% csrf_token %}
   <div class="card"><div class="body"><div class="form-row"><label for="reason">Reason</label><input type="text" name="reason" id="reason" maxlength="200" required></div></div></div>
-  <button type="submit" class="btn primary">Void transfer</button>
+  <button type="submit" class="btn danger">Void transfer</button>
   <a class="btn" href="{% url 'banking:transfers' %}">Cancel</a>
 </form>
 {% endblock %}

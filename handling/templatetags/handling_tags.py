@@ -33,7 +33,7 @@ def profit_panel(key):
     """Profit for one order (a sales order number, or a direct invoice number), as of today."""
     p = order_profit(key, timezone.localdate())
     runs = [
-        {"label": line.run.label, "url": _run_url(line.run), "amount": line.this_bill}
+        {"label": line.run.screen_label, "url": _run_url(line.run), "amount": line.this_bill}
         for line in HandlingRunLine.objects.filter(order_key=key, run__status=RunStatus.POSTED)
         .select_related("run").order_by("run__period_start")
     ]

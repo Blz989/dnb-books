@@ -8,7 +8,7 @@
 <form method="post" autocomplete="off">{% csrf_token %}
   {% include "core/_form_rows.html" %}
   <div class="form-actions">
-    <button type="submit" class="btn primary">{% if editing %}Save user{% else %}Add user{% endif %}</button>
+    <button type="submit" class="btn primary">Save user</button>
     <a class="btn" href="{% url 'settings:users' %}">Cancel</a>
   </div>
 </form>

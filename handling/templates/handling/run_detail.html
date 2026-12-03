@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% load handling_tags %}
-{% block title %}Handling {{ run.label }}{% endblock %}
-{% block page_title %}Handling {{ run.label }}{% endblock %}
+{% block title %}Handling {{ run.screen_label }}{% endblock %}
+{% block page_title %}Handling {{ run.screen_label }}{% endblock %}
 {% block page_subtitle %}<div class="sub">Created by {{ run.created_by.get_username }} on {{ run.created_at|date:"Y-m-d" }} · <a href="{% url 'handling:runs' %}">All handling bills</a>{% if is_void %} <span class="tag void">Void</span>{% endif %}</div>{% endblock %}
 {% block page_actions %}<a class="btn" href="{% url 'handling:statement' run.pk %}">Statement PDF</a>{% endblock %}
 {% block content %}

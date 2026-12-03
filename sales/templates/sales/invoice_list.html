@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load doc_status %}
 {% block title %}Invoices{% endblock %}
 {% block page_title %}Invoices{% endblock %}
 {% block page_subtitle %}<div class="sub">{{ page.paginator.count }} invoice{{ page.paginator.count|pluralize }}</div>{% endblock %}
@@ -7,11 +8,9 @@
 <div class="card">
   <form method="get" class="filters">
     <label class="grow">Search<input type="search" name="q" value="{{ q }}" placeholder="Invoice number or customer"></label>
-    <label>Status<select name="status"><option value="">All</option><option value="OPEN"{% if status == "OPEN" %} selected{% endif %}>Open</option><option value="VOID"{% if status == "VOID" %} selected{% endif %}>Void</option></select></label>
+    <label>Status<select name="status">{% for value, label in status_filters %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     <label>Customer<select name="customer"><option value="">All customers</option>{% for c in customers %}<option value="{{ c.pk }}"{% if customer == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
     {% include "core/_period_filter.html" %}
-    <label><span><input type="checkbox" name="unpaid" value="1"{% if unpaid %} checked{% endif %}> Unpaid only</span></label>
-    <label><span><input type="checkbox" name="overdue" value="1"{% if overdue %} checked{% endif %}> Overdue only</span></label>
     <button type="submit" class="btn primary">Search</button>
   </form>
   <div class="table-scroll"><table class="data list">
@@ -25,14 +24,14 @@
         {% if s.due %}<td>{{ i.due_date|date:"Y-m-d" }}</td>{% endif %}
         {% if s.total %}<td class="num">{{ r.total|floatformat:"2g" }}</td>{% endif %}
         {% if s.balance %}<td class="num">{{ r.balance|floatformat:"2g" }}</td>{% endif %}
-        {% if s.status %}<td>{% if i.status == "VOID" %}<span class="tag void">Void</span>{% elif r.overdue %}<span class="tag overdue">Overdue</span>{% elif r.balance == 0 %}<span class="tag">Paid</span>{% endif %}{% if i.revision > 1 %} <span class="tag ns">Edited</span>{% endif %}</td>{% endif %}
+        {% if s.status %}<td>{% status_tag i r.balance %}{% if i.revision > 1 %} <span class="tag ns">Edited</span>{% endif %}</td>{% endif %}
         {% if s.sales_order %}<td>{% if i.sales_order %}<a href="{% url 'sales:order-detail' i.sales_order.number %}">{{ i.sales_order.number }}</a>{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
         {% if s.terms %}<td>{{ i.get_terms_display }}</td>{% endif %}
         {% if s.paid %}<td class="num">{% if r.paid is not None %}{{ r.paid|floatformat:"2g" }}{% endif %}</td>{% endif %}
         {% if s.days_overdue %}<td class="num">{% if r.days_overdue %}{{ r.days_overdue }}{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
         {% if s.created_by %}<td>{{ i.created_by.get_username }}</td>{% endif %}
       </tr>{% endwith %}
-    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">{% if q or status or customer or overdue or unpaid or period_form.start.value %}No invoices match.{% else %}No invoices yet.{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="{{ table.colspan }}" class="empty">{% if q or status or customer or period_form.start.value %}No invoices match.{% else %}No invoices yet.{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

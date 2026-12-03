@@ -41,7 +41,7 @@
 <div class="kpis">
   <div class="kpi"><div class="l">Bills due in 7 days</div><div class="v">{{ bills_due_total|floatformat:"2g" }}</div><div class="note"><a href="{% url 'reports:bills-due' %}?through={{ bills_due_through }}">{{ bills_due_count }} bill{{ bills_due_count|pluralize }} due</a></div></div>
   <div class="kpi{% if bills_overdue_count %} warn{% endif %}"><div class="l">Overdue bills</div><div class="v">{{ bills_overdue_total|floatformat:"2g" }}</div><div class="note"><a href="/purchasing/bills/?overdue=1">{{ bills_overdue_count }} overdue bill{{ bills_overdue_count|pluralize }}</a></div></div>
-  {% if handling_due %}<div class="kpi warn"><div class="l">Handling</div><div class="v" style="font-size:16px"><a href="{% url 'handling:preview' handling_due.end %}">Handling bill due for {{ handling_due.label }}</a></div><div class="note">{% if handling_due_count > 1 %}{{ handling_due_count }} periods are waiting. {% endif %}<a class="inline" href="{% url 'handling:runs' %}">Handling bills</a></div></div>{% endif %}
+  {% if handling_due %}<div class="kpi warn"><div class="l">Handling</div><div class="v" style="font-size:16px"><a href="{% url 'handling:preview' handling_due.end %}">Handling bill due for {{ handling_due.screen_label }}</a></div><div class="note">{% if handling_due_count > 1 %}{{ handling_due_count }} periods are waiting. {% endif %}<a class="inline" href="{% url 'handling:runs' %}">Handling bills</a></div></div>{% endif %}
 </div>
 {% if recurring_recent %}
 <div class="section-h">Created by recurring schedules</div>
@@ -58,7 +58,7 @@
 <div class="kpis">
   <div class="kpi"><div class="l">Inbox items waiting</div><div class="v">{{ bank_inbox_count }}</div><div class="note"><a href="/banking/inbox/">Open the inbox</a></div></div>
   <div class="kpi{% if bank_sync.level == "warning" %} warn{% endif %}"><div class="l">Bank sync</div><div class="v" style="font-size:16px">{{ bank_sync.message }}</div><div class="note">{% if bank_sync.needs_login %}{% for item in bank_sync.needs_login %}{% if is_admin %}<a href="/banking/link/{{ item.pk }}/update/">Re-link {{ item.institution_name }}</a>{% else %}Ask an admin to re-link {{ item.institution_name }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}<a href="/banking/">Bank accounts</a>{% endif %}</div></div>
-  <div class="kpi{% if unreconciled %} warn{% endif %}"><div class="l">Not reconciled in 40 days</div><div class="v">{{ unreconciled|length }}</div><div class="note">{% if unreconciled %}{% for a in unreconciled %}<a href="/banking/reconcile/{{ a.pk }}/">{{ a.ledger_account.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}All accounts are up to date.{% endif %}</div></div>
+  <div class="kpi{% if unreconciled %} warn{% endif %}"><div class="l">Not reconciled in 40 days or never</div><div class="v">{{ unreconciled|length }}</div><div class="note">{% if unreconciled %}{% for a in unreconciled %}<a href="/banking/reconcile/{{ a.pk }}/">{{ a.ledger_account.name }}</a>{% if a.never_reconciled %} (never reconciled){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}All accounts are up to date.{% endif %}</div></div>
 </div>
 <div class="section-h">Inventory and system</div>
 <div class="kpis">

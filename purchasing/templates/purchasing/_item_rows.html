@@ -1,15 +1,15 @@
 {% load static %}
-<div class="scroll"><table class="data" id="doc-lines" data-search-url="{% url 'items:search' %}" data-price="cost" data-total>
-  <thead><tr><th>#</th><th style="width:36%">Item (name or SKU)</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th><th>Description</th></tr></thead>
+<div class="scroll"><table class="data line-entry" id="doc-lines" data-search-url="{% url 'items:search' %}" data-price="cost" data-total>
+  <thead><tr><th>#</th><th>Item (name or SKU)</th><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead>
   <tbody>
   {% for r in rows %}
     <tr{% if r.index >= shown %} hidden data-extra{% endif %}>
       <td>{{ forloop.counter }}<input type="hidden" name="lines-{{ r.index }}-ref" value="{{ r.ref }}"></td>
       <td><input type="text" class="item-pick" name="lines-{{ r.index }}-sku" value="{% if r.label %}{{ r.label }}{% else %}{{ r.sku }}{% endif %}" maxlength="260" autocomplete="off" placeholder="Search by name or SKU" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="item-suggest" aria-label="Line {{ forloop.counter }} item"></td>
+      <td><input type="text" name="lines-{{ r.index }}-description" value="{{ r.description }}" maxlength="500" placeholder="{% if r.name %}{{ r.name }}{% else %}Item name{% endif %}"></td>
       <td class="num"><input type="text" inputmode="numeric" name="lines-{{ r.index }}-quantity" value="{{ r.quantity }}" style="text-align:right"></td>
       <td class="num"><input type="text" inputmode="decimal" name="lines-{{ r.index }}-price" value="{{ r.price }}" placeholder="Cost" style="text-align:right"></td>
       <td class="num amt" data-amount></td>
-      <td><input type="text" name="lines-{{ r.index }}-description" value="{{ r.description }}" maxlength="500" placeholder="{% if r.name %}{{ r.name }}{% else %}Item name{% endif %}"></td>
     </tr>
   {% endfor %}
   </tbody>

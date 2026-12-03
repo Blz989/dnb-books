@@ -19,7 +19,7 @@
   <dt>Reference</dt><dd>{{ entry.reference|default:"—" }}</dd>
   <dt>Source</dt><dd>{% if source %}{{ source.label }}{% if source.number %} {% if source.url %}<a href="{{ source.url }}">{{ source.number }}</a>{% else %}{{ source.number }}{% endif %}{% endif %}{% else %}Manual entry{% endif %}</dd>
   <dt>Created by</dt><dd>{{ entry.created_by.get_username }}</dd>
-  {% if entry.posted_at %}<dt>Posted</dt><dd>{{ entry.posted_at|date:"M j, Y g:i a" }} by {{ entry.posted_by.get_username }}</dd>{% endif %}
+  {% if entry.posted_at %}<dt>Posted</dt><dd>{{ entry.posted_at|date:"Y-m-d H:i" }} by {{ entry.posted_by.get_username }}</dd>{% endif %}
   {% if entry.reverses %}<dt>Reverses</dt><dd><a href="{% url 'books:journal-detail' entry.reverses.pk %}">{{ entry.reverses.display_number }}</a></dd>{% endif %}
   {% if reversals %}<dt>Voided by</dt><dd>{% for r in reversals %}<a href="{% url 'books:journal-detail' r.pk %}">{{ r.display_number }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
 </dl>
