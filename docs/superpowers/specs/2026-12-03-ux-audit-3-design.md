@@ -60,7 +60,7 @@ Owner decisions on 2026-12-03:
 ### 10. Download CSV in one place
 - On every report that has a CSV download, Download CSV sits at the top beside Download PDF, with the same icon, and downloads what the report currently shows (the same query as the PDF).
 - The bank register report shows the CSV download it already supports.
-- Cash forecast, Order profitability, FIFO cost lot tracking, and General ledger keep no CSV (a new export is out of scope).
+- Cash forecast and Order profitability keep no CSV (a new export is out of scope). General ledger and FIFO cost lot tracking already export CSV once an account or item is picked, so they get the link too (corrected during the build; the first draft said they had none).
 - Report table headings stay on one line.
 - Below 600 px the report list starts folded on report pages, so the report comes first.
 

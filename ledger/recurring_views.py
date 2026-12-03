@@ -174,9 +174,9 @@ class Kind:
         return user.has_perm("ledger.add_journalentry") or is_admin(user)
 
 
-BILLS = Kind(True, "recurring-bills", "Recurring bills", "recurring bill", "purchasing:recurring", "New recurring bill")
+BILLS = Kind(True, "recurring-bills", "Recurring bills", "recurring bill", "purchasing:recurring", "+ New recurring bill")
 JOURNALS = Kind(False, "recurring-journals", "Recurring journal entries", "recurring journal entry",
-                "books:recurring", "New recurring journal entry")
+                "books:recurring", "+ New recurring journal entry")
 
 
 def _check(kind, request):

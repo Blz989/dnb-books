@@ -48,6 +48,10 @@ GROUPS = [
 FEATURED = ["profit-and-loss", "balance-sheet", "cash-forecast", "ar-aging", "ap-aging", "order-profitability"]
 
 
+# Reports without a CSV export. Every other report answers ?format=csv with what it currently shows.
+NO_CSV = {"order-profitability", "cash-forecast"}
+
+
 def catalog(current: str | None = None) -> list[dict]:
     return [
         {"label": label, "reports": [

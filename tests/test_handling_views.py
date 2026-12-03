@@ -201,7 +201,7 @@ def test_profit_panel_on_order_and_direct_invoice(client, admin_user, customer, 
     for value in ["88.50", "5.00", "12.00", "14.00", "26.00", "57.50", "55%", "31.63"]:
         assert value in panel, value
     assert "Drop-ship bill not entered" in panel
-    assert run.label in panel and "31.63" in panel
+    assert run.screen_label in panel and "31.63" in panel
 
     # A direct invoice gets its own panel; an invoice that belongs to an order doesn't.
     direct = create_invoice(customer=customer, date=d(10, 7), user=admin_user,
@@ -352,24 +352,24 @@ def test_run_list_and_next_button(client, admin_user, customer, stocked, on_day)
     for header in ["Period", "Total", "Bill or credit", "Status"]:
         assert f">{header}</th>" in html
     assert "No handling bills yet." in html
-    assert '<button type="button" class="btn primary" disabled>Next: Oct 1–15, 2026</button>' in html
+    assert '<button type="button" class="btn primary" disabled>Next: 2026-10-01 to 2026-10-15</button>' in html
     assert "Oct 1–15, 2026 can't be billed until Oct 15, 2026." in html
     assert f'href="{PREVIEW_1}"' not in html
     assert 'href="/handling/" class="on">Handling</a>' in html
 
     on_day(d(10, 15))
     html = page(client.get(RUNS))
-    assert f'<a class="btn primary" href="{PREVIEW_1}">Next: Oct 1–15, 2026</a>' in html
+    assert f'<a class="btn primary" href="{PREVIEW_1}">Next: 2026-10-01 to 2026-10-15</a>' in html
     assert "can't be billed until" not in html
 
     stock_sale(customer, admin_user, stocked, d(10, 2), d(10, 3))
     run = create_run(OCT_1, user=admin_user, today=LATER)
     on_day(d(10, 20))
     html = page(client.get(RUNS))
-    assert f'href="/handling/runs/{run.pk}/">Oct 1–15, 2026</a>' in html
+    assert f'href="/handling/runs/{run.pk}/">2026-10-01 to 2026-10-15</a>' in html
     assert f'href="/purchasing/bills/{run.bill.number}/">{run.bill.number}</a>' in html
     assert "9.08" in html and "Posted" in html
-    assert "Next: Oct 16–31, 2026" in html
+    assert "Next: 2026-10-16 to 2026-10-31" in html
     assert "Oct 16–31, 2026 can't be billed until Oct 31, 2026." in html
 
     s = HandlingSettings.load()
@@ -510,7 +510,7 @@ def test_statement_served_inline(client, standard_user, admin_user, customer, st
 
 
 def test_home_card_due_and_hidden(client, admin_user, standard_user, customer, stocked, on_day):
-    card = f'href="{PREVIEW_1}">Handling bill due for Oct 1–15, 2026</a>'
+    card = f'href="{PREVIEW_1}">Handling bill due for 2026-10-01 to 2026-10-15</a>'
     client.force_login(standard_user)
     on_day(d(10, 10))
     assert "Handling bill due" not in page(client.get("/"))  # no period has ended
@@ -519,7 +519,7 @@ def test_home_card_due_and_hidden(client, admin_user, standard_user, customer, s
     on_day(d(11, 5))  # two periods due: the first one is named
     assert card in page(client.get("/"))
     create_run(OCT_1, user=admin_user, today=LATER)
-    assert 'href="/handling/preview/2026-10-31/">Handling bill due for Oct 16–31, 2026</a>' in page(client.get("/"))
+    assert 'href="/handling/preview/2026-10-31/">Handling bill due for 2026-10-16 to 2026-10-31</a>' in page(client.get("/"))
     on_day(d(10, 20))
     assert "Handling bill due" not in page(client.get("/"))
     on_day(d(11, 5))

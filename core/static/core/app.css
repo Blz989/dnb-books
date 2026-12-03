@@ -157,6 +157,7 @@ table.compare td.cur { font-weight: 600; }
 .empty.small { padding: 10px; font-size: 13px; }
 .split-main { min-width: 0; }
 .split-main > .card { overflow-x: auto; }
+.split-main table.data th { white-space: nowrap; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; }
 .tile:hover { border-color: var(--accent); }
@@ -443,7 +444,8 @@ details.report-group[hidden] { display: none; }
 .split.reports.list-hidden .report-nav { display: none; }
 .split.reports.list-hidden .report-show { display: inline-flex; position: sticky; top: 16px; writing-mode: vertical-rl; transform: rotate(180deg); padding: 12px 6px; }
 @media (max-width: 860px) {
-  .split.reports.list-hidden .report-show { writing-mode: horizontal-tb; transform: none; position: static; }
+  .split.reports.list-hidden { grid-template-columns: 1fr; gap: 12px; }
+  .split.reports.list-hidden .report-show { writing-mode: horizontal-tb; transform: none; position: static; justify-self: start; }
 }
 ul.plain { margin: 0; padding-left: 16px; }
 ul.plain li { margin: 2px 0; }

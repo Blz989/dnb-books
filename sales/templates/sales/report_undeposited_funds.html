@@ -10,7 +10,7 @@
   <div class="kpi{% if report.difference != 0 %} warn{% endif %}"><div class="l">Difference</div><div class="v">{{ report.difference|floatformat:"2g" }}</div></div>
 </div>
 <div class="card">
-<form method="get" class="filters"><a class="btn primary" href="/sales/deposits/new/">Make a deposit</a><button type="submit" name="format" value="csv" class="btn">Download CSV</button></form>
+<form method="get" class="filters"><a class="btn primary" href="/sales/deposits/new/">Make a deposit</a></form>
 <table class="data">
   <thead><tr><th>Payment</th><th>Customer</th><th>Date</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr></thead>
   <tbody>

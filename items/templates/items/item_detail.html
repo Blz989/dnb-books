@@ -6,8 +6,8 @@
   {% if item.category %}· {{ item.category.name }}{% endif %}</div>{% endblock %}
 {% block page_actions %}
   <a class="btn" href="{% url 'items:edit' item.sku %}">Edit</a>
-  {% if item.is_stock and item.is_active %}<a class="btn" href="/items/adjust/?item={{ item.sku }}">Adjust</a>{% endif %}
-  {% if is_admin and item.is_stock and item.is_active %}<a class="btn" href="/items/{{ item.sku }}/value-adjust/">Value adjust</a>{% endif %}
+  {% if item.is_stock and item.is_active %}<a class="btn" href="/items/adjust/?item={{ item.sku }}">Adjust quantity</a>{% endif %}
+  {% if is_admin and item.is_stock and item.is_active %}<a class="btn" href="/items/{{ item.sku }}/value-adjust/">Adjust value</a>{% endif %}
   {% if item.is_active %}
   <form method="post" action="{% url 'items:deactivate' item.sku %}" style="display:inline">{% csrf_token %}<button class="btn" type="submit">Deactivate</button></form>
   {% endif %}

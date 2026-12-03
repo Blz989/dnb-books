@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from contacts.models import Customer
+from core.doc_status import STATUS_FILTERS, filter_by_status, status_choice
 from core.listing import Table, period_filter
 from core.roles import is_admin, require_admin
 from items.errors import NegativeStockWarning, StockError
@@ -55,22 +56,16 @@ def _today():
 
 @login_required
 def invoice_list(request):
-    unpaid = request.GET.get("unpaid") == "1"
-    # Unpaid: the SQL balance prefilter from sales.balances, so no invoice is loaded just to find it settled.
-    invoices = invoices_with_open_balance(None).filter(_gap__gt=UNPAID_TOLERANCE) if unpaid else invoices_with_balances()
+    # Open, Overdue, and Paid use the SQL balance prefilter from sales.balances, so no invoice is loaded to find it settled.
+    status = status_choice(request.GET)
+    invoices = filter_by_status(status, invoices_with_balances(), invoices_with_open_balance(None), UNPAID_TOLERANCE, _today())
     invoices = invoices.filter(deleted_at__isnull=True)
-    status = request.GET.get("status", "")
-    if status in DocStatus.values:
-        invoices = invoices.filter(status=status)
     customer = request.GET.get("customer", "")
     if customer.isdigit():
         invoices = invoices.filter(customer_id=customer)
     q = request.GET.get("q", "").strip()
     if q:
         invoices = invoices.filter(Q(number__icontains=q) | Q(customer__name__icontains=q))
-    overdue = request.GET.get("overdue") == "1"
-    if overdue:
-        invoices = invoices.filter(status=DocStatus.OPEN, due_date__lt=_today())
     invoices, period_form = period_filter(request, invoices)
     table = Table(request, lists.INVOICES, invoices.select_related("sales_order", "created_by"), page_size=PAGE_SIZE)
     today = _today()
@@ -84,8 +79,8 @@ def invoice_list(request):
         })
     return render(request, "sales/invoice_list.html", {
         "rows": rows, "table": table, "page": table.page, "querystring": table.querystring, "period_form": period_form,
-        "status": status, "customer": customer,
-        "q": q, "overdue": overdue, "unpaid": unpaid, "customers": Customer.objects.all(), "nav_active": "invoices",
+        "status": status, "status_filters": STATUS_FILTERS, "customer": customer,
+        "q": q, "customers": Customer.objects.all(), "nav_active": "invoices",
     })
 
 

@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
-{% block title %}Handling {{ period.label }}{% endblock %}
-{% block page_title %}Handling {{ period.label }}{% endblock %}
+{% block title %}Handling {{ period.screen_label }}{% endblock %}
+{% block page_title %}Handling {{ period.screen_label }}{% endblock %}
 {% block page_subtitle %}<div class="sub">Preview. Nothing is saved until you press the button. <a href="{% url 'handling:runs' %}">All handling bills</a></div>{% endblock %}
 {% block content %}
 {% if problem %}<div class="banner {% if not_set_up %}info{% else %}warning{% endif %}">{{ problem }}{% if not_set_up %}{% if is_admin %} <a href="{% url 'handling:settings' %}">Open settings</a>{% endif %}{% elif problem_link %} <a href="{{ problem_link }}">Open →</a>{% endif %}</div>{% endif %}

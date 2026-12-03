@@ -178,13 +178,13 @@ def payment_list(request):
     return render(request, "purchasing/payment_list.html", {
         "rows": rows, "table": table, "page": table.page, "period_form": period_form, "method": method, "vendor": vendor,
         "status": status, "q": q, "querystring": table.querystring,
-        "vendors": Vendor.objects.all(), "methods": VendorPaymentMethod.choices, "nav_active": "pay-bills",
+        "vendors": Vendor.objects.all(), "methods": VendorPaymentMethod.choices, "nav_active": "vendor-payments",
     })
 
 
 def _new_context(form, token, vendor, rows, **extra):
     return {"form": form, "token": token, "vendor": vendor, "rows": rows, "pay_accounts": pay_from_accounts(),
-            "nav_active": "pay-bills", **extra}
+            "nav_active": "vendor-payments", **extra}
 
 
 @login_required
@@ -230,7 +230,7 @@ def payment_detail(request, number):
     return render(request, "purchasing/payment_detail.html", {
         "payment": payment, "unapplied": vendor_payment_unapplied(payment),
         "applications": payment.applications.select_related("bill").order_by("applied_on", "id"),
-        "is_void": payment.status == DocStatus.VOID, "is_admin": is_admin(request.user), "nav_active": "pay-bills",
+        "is_void": payment.status == DocStatus.VOID, "is_admin": is_admin(request.user), "nav_active": "vendor-payments",
     })
 
 
@@ -271,7 +271,7 @@ def payment_apply(request, number):
     payment = payment_or_404(number)
     unapplied = vendor_payment_unapplied(payment)
     back = reverse("purchasing:payment-detail", args=[number])
-    context = {"doc": payment, "doc_kind": "payment", "unapplied": unapplied, "back": back, "nav_active": "pay-bills"}
+    context = {"doc": payment, "doc_kind": "payment", "unapplied": unapplied, "back": back, "nav_active": "vendor-payments"}
     if payment.status == DocStatus.VOID:
         messages.error(request, f"{payment.number} is void.")
         return redirect(back)
@@ -299,4 +299,4 @@ def void_screen(request, doc, kind, service, back, nav):
 def payment_void(request, number):
     payment = payment_or_404(number)
     return void_screen(request, payment, "payment", void_vendor_payment,
-                       reverse("purchasing:payment-detail", args=[number]), "pay-bills")
+                       reverse("purchasing:payment-detail", args=[number]), "vendor-payments")

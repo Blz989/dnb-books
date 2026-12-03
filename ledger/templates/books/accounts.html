@@ -4,7 +4,7 @@
 {% block page_subtitle %}<div class="sub">Balances include every posted entry to date.</div>{% endblock %}
 {% block page_actions %}
 {% if show_inactive %}<a class="btn" href="{% url 'books:accounts' %}">Hide inactive</a>{% else %}<a class="btn" href="?inactive=1">Show inactive</a>{% endif %}
-{% if can_edit %}<a class="btn primary" href="{% url 'books:account-new' %}">New account</a>{% endif %}
+{% if can_edit %}<a class="btn primary" href="{% url 'books:account-new' %}">+ New account</a>{% endif %}
 {% endblock %}
 {% block content %}
 <div class="card">

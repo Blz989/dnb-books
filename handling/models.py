@@ -90,6 +90,11 @@ class HandlingRun(models.Model):
             return f"{s:%b} {s.day}–{e.day}, {e.year}"
         return f"{long_date(s)}–{long_date(e)}"
 
+    @property
+    def screen_label(self) -> str:
+        """How screens show the period. `label` stays for text written into bills."""
+        return f"{self.period_start:%Y-%m-%d} to {self.period_end:%Y-%m-%d}"
+
     def __str__(self):
         return self.label
 

@@ -54,9 +54,10 @@ def test_unpaid_filter_lists_every_invoice_with_a_balance(client, admin_user, li
     client.force_login(admin_user)
     response = client.get(reverse("sales:invoice-list"), {"unpaid": "1"})
     assert _numbers(response) == {listed["partly"].number, listed["fresh"].number}
-    assert response.context["unpaid"] is True
+    # UX audit 3: the "Unpaid only" box became Status "Open"; old unpaid=1 links still select it.
+    assert response.context["status"] == "open"
     assert "unpaid=1" in response.context["querystring"]
-    assert "Unpaid only" in response.content.decode()
+    assert '<option value="open" selected>Open</option>' in response.content.decode()
 
 
 def test_overdue_filter_alone_and_with_unpaid(client, admin_user, listed):

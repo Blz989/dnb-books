@@ -31,7 +31,7 @@ class RegisterFilterForm(RangePeriodMixin, forms.Form):
 
     start = _optional_date("From")
     end = _optional_date("To")
-    type = forms.ChoiceField(choices=TYPE_CHOICES, required=False, label="Type")
+    type = forms.ChoiceField(choices=TYPE_CHOICES, required=False, label="Kind")
     q = forms.CharField(required=False, label="Search", widget=forms.TextInput(
         attrs={"type": "search", "placeholder": "Payee, reference, or amount"}))
     reconciled = forms.ChoiceField(choices=RECONCILED_CHOICES, required=False, label="Reconciled")

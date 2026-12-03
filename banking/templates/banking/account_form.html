@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
-{% block title %}{% if editing %}Edit bank account{% else %}Add bank account{% endif %}{% endblock %}
-{% block page_title %}{% if editing %}Edit {{ account }}{% else %}Add bank account{% endif %}{% endblock %}
+{% block title %}{% if editing %}Edit bank account{% else %}New bank account{% endif %}{% endblock %}
+{% block page_title %}{% if editing %}Edit {{ account }}{% else %}New bank account{% endif %}{% endblock %}
 {% block page_subtitle %}<div class="sub">Connects one account from the chart of accounts to a bank, card, or loan</div>{% endblock %}
 {% block content %}
 {% if form.non_field_errors %}<div class="banner error"><div>{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div></div>{% endif %}

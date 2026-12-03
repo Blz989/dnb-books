@@ -2,7 +2,7 @@
 {% block title %}Journal entries{% endblock %}
 {% block page_title %}Journal entries{% endblock %}
 {% block page_subtitle %}<div class="sub">Every entry in the books. Entries from invoices, bills, and payments link back to them.</div>{% endblock %}
-{% block page_actions %}{% include "core/_list_columns.html" %}<a class="btn primary" href="{% url 'books:journal-new' %}">New journal entry</a>{% endblock %}
+{% block page_actions %}{% include "core/_list_columns.html" %}<a class="btn primary" href="{% url 'books:journal-new' %}">+ New journal entry</a>{% endblock %}
 {% block content %}
 <div class="card">
 <form method="get" class="filters">

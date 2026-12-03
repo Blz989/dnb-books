@@ -171,3 +171,189 @@ def test_sales_line_price_placeholder_and_vendor_toggle(adm, sales_settings, inv
     assert 'placeholder="Price"' in html and 'class="ds-vendor"' in html
     assert "ds-off" in Path("core/static/core/item_pick.js").read_text()
     assert "tr.ds-off td.ds-vendor input { visibility: hidden; }" in Path("core/static/core/app.css").read_text()
+
+
+# ---- 7. vendor payments in the sidebar ----
+
+def test_vendor_payments_link_and_highlight(adm, purchasing_settings):
+    html = adm.get("/purchasing/payments/").content.decode()
+    assert '<a href="/purchasing/payments/" class="on">Vendor payments</a>' in html
+    assert '<a href="/purchasing/pay/">Pay bills</a>' in html
+    assert 'class="on">Vendor payments</a>' in adm.get("/purchasing/payments/new/").content.decode()
+
+
+# ---- 8. screen dates ----
+
+def test_handling_screen_label_keeps_bill_label():
+    from handling.periods import Period
+
+    p = Period(_date(2026, 9, 1), _date(2026, 9, 15))
+    assert p.screen_label == "2026-09-01 to 2026-09-15"
+    assert p.label == "Sep 1–15, 2026"
+
+
+def test_journal_posted_and_connection_times_use_screen_format():
+    from pathlib import Path
+
+    assert 'posted_at|date:"Y-m-d H:i"' in Path("ledger/templates/books/journal_detail.html").read_text()
+    assert 'c.at|date:"Y-m-d H:i"' in Path("mcpserver/templates/mcpserver/connections.html").read_text()
+
+
+def test_audit_log_shows_changed_dates_as_iso(adm, customer, admin_user, sales_settings, inv_settings, make_item):
+    from sales.models import Terms
+    from sales.posting.invoices import InvoiceLineSpec, create_invoice
+
+    from items.models import ItemType
+
+    item = make_item("THING", item_type=ItemType.NON_STOCK, costing_method="", cogs_account=None, inventory_account=None)
+    inv = create_invoice(customer=customer, date=_date(2026, 11, 2), user=admin_user, terms=Terms.NET_30,
+                         lines=[InvoiceLineSpec(item, 1, D("5.00"))])
+    inv.notes = "x"
+    inv.due_date = _date(2026, 12, 3)
+    inv.save()
+    html = adm.get("/settings/audit-log/").content.decode()
+    assert "2026-12-03" in html and "Dec. 3, 2026" not in html
+
+
+# ---- 9. one name per create button ----
+
+@pytest.mark.parametrize("path,label", [
+    ("/books/journal/", "+ New journal entry"), ("/purchasing/recurring/", "+ New recurring bill"),
+    ("/books/recurring/", "+ New recurring journal entry"), ("/books/accounts/", "+ New account"),
+    ("/settings/users/", "+ New user"), ("/settings/payment-terms/", "+ New payment term"),
+    ("/banking/", "+ New bank account"), ("/items/counts/", "+ New count"), ("/banking/inbox/", "+ New transfer"),
+])
+def test_create_buttons_read_plus_new(adm, sales_settings, purchasing_settings, inv_settings, path, label):
+    assert f">{label}</a>" in adm.get(path).content.decode(), path
+
+
+def test_titles_add_line_and_save_labels():
+    from pathlib import Path
+
+    assert "New bank account" in Path("banking/templates/banking/account_form.html").read_text()
+    assert "{% block page_title %}New count{% endblock %}" in Path("items/templates/items/count_start.html").read_text()
+    for p in ["ledger/templates/books/journal_form.html", "ledger/templates/books/recurring_form.html",
+              "purchasing/templates/purchasing/_expense_rows.html"]:
+        assert ">+ Add line<" in Path(p).read_text() and ">Add line<" not in Path(p).read_text().replace(">+ Add line<", ""), p
+    assert ">Save user<" in Path("core/templates/core/settings/user_form.html").read_text()
+    assert ">Save payment term<" in Path("core/templates/core/settings/payment_term_form.html").read_text()
+    assert ">Save sales order<" in Path("sales/templates/sales/order_form.html").read_text()
+
+
+# ---- 10. Download CSV beside Download PDF ----
+
+def test_report_csv_link_beside_pdf(adm, sales_settings):
+    html = adm.get("/reports/open-sales-orders/").content.decode()
+    assert 'href="/reports/open-sales-orders/?format=csv"' in html
+    assert html.index("Download PDF") < html.index("Download CSV") < html.index('class="split reports')
+    assert 'name="format" value="csv"' not in html
+
+
+def test_csv_link_carries_the_report_query(adm):
+    html = adm.get("/reports/profit-and-loss/?start=2026-01-01&end=2026-06-30").content.decode()
+    assert 'href="/reports/profit-and-loss/?start=2026-01-01&amp;end=2026-06-30&amp;format=csv"' in html
+
+
+def test_no_csv_link_where_there_is_no_export(adm):
+    assert "Download CSV" not in adm.get("/reports/cash-forecast/").content.decode()
+
+
+def test_1099_csv_only_for_admins(client, admin_user, django_user_model, purchasing_settings):
+    client.force_login(admin_user)
+    assert "Download CSV" in client.get("/reports/1099-summary/").content.decode()
+    clerk = django_user_model.objects.create_user("clerk", password="x-pass-123")
+    client.force_login(clerk)
+    assert "Download CSV" not in client.get("/reports/1099-summary/").content.decode()
+
+
+# ---- 11. single payment loads at once ----
+
+def test_single_payment_vendor_autosubmits(adm, purchasing_settings):
+    html = adm.get("/purchasing/payments/new/").content.decode()
+    assert '<form method="get" data-autosubmit>' in html and ">Continue<" in html
+
+
+# ---- 12. status filters match the tags ----
+
+@pytest.fixture
+def four_invoices(customer, admin_user, sales_settings, inv_settings, make_item, cash):
+    from django.utils import timezone
+
+    from sales.models import PaymentMethod
+    from sales.posting.invoices import InvoiceLineSpec, create_invoice, void_invoice
+    from sales.posting.receipts import receive_payment
+
+    from items.models import ItemType
+
+    item = make_item("THING", item_type=ItemType.NON_STOCK, costing_method="", cogs_account=None, inventory_account=None)
+    today = timezone.localdate()
+
+    def inv(day):
+        return create_invoice(customer=customer, date=day, user=admin_user, lines=[InvoiceLineSpec(item, 1, D("5.00"))])
+
+    late, fresh, paid, voided = inv(_date(2026, 1, 5)), inv(today), inv(_date(2026, 1, 6)), inv(today)
+    receive_payment(customer=customer, date=_date(2026, 1, 7), method=PaymentMethod.ACH, amount=D("5.00"),
+                    user=admin_user, bank_account=cash, applications=[(paid, D("5.00"))])
+    void_invoice(voided, user=admin_user, reason="mistake")
+    return {"late": late, "fresh": fresh, "paid": paid, "voided": voided}
+
+
+def _listed(adm, **params):
+    return {r["invoice"].number for r in adm.get("/sales/invoices/", params).context["rows"]}
+
+
+def test_invoice_status_filter(adm, four_invoices):
+    n = {k: v.number for k, v in four_invoices.items()}
+    assert _listed(adm, status="open") == {n["late"], n["fresh"]}
+    assert _listed(adm, status="overdue") == {n["late"]}
+    assert _listed(adm, status="paid") == {n["paid"]}
+    assert _listed(adm, status="void") == {n["voided"]}
+    assert _listed(adm) == set(n.values())
+
+
+def test_old_invoice_filter_links_still_work(adm, four_invoices):
+    n = {k: v.number for k, v in four_invoices.items()}
+    assert _listed(adm, overdue="1") == {n["late"]}
+    assert _listed(adm, unpaid="1") == {n["late"], n["fresh"]}
+    assert _listed(adm, status="VOID") == {n["voided"]}
+
+
+def test_invoice_list_tags_and_filter_markup(adm, four_invoices):
+    html = adm.get("/sales/invoices/").content.decode()
+    for tag in ('<span class="tag">Open</span>', '<span class="tag overdue">Overdue</span>',
+                '<span class="tag ns">Paid</span>', '<span class="tag void">Void</span>'):
+        assert tag in html
+    assert "Unpaid only" not in html and "Overdue only" not in html
+    assert '<option value="overdue">Overdue</option>' in html
+
+
+def test_bill_status_filter_and_old_link(adm, paid_order, admin_user):
+    from purchasing.posting.bills import bill_from_po
+
+    _, po, _ = paid_order
+    bill = bill_from_po(po, date=_date(2026, 10, 7), vendor_invoice_number="A-1",
+                        quantities={l.pk: 3 for l in po.lines.all()}, user=admin_user)
+    rows = lambda **p: {r["bill"].number for r in adm.get("/purchasing/bills/", p).context["rows"]}
+    assert rows(status="overdue") == {bill.number} == rows(overdue="1")
+    assert rows(status="paid") == set()
+    html = adm.get("/purchasing/bills/").content.decode()
+    assert "Overdue only" not in html and '<span class="tag overdue">Overdue</span>' in html
+
+
+# ---- 13. wording ----
+
+def test_wording_list():
+    from pathlib import Path
+
+    read = lambda p: Path(p).read_text()
+    assert "No files yet. Add a PDF, a receipt, or any proof that goes with this record." in read("core/templates/core/_attachments.html")
+    assert '"Canceled. Nothing was changed in the books."' in read("banking/views/reconcile.py")
+    detail = read("items/templates/items/item_detail.html")
+    assert ">Adjust quantity</a>" in detail and ">Adjust value</a>" in detail
+    assert read("contacts/templates/contacts/customer_detail.html").count("Unapplied payments and credits") == 2
+    assert "Not reconciled in 40 days or never" in read("core/templates/core/home.html")
+    assert "(never reconciled)" in read("core/templates/core/home.html")
+    assert "{% block page_title %}Statement for {{ customer.name }}{% endblock %}" in read("sales/templates/sales/statement.html")
+    assert 'Column("type", "Kind", "item_type")' in read("items/lists.py")
+    assert "<th>Kind</th>" in read("banking/templates/banking/_register_table.html")
+

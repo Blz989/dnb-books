@@ -5,7 +5,7 @@ ITEMS = ListSpec("items", [
     Column("sku", "SKU", text("sku"), always=True),
     Column("name", "Name", text("name")),
     Column("category", "Category", text("category__name")),
-    Column("type", "Type", "item_type"),
+    Column("type", "Kind", "item_type"),
     Column("on_hand", "On hand", ROW, num=True),
     Column("unit_cost", "Unit cost", num=True),
     Column("value", "Value", ROW, num=True),
