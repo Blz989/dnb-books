@@ -94,3 +94,15 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   window.addEventListener("resize", function () { if (!list.hidden && active) place(); });
 });
+
+// Drop-ship vendor only matters on a Drop ship line; hide its box otherwise.
+(function () {
+  function sync(tr) {
+    var ship = tr.querySelector("select[name$='-fulfillment']");
+    if (ship) tr.classList.toggle("ds-off", ship.value !== "DROP_SHIP");
+  }
+  document.querySelectorAll("#doc-lines tbody tr").forEach(sync);
+  document.addEventListener("change", function (e) {
+    if (e.target.matches && e.target.matches("#doc-lines select[name$='-fulfillment']")) sync(e.target.closest("tr"));
+  });
+})();

@@ -1,14 +1,15 @@
 {% extends "core/base.html" %}
 {% load attachments %}
 {% load purchasing_tags handling_tags %}
+{% load doc_status %}
 {% block title %}{{ order.number }}{% endblock %}
 {% block page_title %}{{ order.number }}{% endblock %}
 {% block page_subtitle %}<div class="sub"><a href="/customers/{{ order.customer.pk }}/">{{ order.customer.name }}</a> · {{ order.date|date:"Y-m-d" }} · <span class="tag{% if order.status == 'CLOSED' %} ns{% endif %}">{{ order.get_status_display }}</span></div>{% endblock %}
 {% block page_actions %}
   {% if order.status == "OPEN" %}<a class="btn" href="{% url 'sales:order-edit' order.number %}">Edit</a>{% endif %}
   {% drop_ship_po_button order %}
-  {% if can_invoice %}<a class="btn primary" href="{% url 'sales:order-invoice' order.number %}">Invoice a shipment</a>{% endif %}
   {% if not order.deleted_at %}<form method="post" action="{% url 'sales:order-close' order.number %}" style="display:inline">{% csrf_token %}<button class="btn" type="submit">{% if order.status == "OPEN" %}Close order{% else %}Reopen order{% endif %}</button></form>{% endif %}
+  {% if can_invoice %}<a class="btn primary" href="{% url 'sales:order-invoice' order.number %}">Invoice a shipment</a>{% endif %}
   {% if is_admin and not order.deleted_at %}<a class="btn danger" href="{% url 'sales:order-delete' order.number %}">Delete</a>{% endif %}
 {% endblock %}
 {% block content %}
@@ -23,16 +24,17 @@
 <h2>Lines</h2>
 <div class="card">
 <table class="data">
-  <thead><tr><th>Item</th><th>Description</th><th>Ship from</th><th class="num">Price</th><th class="num">Ordered</th><th class="num">Invoiced</th><th class="num">Left</th></tr></thead>
+  <thead><tr><th>Item</th><th>Description</th><th>Ship from</th><th class="num">Price</th><th class="num">Ordered</th><th class="num">Amount</th><th class="num">Invoiced</th><th class="num">Left</th></tr></thead>
   <tbody>
   {% for l in lines %}
     <tr><td><a class="sku" href="/items/{{ l.line.item.sku }}/">{{ l.line.item.sku }}</a></td>
       <td>{{ l.line.description|default:l.line.item.name }}</td>
       <td>{{ l.line.get_fulfillment_display }}{% if l.line.drop_ship_vendor %} <span class="dash">({{ l.line.drop_ship_vendor }})</span>{% endif %}</td>
-      <td class="num">{{ l.line.price|floatformat:"2g" }}</td><td class="num">{{ l.line.quantity }}</td>
+      <td class="num">{{ l.line.price|floatformat:"2g" }}</td><td class="num">{{ l.line.quantity }}</td><td class="num">{{ l.amount|floatformat:"2g" }}</td>
       <td class="num">{{ l.invoiced }}</td><td class="num{% if l.left > 0 %} neg{% endif %}">{{ l.left }}</td></tr>
   {% endfor %}
   </tbody>
+  <tfoot><tr><td colspan="4"></td><td class="num"><b>Total</b></td><td class="num"><b>{{ total|floatformat:"2g" }}</b></td><td colspan="2"></td></tr></tfoot>
 </table>
 </div>
 {% drop_ship_po_list order %}
@@ -43,7 +45,7 @@
   <tbody>
   {% for i in invoices %}
     <tr><td><a class="sku" href="{% url 'sales:invoice-detail' i.invoice.number %}">{{ i.invoice.number }}</a></td>
-      <td>{{ i.invoice.date|date:"Y-m-d" }}</td><td>{% if i.invoice.status == "VOID" %}<span class="tag void">Void</span>{% else %}Open{% endif %}</td>
+      <td>{{ i.invoice.date|date:"Y-m-d" }}</td><td>{% status_tag i.invoice i.balance %}</td>
       <td class="num">{{ i.total|floatformat:"2g" }}</td></tr>
   {% empty %}<tr><td colspan="4" class="empty">Nothing has been invoiced yet.</td></tr>
   {% endfor %}

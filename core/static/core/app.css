@@ -121,6 +121,7 @@ h2 { font-size: 16px; font-weight: 600; margin: 24px 0 10px; }
 .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
 .btn.danger { color: var(--error-text); border-color: var(--error-border); }
 .btn.danger:hover { background: var(--error-bg); }
+a.danger-link { color: var(--error-text); }
 .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
 .btn.small { padding: 4px 10px; font-size: 12.5px; }
 .actions form { display: inline; margin: 0; }
@@ -265,12 +266,13 @@ table.data tr.total td { font-weight: 600; border-top: 2px solid var(--text); }
 #adjust-lines th:nth-child(6) { width: 24%; }
 #adjust-lines input[type=text], #adjust-lines select { width: 100%; min-width: 0; }
 #doc-lines { table-layout: fixed; }
+/* # | Item | Description | Qty | Price | Amount | Ship from | Drop-ship vendor (sales only) */
 #doc-lines th:nth-child(1) { width: 40px; }
-#doc-lines th:nth-child(2) { width: 17%; }
-#doc-lines th:nth-child(3) { width: 80px; }
-#doc-lines th:nth-child(4) { width: 110px; }
-#doc-lines th:nth-child(6) { width: 150px; }
-#doc-lines th:nth-child(7) { width: 16%; }
+#doc-lines th:nth-child(2) { width: 23%; }
+#doc-lines th:nth-child(4) { width: 80px; }
+#doc-lines th:nth-child(5) { width: 115px; }
+#doc-lines th:nth-child(6) { width: 110px; }
+#doc-lines th:nth-child(7) { width: 190px; }
 #doc-lines input[type=text], #doc-lines select { width: 100%; min-width: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 20px; }
 .form-grid .form-row { max-width: none; }
@@ -476,4 +478,10 @@ td.nowrap-auto { white-space: nowrap; }
   table.line-entry input, table.line-entry select { width: 100%; min-width: 0; }
   table.line-entry tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; }
   table.line-entry tfoot td { border: 0; padding: 0; }
+}
+
+/* Entry line widths and the drop-ship vendor box (UX audit 3, finding 6). */
+#doc-lines tr.ds-off td.ds-vendor input { visibility: hidden; }
+@media (max-width: 600px) {
+  table.line-entry tr.ds-off td.ds-vendor { display: none; }
 }

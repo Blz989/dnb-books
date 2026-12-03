@@ -16,7 +16,7 @@ from ledger.errors import PostingError
 from sales.models import OrderStatus, SalesOrder
 
 from .. import lists
-from ..balances import bill_total, po_line_amount, po_total
+from ..balances import bill_balance, bill_total, po_line_amount, po_total
 from ..errors import PurchasingError, UnresolvedVendors
 from ..forms import PurchaseOrderHeaderForm
 from core.listing import Table, period_filter
@@ -149,7 +149,7 @@ def po_detail(request, number):
     for line in po.lines.select_related("item").prefetch_related(allocations):
         lines.append({"line": line, "amount": po_line_amount(line), "billed": billed_quantity(line), "left": po_remaining(line),
                       "allocations": list(line.allocations.all())})
-    bills = [{"bill": b, "total": bill_total(b)} for b in po.bills.filter(deleted_at__isnull=True).prefetch_related("item_lines", "expense_lines")]
+    bills = [{"bill": b, "total": bill_total(b), "balance": bill_balance(b)} for b in po.bills.filter(deleted_at__isnull=True).prefetch_related("item_lines", "expense_lines")]
     return render(request, "purchasing/po_detail.html", {
         "order": po, "lines": lines, "total": sum((l["amount"] for l in lines), Decimal("0.00")), "bills": bills, "sales_orders": po.sales_orders(),
         "drop_ship": any(l["allocations"] for l in lines), "is_admin": is_admin(request.user),

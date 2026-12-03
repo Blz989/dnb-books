@@ -40,7 +40,7 @@ ORDERS = ListSpec("sales_orders", [
     Column("left", "Units left to invoice", num=True),
     Column("expected", "Expected delivery", "expected_delivery_date", default=False),
     Column("total", "Total", sum_of(SalesOrderLine.objects.annotate(amount=F("quantity") * F("price")), "order", "amount"),
-           num=True, default=False),
+           num=True),
     Column("created_by", "Created by", text("created_by__username"), default=False),
 ], default_sort="-date")
 

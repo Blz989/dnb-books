@@ -23,7 +23,7 @@
       {% if s.entry %}<td>{% if m.journal_entry %}<a href="{% url 'books:journal-detail' m.journal_entry.pk %}">{{ m.journal_entry.display_number }}</a>{% else %}<span class="dash">—</span>{% endif %}</td>{% endif %}
       {% if s.user %}<td>{{ m.created_by.get_username }}</td>{% endif %}
       {% if s.item_name %}<td>{{ m.item.name }}</td>{% endif %}
-      {% if is_admin %}<td>{% if not m.voided %}{% if m.owner_label %}<span class="dash" title="Void or edit the document instead">via {{ m.owner_label }}</span>{% else %}<a href="{% url 'items:void-movement' m.pk %}">Void</a>{% endif %}{% endif %}</td>{% endif %}
+      {% if is_admin %}<td>{% if not m.voided %}{% if m.owner_label %}<span class="dash" title="Void or edit the document instead">via {{ m.owner_label }}</span>{% else %}<a class="danger-link" href="{% url 'items:void-movement' m.pk %}">Void</a>{% endif %}{% endif %}</td>{% endif %}
     </tr>{% endwith %}
   {% empty %}<tr><td colspan="{% if is_admin %}{{ table.colspan|add:1 }}{% else %}{{ table.colspan }}{% endif %}" class="empty">No adjustments yet.</td></tr>
   {% endfor %}
