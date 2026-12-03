@@ -22,3 +22,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (oneLine.test(td.textContent.trim())) td.classList.add("nowrap-auto");
   });
 });
+
+// Phones show each line of an entry table as a card (app.css, table.line-entry). Each cell gets its column heading
+// as data-l so the card can show it above the field; the "#" cell becomes the card's "Line 2" heading.
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("table.line-entry").forEach(function (table) {
+    var heads = Array.prototype.map.call(table.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
+    table.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, col) {
+        if (heads[col] === "#") td.classList.add("ln");
+        else if (heads[col]) td.dataset.l = heads[col];
+      });
+    });
+  });
+});

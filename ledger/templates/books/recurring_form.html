@@ -19,7 +19,7 @@
   {% else %}<div class="form-row wide"><label for="{{ form.memo.id_for_label }}">Memo</label>{{ form.memo }}</div>{% endif %}
 </div></div>
 <div class="card">
-<table class="data" id="je-lines">
+<table class="data line-entry" id="je-lines">
   <thead><tr><th>Account</th><th>Description</th>{% if kind.is_bill %}<th class="num">Amount</th>{% else %}<th class="num">Debit</th><th class="num">Credit</th>{% endif %}</tr></thead>
   <tbody>
   {% for r in rows %}

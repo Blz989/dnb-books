@@ -1,5 +1,5 @@
 {% load static %}
-<div class="scroll"><table class="data" id="doc-lines" data-search-url="{% url 'items:search' %}" data-price="cost" data-total>
+<div class="scroll"><table class="data line-entry" id="doc-lines" data-search-url="{% url 'items:search' %}" data-price="cost" data-total>
   <thead><tr><th>#</th><th style="width:36%">Item (name or SKU)</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th><th>Description</th></tr></thead>
   <tbody>
   {% for r in rows %}

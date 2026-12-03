@@ -16,7 +16,7 @@
   </div>
   {% if kind == "return" %}
   <datalist id="sku-list">{% for i in sku_options %}<option value="{{ i.sku }}">{{ i.name }}</option>{% endfor %}</datalist>
-  <table class="data" id="doc-lines">
+  <table class="data line-entry" id="doc-lines">
     <thead><tr><th>#</th><th>Item SKU</th><th class="num">Qty</th><th class="num">Credit amount</th></tr></thead>
     <tbody>
     {% for r in rows %}
@@ -28,7 +28,7 @@
     </tbody>
   </table>
   {% else %}
-  <table class="data" id="doc-lines">
+  <table class="data line-entry" id="doc-lines">
     <thead><tr><th>#</th><th>Account</th><th>Description</th><th class="num">Amount</th></tr></thead>
     <tbody>
     {% for r in rows %}

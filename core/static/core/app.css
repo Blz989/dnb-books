@@ -457,3 +457,23 @@ tr.row-error td { background: var(--error-bg); }
 .getting-started ol { margin: 6px 0 0; padding-left: 20px; }
 .getting-started li { margin: 3px 0; }
 td.nowrap-auto { white-space: nowrap; }
+
+/* UX audit pass 3, finding 1: line-entry tables become one card per line on phones. */
+@media (max-width: 600px) {
+  table.line-entry { table-layout: auto; }
+  table.line-entry, table.line-entry tbody, table.line-entry tfoot { display: block; width: 100%; }
+  table.line-entry thead { display: none; }
+  table.line-entry tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 12px; border-bottom: 1px solid var(--row-border); }
+  table.line-entry tbody tr[hidden] { display: none; }
+  table.line-entry tbody td { display: block; grid-column: 1 / -1; padding: 0; border: 0; width: auto; text-align: left; }
+  table.line-entry tbody td.num { grid-column: auto; }
+  table.line-entry tbody td[data-l]::before { content: attr(data-l); display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+  table.line-entry tbody tr:hover td, table.line-entry tbody tr.row-error td { background: transparent; }
+  table.line-entry tbody tr.row-error { background: var(--error-bg); }
+  table.line-entry tbody td.ln { font-weight: 600; }
+  table.line-entry tbody td.ln::before { content: "Line "; }
+  table.line-entry tbody td.amt:empty { display: none; }
+  table.line-entry input, table.line-entry select { width: 100%; min-width: 0; }
+  table.line-entry tfoot tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; }
+  table.line-entry tfoot td { border: 0; padding: 0; }
+}
