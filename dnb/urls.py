@@ -11,8 +11,11 @@ admin.site.login_form = LimitedAdminAuthenticationForm
 
 urlpatterns = [
     path("", home, name="home"),
+    # Django's auth URLs without the password reset pages: they send email, which isn't set up (spec 4).
     path("accounts/login/", auth_views.LoginView.as_view(authentication_form=LimitedAuthenticationForm), name="login"),
-    path("accounts/", include("django.contrib.auth.urls")),
+    path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("accounts/password_change/", auth_views.PasswordChangeView.as_view(), name="password_change"),
+    path("accounts/password_change/done/", auth_views.PasswordChangeDoneView.as_view(), name="password_change_done"),
     path("customers/", include("contacts.urls")),
     path("items/", include("items.urls")),
     path("sales/", include("sales.urls")),

@@ -31,9 +31,9 @@ class LimitedAdminAuthenticationForm(AdminAuthenticationForm)  # admin sign-in
 - [x] Commit: `Limit failed sign-ins`
 
 ## Task 2: Secure cookies, HSTS, password reset pages removed
-- [ ] Failing tests `tests/test_secure_cookies.py`: over HTTPS (X-Forwarded-Proto) the session and CSRF cookies are Secure and HSTS is sent; over HTTP neither; sign-in over HTTP still works; password reset URLs are 404; the sign-in page shows the ask-an-admin line.
-- [ ] Implement.
-- [ ] Commit: `Secure cookies and HSTS on HTTPS; remove password reset pages`
+- [x] Failing tests `tests/test_secure_cookies.py`: over HTTPS (X-Forwarded-Proto) the session and CSRF cookies are Secure and HSTS is sent; over HTTP neither; sign-in over HTTP still works; password reset URLs are 404; the sign-in page shows the ask-an-admin line.
+- [x] Implement.
+- [x] Commit: `Secure cookies and HSTS on HTTPS; remove password reset pages`
 
 ## Task 3: Docs
 - [ ] README: a short Security section; Status line. CLAUDE.md: the spec and plan.

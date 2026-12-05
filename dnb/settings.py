@@ -81,8 +81,16 @@ INSTALLED_APPS = [
 # Lets project templates override Django's widget templates (the empty choice of dropdowns, UX audit fix 6).
 FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
+# HTTPS through the Cloudflare tunnel, plain HTTP on the office network. cloudflared sends X-Forwarded-Proto, so
+# tunnel requests count as secure: HSTS goes on those responses only, and core.middleware.SecureCookiesOnHttps
+# marks the session and CSRF cookies Secure on those requests only (a global SESSION_COOKIE_SECURE would stop
+# sign-in over HTTP in the office). No HTTPS redirect: the office network has no certificate.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_HSTS_SECONDS = 31536000
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.SecureCookiesOnHttps",
     "core.middleware.StaticCacheMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

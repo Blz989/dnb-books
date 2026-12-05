@@ -26,3 +26,19 @@ class StaticCacheMiddleware:
         if request.path.endswith(".woff2") or (version and current_version(request.path[len(self.prefix):]) == version):
             response["Cache-Control"] = YEAR
         return response
+
+
+class SecureCookiesOnHttps:
+    """Mark the session and CSRF cookies Secure on HTTPS requests (the tunnel) and leave them as they are on plain
+    HTTP (the office network). Sits outside the session and CSRF middleware so it sees the cookies they set."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if request.is_secure():
+            for name in (settings.SESSION_COOKIE_NAME, settings.CSRF_COOKIE_NAME):
+                if name in response.cookies:
+                    response.cookies[name]["secure"] = True
+        return response
