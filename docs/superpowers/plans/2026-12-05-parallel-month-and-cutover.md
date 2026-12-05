@@ -55,9 +55,9 @@ def dnb_docs(kind, start, end) -> list[Doc]
 def pair(kind, zoho: list[Doc], dnb: list[Doc]) -> list[Pair]
 def document_check(export, start, end) -> list[KindResult]
 ```
-- [ ] Failing tests `tests/test_parallel_docs.py`: exact match with different numbers; date 3 days off; date 8 days off is two leftovers; amount differs; bill by vendor invoice number; one document never used twice; void and deleted left out on both sides; party name case and spaces; Zoho rows outside the month ignored; payments read Amount once per payment.
-- [ ] Implement.
-- [ ] Commit: `Pair Zoho and DNB documents for a month`
+- [x] Failing tests `tests/test_parallel_docs.py`: exact match with different numbers; date 3 days off; date 8 days off is two leftovers; amount differs; bill by vendor invoice number; one document never used twice; void and deleted left out on both sides; party name case and spaces; Zoho rows outside the month ignored; payments read Amount once per payment.
+- [x] Implement.
+- [x] Commit: `Pair Zoho and DNB documents for a month`
 
 ## Task 3: Report check
 Interfaces:

@@ -1,0 +1,195 @@
+"""Parallel month check: Zoho and DNB Books side by side for one month.
+
+Document numbers differ between the two systems during the parallel month, so documents are paired by party, date,
+and amount (bills also by the vendor's invoice number). The document check reads documents on purpose, like the
+import tie-out's document counts; the report check reads posted ledger lines and the existing report functions."""
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+
+from django.urls import reverse
+
+from migration.zoho import mapping
+
+ZERO = Decimal("0.00")
+NEAR_DAYS = 7
+
+KINDS = ("invoices", "bills", "customer_payments", "vendor_payments", "credit_notes", "vendor_credits")
+LABELS = {
+    "invoices": "Invoices", "bills": "Bills", "customer_payments": "Customer payments",
+    "vendor_payments": "Vendor payments", "credit_notes": "Credit notes", "vendor_credits": "Vendor credits",
+}
+
+MATCH, DATE_DIFFERS, AMOUNT_DIFFERS = "Match", "Date differs", "Amount differs"
+ONLY_ZOHO, ONLY_DNB = "Only in Zoho", "Only in DNB Books"
+
+
+@dataclass
+class Doc:
+    party: str
+    number: str
+    date: date
+    amount: Decimal
+    ref: str = ""  # bills: the vendor's invoice number (Zoho's Bill Number)
+    url: str = field(default="", compare=False)
+
+
+@dataclass
+class Pair:
+    kind: str
+    zoho: Doc | None
+    dnb: Doc | None
+    result: str
+
+    @property
+    def party(self) -> str:
+        return (self.zoho or self.dnb).party
+
+    @property
+    def sort_key(self):
+        d = self.zoho or self.dnb
+        return (d.date, _key(d.party), self.dnb.number if self.dnb else "", self.zoho.number if self.zoho else "")
+
+
+@dataclass
+class KindResult:
+    kind: str
+    pairs: list[Pair]
+    zoho_count: int
+    zoho_total: Decimal
+    dnb_count: int
+    dnb_total: Decimal
+
+    @property
+    def label(self) -> str:
+        return LABELS[self.kind]
+
+    @property
+    def difference(self) -> Decimal:
+        return self.zoho_total - self.dnb_total
+
+    @property
+    def exceptions(self) -> list[Pair]:
+        return [p for p in self.pairs if p.result != MATCH]
+
+    @property
+    def matched(self) -> int:
+        return sum(1 for p in self.pairs if p.result == MATCH)
+
+
+def _key(text: str) -> str:
+    return " ".join((text or "").split()).casefold()
+
+
+# ---- Zoho's side ----
+# kind -> (ID column, number column, date column, party column, amount column, status column or "")
+ZOHO_COLUMNS = {
+    "invoices": ("Invoice ID", "Invoice Number", "Invoice Date", "Customer Name", "Total", "Invoice Status"),
+    "bills": ("Bill ID", "Bill Number", "Bill Date", "Vendor Name", "Total", "Bill Status"),
+    "customer_payments": ("CustomerPayment ID", "Payment Number", "Date", "Customer Name", "Amount", ""),
+    "vendor_payments": ("VendorPayment ID", "Payment Number", "Date", "Vendor Name", "Amount", ""),
+    "credit_notes": ("CreditNotes ID", "Credit Note Number", "Credit Note Date", "Customer Name", "Total", ""),
+    "vendor_credits": ("Vendor Credit ID", "Vendor Credit Number", "Vendor Credit Date", "Vendor Name", "Total", ""),
+}
+
+
+def zoho_docs(export, kind: str, start: date, end: date) -> list[Doc]:
+    id_col, number_col, date_col, party_col, amount_col, status_col = ZOHO_COLUMNS[kind]
+    seen, docs = set(), []
+    for row in export.files.get(kind, []):
+        zid = row[id_col]
+        if zid in seen:
+            continue
+        seen.add(zid)
+        day = date.fromisoformat(row[date_col].strip())
+        if not (start <= day <= end):
+            continue
+        if status_col and row.get(status_col, "").strip().lower() == "void":
+            continue
+        number = row[number_col].strip()
+        docs.append(Doc(party=row[party_col].strip(), number=number, date=day, amount=mapping.money(row[amount_col]),
+                        ref=number if kind == "bills" else ""))
+    return docs
+
+
+# ---- DNB's side ----
+def _dnb_sources():
+    from purchasing import balances as pb
+    from purchasing.models import Bill, VendorCredit, VendorPayment
+    from sales import balances as sb
+    from sales.models import CreditNote, Invoice, Payment
+
+    # kind -> (queryset, party attribute, amount function, detail URL name, prefetch)
+    return {
+        "invoices": (Invoice.objects.filter(deleted_at__isnull=True), "customer", sb.invoice_total,
+                     "sales:invoice-detail", ("lines",)),
+        "bills": (Bill.objects.filter(deleted_at__isnull=True), "vendor", pb.bill_total,
+                  "purchasing:bill-detail", ("item_lines", "expense_lines")),
+        "customer_payments": (Payment.objects.all(), "customer", lambda p: p.amount, "sales:payment-detail", ()),
+        "vendor_payments": (VendorPayment.objects.all(), "vendor", lambda p: p.amount,
+                            "purchasing:payment-detail", ()),
+        "credit_notes": (CreditNote.objects.all(), "customer", sb.credit_total, "sales:credit-detail", ("lines",)),
+        "vendor_credits": (VendorCredit.objects.all(), "vendor", pb.credit_total, "purchasing:credit-detail",
+                           ("lines",)),
+    }
+
+
+def dnb_docs(kind: str, start: date, end: date) -> list[Doc]:
+    from sales.models import DocStatus
+
+    queryset, party, amount_of, url_name, prefetch = _dnb_sources()[kind]
+    rows = (queryset.filter(date__gte=start, date__lte=end).exclude(status=DocStatus.VOID)
+            .select_related(party).prefetch_related(*prefetch).order_by("date", "number"))
+    return [
+        Doc(party=getattr(obj, party).name, number=obj.number, date=obj.date, amount=amount_of(obj),
+            ref=obj.vendor_invoice_number if kind == "bills" else "",
+            url=reverse(url_name, kwargs={"number": obj.number}))
+        for obj in rows
+    ]
+
+
+# ---- pairing ----
+def _order(d: Doc):
+    return (d.date, d.number)
+
+
+def _result(z: Doc, d: Doc) -> str:
+    if z.amount != d.amount:
+        return AMOUNT_DIFFERS
+    return MATCH if z.date == d.date else DATE_DIFFERS
+
+
+def pair(kind: str, zoho: list[Doc], dnb: list[Doc]) -> list[Pair]:
+    """Pairs within one party, each document used once, in passes (spec 1.2)."""
+    left_z = sorted(zoho, key=_order)
+    left_d = sorted(dnb, key=_order)
+    pairs: list[Pair] = []
+
+    def run(fits, result=None):
+        for z in list(left_z):
+            for d in left_d:
+                if _key(z.party) == _key(d.party) and fits(z, d):
+                    pairs.append(Pair(kind, z, d, result or _result(z, d)))
+                    left_z.remove(z)
+                    left_d.remove(d)
+                    break
+
+    if kind == "bills":
+        run(lambda z, d: bool(_key(z.ref)) and _key(z.ref) == _key(d.ref))
+    run(lambda z, d: z.date == d.date and z.amount == d.amount, MATCH)
+    run(lambda z, d: z.amount == d.amount and abs((z.date - d.date).days) <= NEAR_DAYS, DATE_DIFFERS)
+    run(lambda z, d: z.date == d.date, AMOUNT_DIFFERS)
+    pairs += [Pair(kind, z, None, ONLY_ZOHO) for z in left_z]
+    pairs += [Pair(kind, None, d, ONLY_DNB) for d in left_d]
+    return sorted(pairs, key=lambda p: p.sort_key)
+
+
+def document_check(export, start: date, end: date) -> list[KindResult]:
+    out = []
+    for kind in KINDS:
+        zoho, dnb = zoho_docs(export, kind, start, end), dnb_docs(kind, start, end)
+        out.append(KindResult(
+            kind=kind, pairs=pair(kind, zoho, dnb),
+            zoho_count=len(zoho), zoho_total=sum((d.amount for d in zoho), ZERO),
+            dnb_count=len(dnb), dnb_total=sum((d.amount for d in dnb), ZERO)))
+    return out

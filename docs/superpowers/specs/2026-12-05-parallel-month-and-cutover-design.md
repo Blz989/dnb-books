@@ -20,7 +20,7 @@ Run check reads the files, compares, saves the result, and opens it. The uploade
 ### 1.2 Document check
 Six document types: invoices, bills, customer payments, vendor payments, credit notes, vendor credits.
 
-- **Zoho side:** rows of the backup zip dated in the month, one per document (by Zoho's ID column), not void. The amount is the document's Total (Amount for payments), read the way the import tie-out reads it.
+- **Zoho side:** rows of the backup zip dated in the month, one per document (by Zoho's ID column), not void. Zoho's backup marks voids only on invoices and bills (Invoice Status, Bill Status); its payments and credits have no status column, so all of them count. The amount is the document's Total (Amount for payments), read the way the import tie-out reads it.
 - **DNB side:** documents dated in the month, not void and not deleted. The amount is the document total (amount for payments).
 - **Party:** Zoho's Customer Name or Vendor Name against the DNB customer or vendor name, ignoring case and spaces at either end.
 
