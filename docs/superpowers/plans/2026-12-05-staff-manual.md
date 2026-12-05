@@ -25,11 +25,11 @@ Interfaces:
 - [x] Commit: `Build the staff manual from a template and screenshots`
 
 ## Task 2: Capture script and the manual's text
-- [ ] `scripts/manual_shots.mjs <base_url> <out_dir>`: signs in as the demo user and saves each named screen as JPEG.
-- [ ] `scripts/build_manual.sh`: fresh demo database, server on a spare port, capture, build HTML and PDF into `build/manual/`, stop the server.
-- [ ] Write the chapters: Getting started, Customers and sales, Vendors and purchases, Items and stock, Banking, Reports, Month end, Attachments and Claude, Admin.
-- [ ] Build it, read every page against its screenshot, and send the PDF and a few pages as screenshots.
-- [ ] Commit: `Staff manual: capture script and chapters`
+- [x] `scripts/manual_shots.mjs <base_url> <out_dir>`: signs in as the demo user and saves each named screen as JPEG.
+- [x] `scripts/build_manual.sh`: fresh demo database, server on a spare port, capture, build HTML and PDF into `build/manual/`, stop the server.
+- [x] Write the chapters: Getting started, Customers and sales, Vendors and purchases, Items and stock, Banking, Reports, Month end, Attachments and Claude, Admin.
+- [x] Build it, read every page against its screenshot, and send the PDF and a few pages as screenshots.
+- [x] Commit: `Staff manual: capture script and chapters`
 
 ## Task 3: Docs
 - [ ] README: how to rebuild the manual; CLAUDE.md entry.
