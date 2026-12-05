@@ -130,3 +130,40 @@ def aging_total(rows: list[dict[str, str]]) -> Decimal:
     if totals:
         return report_money(totals[-1]["total"])
     return sum((report_money(r["total"]) for r in rows if not _is_total(r.get("label", ""))), Decimal("0.00"))
+
+
+class ReportError(Exception):
+    """A report file that can't be used, with the message shown on the form."""
+
+
+# Profit and loss rows Zoho works out itself: the subtotals are skipped, and its net line is the net income.
+PL_SUBTOTALS = {"gross profit", "operating profit"}
+PL_NET = {"net profit/loss", "net profit", "net loss", "net income"}
+
+
+def normalized(kind: str, rows: list[dict[str, str]], file_name: str) -> list[dict[str, str]]:
+    """Rows with plain amounts ("1234.50") the import tie-out's comparisons can read."""
+    spec = REPORTS[kind]
+    out = []
+    for row in rows:
+        row = dict(row)
+        if kind == "profit_and_loss":
+            label = _key(row["account"])
+            if label in PL_SUBTOTALS:
+                continue
+            if label in PL_NET:
+                row["account"] = "Net income"
+        for role in spec.amounts:
+            if role == "quantity":
+                text = (row[role] or "").replace(",", "").strip() or "0"
+                try:
+                    row[role] = str(Decimal(text))
+                except InvalidOperation:
+                    raise ReportError(f"Couldn't read {file_name}: '{row[role]}' isn't an amount.") from None
+                continue
+            try:
+                row[role] = str(report_money(row[role]))
+            except ValueError as exc:
+                raise ReportError(f"Couldn't read {file_name}: {exc}") from None
+        out.append(row)
+    return out

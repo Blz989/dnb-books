@@ -68,9 +68,9 @@ def report_check(month_start: date, month_end: date, reports: dict[str, list[dic
 def _trial_balance(rows, plan, as_of, missing_note="Not in the account map")
 def _profit_and_loss(rows, plan, year=None, *, start=None, end=None)
 ```
-- [ ] Failing tests in `tests/test_parallel_reports.py`: trial balance as of month end matches and differs; account not in DNB; P&L for the month only; A/R and A/P totals; inventory quantity and value as of month end; a missing report is Not provided.
-- [ ] Implement; `tests/test_zoho_tieout.py` passes untouched.
-- [ ] Commit: `Compare Zoho's month-end reports with the books`
+- [x] Failing tests in `tests/test_parallel_reports.py`: trial balance as of month end matches and differs; account not in DNB; P&L for the month only; A/R and A/P totals; inventory quantity and value as of month end; a missing report is Not provided.
+- [x] Implement; `tests/test_zoho_tieout.py` passes untouched.
+- [x] Commit: `Compare Zoho's month-end reports with the books`
 
 ## Task 4: Parallel month check screens
 Interfaces:

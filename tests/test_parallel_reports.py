@@ -110,3 +110,121 @@ def test_every_report_kind_has_a_label():
         "trial_balance", "profit_and_loss", "ar_aging", "ap_aging", "inventory_summary", "inventory_valuation",
     }
     assert zoho_reports.REPORTS["trial_balance"].label == "Trial balance"
+
+
+# ---- Task 3: comparing with the books ----
+from datetime import date  # noqa: E402
+
+from items.models import MovementKind  # noqa: E402
+from items.stock import StockLine, record_movements  # noqa: E402
+from ledger.posting import LineSpec, post_entry  # noqa: E402
+from migration.parallel import report_check  # noqa: E402
+from migration.zoho_reports import ReportError  # noqa: E402
+
+NOV_START, NOV_END = date(2026, 11, 1), date(2026, 11, 30)
+
+
+def checks_by_name(checks):
+    return {c.name: c for c in checks}
+
+
+@pytest.fixture
+def november(admin_user, cash, equity, revenue, expense):
+    post_entry(date=date(2026, 10, 15), user=admin_user, memo="Opening",
+               lines=[LineSpec(cash, debit=D("1000.00")), LineSpec(equity, credit=D("1000.00"))])
+    post_entry(date=date(2026, 10, 20), user=admin_user, memo="October sale",
+               lines=[LineSpec(cash, debit=D("70.00")), LineSpec(revenue, credit=D("70.00"))])
+    post_entry(date=date(2026, 11, 10), user=admin_user, memo="November sale",
+               lines=[LineSpec(cash, debit=D("200.00")), LineSpec(revenue, credit=D("200.00"))])
+    post_entry(date=date(2026, 11, 12), user=admin_user, memo="November cost",
+               lines=[LineSpec(expense, debit=D("50.00")), LineSpec(cash, credit=D("50.00"))])
+    post_entry(date=date(2026, 12, 2), user=admin_user, memo="December sale",
+               lines=[LineSpec(cash, debit=D("999.00")), LineSpec(revenue, credit=D("999.00"))])
+
+
+def report(kind, *lines):
+    return read_report(kind, csv_bytes(*lines), f"{kind}.csv")
+
+
+def test_trial_balance_as_of_month_end(november, cash, revenue):
+    tb = report("trial_balance", "Account,Net Debit,Net Credit", "Cash,\"$1,220.00\",", f"{revenue.name},,270.00")
+    check = checks_by_name(report_check(NOV_START, NOV_END, {"trial_balance": tb}))["Trial balance"]
+    assert check.passed  # income left out on both sides (the tie-out's rule)
+    assert [(r.label, r.ours, r.zoho) for r in check.rows] == [("Cash", D("1220.00"), D("1220.00"))]
+
+
+def test_trial_balance_difference_and_unknown_account(november):
+    tb = report("trial_balance", "Account,Debit,Credit", "Cash,1200.00,", "Petty Cash,15.00,")
+    check = checks_by_name(report_check(NOV_START, NOV_END, {"trial_balance": tb}))["Trial balance"]
+    assert not check.passed
+    rows = {r.label: r for r in check.rows}
+    assert rows["Cash"].difference == D("-20.00")
+    assert (rows["Petty Cash"].ours, rows["Petty Cash"].note) == (D("0.00"), "Not in DNB Books' chart of accounts")
+
+
+def test_profit_and_loss_for_the_month_only(november, revenue, expense):
+    pl = report("profit_and_loss", "Profit and Loss", "Account,Total", "Operating Income,", f"{revenue.name},200.00",
+                "Total for Operating Income,200.00", "Gross Profit,200.00", f"{expense.name},50.00",
+                "Operating Profit,150.00", "Net Profit/Loss,150.00")
+    check = checks_by_name(report_check(NOV_START, NOV_END, {"profit_and_loss": pl}))["Profit and loss"]
+    assert check.passed, [(r.label, r.ours, r.zoho, r.note) for r in check.rows]
+    assert {r.label for r in check.rows} == {revenue.name, expense.name, "Net income"}
+
+
+def test_profit_and_loss_net_income_differs(november, revenue, expense):
+    pl = report("profit_and_loss", "Account,Amount", f"{revenue.name},210.00", f"{expense.name},50.00",
+                "Net Profit/Loss,160.00")
+    check = checks_by_name(report_check(NOV_START, NOV_END, {"profit_and_loss": pl}))["Profit and loss"]
+    rows = {r.label: r for r in check.rows}
+    assert not check.passed
+    assert (rows["Net income"].ours, rows["Net income"].zoho) == (D("150.00"), D("160.00"))
+
+
+def test_aging_totals(admin_user, sales_settings, purchasing_settings, customer, vendor, expense):
+    from purchasing.posting.bills import BillExpenseSpec, create_bill
+    from sales.posting.receipts import CreditLineSpec, create_credit_note
+
+    create_bill(vendor=vendor, date=date(2026, 11, 3), vendor_invoice_number="V-1", user=admin_user,
+                expense_lines=[BillExpenseSpec(expense, D("400.00"))])
+    create_credit_note(customer=customer, date=date(2026, 11, 4), user=admin_user, reason="Goodwill",
+                       lines=[CreditLineSpec("Goodwill", D("25.00"))])
+    ar = report("ar_aging", "Customer Name,Total", "Acme Builders,(25.00)", "Total,(25.00)")
+    ap = report("ap_aging", "Vendor Name,Balance Due", "Acme Supply,410.00")
+    checks = checks_by_name(report_check(NOV_START, NOV_END, {"ar_aging": ar, "ap_aging": ap}))
+    assert checks["A/R aging"].rows[0].ours == checks["A/R aging"].rows[0].zoho == D("-25.00")
+    assert checks["A/R aging"].passed
+    assert (checks["A/P aging"].rows[0].ours, checks["A/P aging"].rows[0].zoho) == (D("400.00"), D("410.00"))
+    assert not checks["A/P aging"].passed
+
+
+def test_inventory_as_of_month_end(inv_settings, admin_user, make_item):
+    a = make_item("WID-A")
+    make_item("WID-B")
+    record_movements(kind=MovementKind.ADJUSTMENT, date=date(2026, 11, 5), user=admin_user,
+                     lines=[StockLine(a, 10, unit_cost=D("2.00"))])
+    record_movements(kind=MovementKind.ADJUSTMENT, date=date(2026, 12, 5), user=admin_user,
+                     lines=[StockLine(a, 5, unit_cost=D("2.00"))])
+    qty = report("inventory_summary", "Item Name,SKU,Quantity On Hand", "Blue,WID-A,10", "Red,WID-B,0",
+                 "Ghost,GHOST,3")
+    value = report("inventory_valuation", "Item Name,SKU,Inventory Asset Value", "Blue,WID-A,20.00")
+    checks = checks_by_name(report_check(NOV_START, NOV_END, {"inventory_summary": qty, "inventory_valuation": value}))
+    q = {r.label: r for r in checks["Inventory quantities"].rows}
+    assert (q["WID-A"].ours, q["WID-A"].zoho) == (D("10"), D("10"))
+    assert (q["GHOST"].ours, q["GHOST"].note) == (D("0"), "No such item")
+    assert "WID-B" not in q  # zero on both sides
+    assert checks["Inventory values"].passed
+    assert not checks["Inventory quantities"].passed
+
+
+def test_missing_reports_are_not_provided(db):
+    checks = report_check(NOV_START, NOV_END, {})
+    assert [c.name for c in checks] == [
+        "Trial balance", "Profit and loss", "A/R aging", "A/P aging", "Inventory quantities", "Inventory values"]
+    assert all(not c.provided and not c.passed for c in checks)
+
+
+def test_an_amount_that_cannot_be_read_names_the_file(november):
+    tb = report("trial_balance", "Account,Debit,Credit", "Cash,lots,")
+    with pytest.raises(ReportError) as exc:
+        report_check(NOV_START, NOV_END, {"trial_balance": tb}, file_names={"trial_balance": "TB Nov.csv"})
+    assert str(exc.value) == "Couldn't read TB Nov.csv: 'lots' isn't an amount."

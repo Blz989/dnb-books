@@ -193,3 +193,67 @@ def document_check(export, start: date, end: date) -> list[KindResult]:
             zoho_count=len(zoho), zoho_total=sum((d.amount for d in zoho), ZERO),
             dnb_count=len(dnb), dnb_total=sum((d.amount for d in dnb), ZERO)))
     return out
+
+
+# ---- report check ----
+REPORT_CHECKS = (
+    ("trial_balance", "Trial balance"), ("profit_and_loss", "Profit and loss"), ("ar_aging", "A/R aging"),
+    ("ap_aging", "A/P aging"), ("inventory_summary", "Inventory quantities"),
+    ("inventory_valuation", "Inventory values"),
+)
+NOT_IN_CHART = "Not in DNB Books' chart of accounts"
+
+
+def _plan():
+    from ledger.models import Account
+    from migration.zoho.mapping import AccountPlan
+
+    return [AccountPlan(name=a.name, number=a.number, type=a.type, subtype=a.subtype, is_active=a.is_active)
+            for a in Account.objects.all()]
+
+
+def _stock(rows, as_of: date, role: str) -> list:
+    from items.models import Item, ItemType
+    from items.reports import inventory_valuation
+    from migration.tieout import Diff
+
+    ours = {r.item.sku: (Decimal(r.quantity) if role == "quantity" else r.value)
+            for r in inventory_valuation(as_of).rows}
+    zero = Decimal("0") if role == "quantity" else ZERO
+    zoho = {r["sku"]: Decimal(r[role]) for r in rows}
+    diffs = []
+    for sku in Item.objects.filter(item_type=ItemType.STOCK).order_by("sku").values_list("sku", flat=True):
+        mine, theirs = ours.get(sku, zero), zoho.pop(sku, zero)
+        if mine or theirs:  # zero on both sides is left out
+            diffs.append(Diff(sku, mine, theirs))
+    diffs.extend(Diff(sku, zero, amount, "No such item") for sku, amount in zoho.items() if amount)
+    return diffs
+
+
+def report_check(start: date, end: date, reports: dict, file_names: dict | None = None) -> list:
+    """reports: kind -> rows from zoho_reports.read_report (a missing kind reads "Not provided")."""
+    from migration import tieout
+    from migration.zoho_reports import aging_total, normalized
+    from purchasing.reports import ap_aging
+    from sales.reports import ar_aging
+
+    file_names = file_names or {}
+    checks = []
+    for kind, name in REPORT_CHECKS:
+        rows = reports.get(kind)
+        if rows is None:
+            checks.append(tieout._check(name, None))
+            continue
+        rows = normalized(kind, rows, file_names.get(kind, f"{kind}.csv"))
+        if kind == "trial_balance":
+            diffs = tieout._trial_balance(rows, _plan(), end, missing_note=NOT_IN_CHART)
+        elif kind == "profit_and_loss":
+            diffs = tieout._profit_and_loss(rows, _plan(), start=start, end=end)
+        elif kind == "ar_aging":
+            diffs = [tieout.Diff("Total", ar_aging(end).totals.total, aging_total(rows))]
+        elif kind == "ap_aging":
+            diffs = [tieout.Diff("Total", ap_aging(end).totals.total, aging_total(rows))]
+        else:
+            diffs = _stock(rows, end, "quantity" if kind == "inventory_summary" else "value")
+        checks.append(tieout._check(name, diffs))
+    return checks

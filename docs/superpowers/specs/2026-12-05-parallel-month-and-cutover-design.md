@@ -40,7 +40,9 @@ The same comparisons as the import tie-out (`migration/tieout.py`), for the chos
 - Trial balance as of the last day, balance-sheet accounts only (the tie-out's rule: Zoho's trial balance for a date leaves income and expense at 0.00).
 - Profit and loss for the month, account by account, and net income.
 - A/R aging total and A/P aging total as of the last day.
-- Inventory quantity and value per SKU, as of the last day.
+- Inventory quantity and value per SKU, as of the last day. A SKU at zero on both sides is left out.
+
+On Zoho's profit and loss, the Gross Profit and Operating Profit rows are skipped, and its Net Profit/Loss row (or Net Profit, Net Loss, Net Income) is compared with net income.
 
 Zoho accounts are matched to DNB accounts by name (the import kept Zoho's names). A Zoho account with no DNB account of that name is listed as "Not in DNB Books' chart of accounts".
 
