@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Parallel month check{% endblock %}
+{% block page_title %}Parallel month check{% endblock %}
+{% block page_subtitle %}<div class="sub">Compare a month in Zoho with the same month here, document by document and report by report.</div>{% endblock %}
+{% block page_actions %}<a class="btn primary" href="{% url 'books:parallel-new' %}">New check</a>{% endblock %}
+{% block content %}
+<div class="card">
+<table class="data">
+  <thead><tr><th>Month</th><th>Result</th><th>Run</th><th>By</th><th></th></tr></thead>
+  <tbody>
+  {% for c in checks %}
+    <tr>
+      <td class="nowrap"><a href="{% url 'books:parallel-detail' c.pk %}">{{ c.month|date:"F Y" }}</a></td>
+      <td>{% include "migration/_parallel_status.html" with status=c.status %}</td>
+      <td class="nowrap">{{ c.run_at|date:"Y-m-d H:i" }}</td>
+      <td>{{ c.run_by.get_username }}</td>
+      <td class="num"><a class="btn small" href="{% url 'books:parallel-detail' c.pk %}?format=pdf" target="_blank" rel="noopener">PDF</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="empty">No parallel month check yet. Press New check after the month ends in both systems.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

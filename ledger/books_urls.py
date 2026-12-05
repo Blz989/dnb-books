@@ -23,3 +23,7 @@ urlpatterns = [
 from .recurring_views import JOURNALS, urls as recurring_urls  # noqa: E402
 
 urlpatterns += recurring_urls(JOURNALS)
+
+from migration.urls import urlpatterns as migration_urls  # noqa: E402
+
+urlpatterns += migration_urls

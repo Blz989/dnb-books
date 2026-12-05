@@ -20,7 +20,9 @@ from ..balances import (
     bill_balance, bills_with_balances, vendor_balance, vendor_credit_unapplied, vendor_payment_unapplied,
 )
 from .. import reports
-from ..forms import VendorForm
+from contacts.quick import quick_new
+
+from ..forms import QuickVendorForm, VendorForm
 
 PAGE_SIZE = 50
 
@@ -115,6 +117,12 @@ def vendor_new(request):
         messages.success(request, f"Added {vendor.name}.")
         return redirect(reverse("vendors:detail", args=[vendor.pk]))
     return render(request, "purchasing/vendor_form.html", {"form": form, "nav_active": "vendors"})
+
+
+@login_required
+@permission_required("contacts.add_vendor", raise_exception=True)
+def vendor_quick_new(request):
+    return quick_new(request, QuickVendorForm, word="vendor", action=reverse("vendors:quick-new"), user=request.user)
 
 
 @login_required

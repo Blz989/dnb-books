@@ -106,7 +106,7 @@ def _net(account: Account, **filters) -> Decimal:
 
 
 # ---- the checks ----
-def _trial_balance(rows, plan, as_of) -> list[Diff]:
+def _trial_balance(rows, plan, as_of, missing_note="Not in the account map") -> list[Diff]:
     by_name = {p.name.casefold(): p for p in plan}
     zoho: dict[str, Decimal] = defaultdict(lambda: ZERO)
     names: dict[str, str] = {}
@@ -128,7 +128,7 @@ def _trial_balance(rows, plan, as_of) -> list[Diff]:
             account = Account.objects.get(number=by_name[key].number)
             ours[key] = _net(account, entry__date__lte=as_of)
         else:
-            ours[key], notes[key] = ZERO, "Not in the account map"
+            ours[key], notes[key] = ZERO, missing_note
     # Accounts that hold a balance here but are missing from Zoho's report
     for account in Account.objects.filter(type__in=[AccountType.ASSET, AccountType.LIABILITY]).order_by("number"):
         if account.number in mapped_numbers:
@@ -142,7 +142,10 @@ def _trial_balance(rows, plan, as_of) -> list[Diff]:
     return [Diff(names[k], ours[k], zoho[k], notes.get(k, "")) for k in zoho]
 
 
-def _profit_and_loss(rows, plan, year) -> list[Diff]:
+def _profit_and_loss(rows, plan, year=None, *, start=None, end=None) -> list[Diff]:
+    """A calendar year (the import), or start to end (the parallel month check)."""
+    if year is not None:
+        start, end = date(year, 1, 1), date(year, 12, 31)
     by_name = {p.name.casefold(): p for p in plan}
     diffs, zoho_net, zoho_has_net = [], ZERO, False
     zoho: dict[str, Decimal] = defaultdict(lambda: ZERO)
@@ -163,14 +166,14 @@ def _profit_and_loss(rows, plan, year) -> list[Diff]:
             diffs.append(Diff(names[key], ZERO, amount, "Not an income or expense account"))
             continue
         seen.add(account.pk)
-        diffs.append(Diff(names[key], _activity(account, year), amount))
+        diffs.append(Diff(names[key], _activity(account, start, end), amount))
     for account in Account.objects.filter(type__in=[AccountType.INCOME, AccountType.EXPENSE]).order_by("number"):
         if account.pk not in seen:
-            activity = _activity(account, year)
+            activity = _activity(account, start, end)
             if activity:
                 diffs.append(Diff(account.name, activity, ZERO, "Not in Zoho's report"))
     for account in Account.objects.filter(type__in=[AccountType.INCOME, AccountType.EXPENSE]):
-        activity = _activity(account, year)
+        activity = _activity(account, start, end)
         ours_net += activity if account.type == AccountType.INCOME else -activity
     if not zoho_has_net:
         for key, amount in zoho.items():
@@ -184,9 +187,9 @@ def _profit_and_loss(rows, plan, year) -> list[Diff]:
     return diffs
 
 
-def _activity(account: Account, year: int) -> Decimal:
+def _activity(account: Account, start: date, end: date) -> Decimal:
     """Income as credit minus debit, expense as debit minus credit: the way a P&L shows them."""
-    net = _net(account, entry__date__year=year)
+    net = _net(account, entry__date__gte=start, entry__date__lte=end)
     return -net if account.type == AccountType.INCOME else net
 
 

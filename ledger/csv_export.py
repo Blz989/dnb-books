@@ -25,16 +25,21 @@ def trial_balance_csv(tb):
     )
 
 
+def _source_text(source) -> str:
+    return f"{source['label']} {source['number']}".strip() if source else ""
+
+
 def general_ledger_csv(gl):
-    rows = [["", "", "", "Opening balance", "", "", amt(gl.opening_balance)]]
+    rows = [["", "", "", "", "Opening balance", "", "", amt(gl.opening_balance)]]
     rows += [
-        [l.date.isoformat(), l.entry_number, l.reference, l.description, amt(l.debit), amt(l.credit), amt(l.balance)]
+        [l.date.isoformat(), l.entry_number, l.reference, _source_text(l.source), l.description, amt(l.debit),
+         amt(l.credit), amt(l.balance)]
         for l in gl.lines
     ]
-    rows.append(["", "", "", "Closing balance", "", "", amt(gl.closing_balance)])
+    rows.append(["", "", "", "", "Closing balance", "", "", amt(gl.closing_balance)])
     return csv_response(
         f"general-ledger-{gl.account.number}-{gl.start.isoformat()}_{gl.end.isoformat()}.csv",
-        ["Date", "Entry", "Reference", "Description", "Debit", "Credit", "Balance"],
+        ["Date", "Entry", "Reference", "Source", "Description", "Debit", "Credit", "Balance"],
         rows,
     )
 

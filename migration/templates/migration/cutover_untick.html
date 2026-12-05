@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}Untick a cutover step{% endblock %}
+{% block breadcrumb %}<div class="crumb"><a href="{% url 'books:cutover' %}">Cutover</a></div>{% endblock %}
+{% block page_title %}Untick a cutover step{% endblock %}
+{% block page_subtitle %}<div class="sub">{{ label }}</div>{% endblock %}
+{% block content %}
+{% if error %}<div class="banner error">{{ error }}</div>{% endif %}
+<form method="post">{% csrf_token %}
+  <div class="card"><div class="body">
+    <p>Marked done by {{ step.done_by.get_username }} on {{ step.done_at|date:"Y-m-d" }}{% if step.note %}: {{ step.note }}{% endif %}.</p>
+    <div class="form-row"><label for="id_reason">Reason</label><input type="text" name="reason" id="id_reason" required>
+      <span class="help">Kept with the step.</span></div>
+  </div></div>
+  <button type="submit" class="btn primary">Untick</button>
+  <a class="btn" href="{% url 'books:cutover' %}">Cancel</a>
+</form>
+{% endblock %}

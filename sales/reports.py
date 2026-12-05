@@ -1,5 +1,6 @@
 """Sales reports. They read the documents and applications; AR aging and Undeposited Funds also show the ledger
 balance they should equal."""
+import calendar
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -265,10 +266,34 @@ def undeposited_funds() -> UndepositedReport:
     return UndepositedReport(payments, total, ledger, money(total - ledger))
 
 
+def _drop_ship_unbilled():
+    return InvoiceLine.objects.filter(
+        fulfillment=Fulfillment.DROP_SHIP, drop_ship_billed=False, invoice__status=DocStatus.OPEN)
+
+
 def drop_ship_awaiting_bill() -> list[InvoiceLine]:
     return list(
-        InvoiceLine.objects.filter(
-            fulfillment=Fulfillment.DROP_SHIP, drop_ship_billed=False, invoice__status=DocStatus.OPEN)
+        _drop_ship_unbilled()
         .select_related("invoice", "invoice__customer", "item")
         .order_by("invoice__date", "invoice_id", "position")
     )
+
+
+def drop_ship_unbilled_by_month() -> dict[tuple[int, int], tuple[int, Decimal]]:
+    """Unbilled drop-ship lines on open invoices, counted by the invoice's month: (count, sale total)."""
+    out: dict[tuple[int, int], tuple[int, Decimal]] = {}
+    for day, amount in _drop_ship_unbilled().values_list("invoice__date", "amount"):
+        count, total = out.get((day.year, day.month), (0, ZERO))
+        out[(day.year, day.month)] = (count + 1, money(total + amount))
+    return out
+
+
+def drop_ship_reminder(year: int, month: int, counts: dict[tuple[int, int], tuple[int, Decimal]]) -> str:
+    """The Month close note for a month's drop-ship lines without a vendor bill; blank when there are none."""
+    count, total = counts.get((year, month), (0, ZERO))
+    if not count:
+        return ""
+    label = f"{calendar.month_name[month]} {year}"
+    if count == 1:
+        return f"1 drop-ship line invoiced in {label} has no vendor bill yet ({total:,.2f} in sales)."
+    return f"{count} drop-ship lines invoiced in {label} have no vendor bill yet ({total:,.2f} in sales)."

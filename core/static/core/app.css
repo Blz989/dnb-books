@@ -101,6 +101,7 @@ main { padding: 28px 36px 48px; min-width: 0; }
 .login-logo { max-width: 220px; max-height: 80px; object-fit: contain; background: #fff; border-radius: 8px; padding: 8px; }
 .login-brand h1 { margin-top: 10px; font-size: 26px; justify-content: center; }
 .login .btn.wide { width: 100%; }
+.login-help { color: var(--muted); font-size: 13px; text-align: center; margin: 12px 0 0; }
 .toggle.login-toggle { display: flex; width: max-content; margin: 8px auto 0; }
 .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 h1 { margin: 0; font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 26px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -228,6 +229,8 @@ table.data th.num, td.num { text-align: right; font-variant-numeric: tabular-num
 .table-scroll { overflow-x: auto; }
 table.data.list th, table.data.list td { white-space: nowrap; }
 table.data.list td.wrap { white-space: normal; min-width: 180px; }
+table.data.tight th, table.data.tight td { padding-left: 8px; padding-right: 8px; }
+table.data td.desc { min-width: 116px; }
 table.data th a.sort { color: inherit; text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
 table.data th a.sort:hover { color: var(--accent-text); text-decoration: underline; }
 table.data th a.sort.on { color: var(--text); }
@@ -449,6 +452,7 @@ details.report-group[hidden] { display: none; }
 }
 ul.plain { margin: 0; padding-left: 16px; }
 ul.plain li { margin: 2px 0; }
+p.reminder { margin: 4px 0 0; color: var(--muted); }
 .has-error { border-color: var(--error-border) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-border) 35%, transparent); }
 tr.row-error td { background: var(--error-bg); }
 
@@ -487,3 +491,22 @@ td.nowrap-auto { white-space: nowrap; }
 @media (max-width: 600px) {
   table.line-entry tr.ds-off td.ds-vendor { display: none; }
 }
+/* Parallel month check: matching report lines fold away under their table. */
+details.matching > summary { cursor: pointer; color: var(--muted); }
+details.matching[open] > summary { border-bottom: 1px solid var(--border); }
+/* Cutover checklist: a note box and Mark done on one line. */
+.inline-form { display: inline-flex; gap: 6px; align-items: center; }
+.inline-form input[type=text] { width: 220px; }
+
+/* "+ New customer" / "+ New vendor" beside a document's Customer or Vendor box, and its dialog */
+.quick-new-link { display: inline-block; margin-top: 6px; font-size: 13px; text-decoration: none; color: var(--accent-text); }
+.quick-new-link:hover { text-decoration: underline; }
+dialog.quick-new-dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+dialog.quick-new-dialog::backdrop { background: rgba(20, 18, 15, .45); }
+dialog.quick-new-dialog form { padding: 20px 22px; }
+dialog.quick-new-dialog h2 { margin: 0 0 14px; font-size: 20px; }
+dialog.quick-new-dialog .form-row { margin-bottom: 12px; }
+dialog.quick-new-dialog .form-row input:not([type=checkbox]), dialog.quick-new-dialog .form-row select, dialog.quick-new-dialog .form-row textarea { width: 100%; box-sizing: border-box; }
+dialog.quick-new-dialog .check-row { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
+dialog.quick-new-dialog .quick-actions { display: flex; gap: 8px; margin-top: 16px; }
+@media (max-width: 640px) { dialog.quick-new-dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 12px 12px 0 0; } }

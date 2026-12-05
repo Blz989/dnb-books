@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
+from . import sources
 from .balances import account_totals, ledger_lines, money, signed_balance
 from .models import Account, AccountSubtype, AccountType
 
@@ -39,6 +40,7 @@ class GLLine:
     debit: Decimal
     credit: Decimal
     balance: Decimal
+    source: dict | None = None  # {"label", "number", "url"} from ledger.sources, None for a manual entry
 
 
 @dataclass(frozen=True)
@@ -113,6 +115,8 @@ def general_ledger(account: Account, start: date, end: date) -> GeneralLedger:
         .select_related("entry")
         .order_by("entry__date", "entry_id", "id")
     )
+    in_range = list(in_range)
+    found = sources.describe_many({line.entry_id: line.entry for line in in_range}.values())
     for line in in_range:
         running += signed_balance(account.type, line.debit, line.credit)
         out.append(GLLine(
@@ -123,6 +127,7 @@ def general_ledger(account: Account, start: date, end: date) -> GeneralLedger:
             debit=money(line.debit),
             credit=money(line.credit),
             balance=money(running),
+            source=found[line.entry_id],
         ))
     return GeneralLedger(account, start, end, opening, out, money(running))
 

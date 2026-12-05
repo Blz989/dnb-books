@@ -2,7 +2,7 @@
 
 Accounting and inventory system for DNB, built to replace Zoho Books and Zoho Inventory. It runs in Docker on one Linux server, and everyone uses it from a web browser on the office network.
 
-> **Status:** Order profitability and handling is built and tested, on top of Phase 5a (banking), Phase 4 (purchasing), Phase 3 (sales), Phase 2 (items and inventory), and Phase 1 (ledger core). The Zoho import and catch-up tools (Phase 5b) are built and tested. The UI cleanup (one Settings area, a company logo used everywhere, in-app journal entries, chart of accounts, and month close, and a Zoho-style reports layout) is ready for review, followed by year-over-year report comparisons, report PDFs, home charts, and a cash forecast, then a cash-basis P&L, SKU series, reorder points, purchase order PDFs, and an audit log screen, then use from Claude (an MCP service behind Cloudflare Access). Shared drop-ship purchase orders (several sales orders on one PO, costed oldest order first) are built and tested. A page for each bank account (dashboard, its inbox, and a register with a running balance), FIFO cost lot tracking, unpaid invoices by customer, tighter print margins, and a phone menu are ready for review. Faster pages through the Cloudflare tunnel (CSS, scripts, and fonts kept by the browser, the next page loaded while its link is hovered in Chrome and Edge, and fewer database queries on the bank inbox and item list) is ready for review. The Claude service now also covers more reads and reports, credit notes, refunds, deposits, transfers, stock adjustments, journal entries, and Admin-only voids and edits (ready for review). The review fixes (locked documents, bank inbox errors, Claude item saves, read-only admin screens, and backups that now include uploaded files such as the logo and report PDFs) are ready for review. A choice of invoice layouts in Settings (Classic and a new Modern layout with page-break rules and a customer sign-off box) and an expected delivery date on sales orders are ready for review. Admins can now delete documents the Zoho way: void an invoice or bill, then delete it; delete a sales order or purchase order once nothing open hangs on it (a fix also stops the sales order edit page from failing when a drop-ship line is removed). Deleted documents leave the lists and stay in the audit log (ready for review). Payment terms you create yourself in Settings (Net 10, Net 90, due end of month, and so on) are ready for review. An Adjustment field on bills and invoices (one signed amount to match a vendor's total or round a customer's, with Zoho's imported adjustments shown the same way) is ready for review. A Back up now button on the home screen, with a live progress bar (steps, upload MB and speed, Google rate-limit retries) and step timings for every backup, is ready for review. Attachments on documents, customers, and vendors; sales by customer and item and purchases by vendor and item reports; recurring bills and journal entries; a cash flow statement; and bad debt write-offs are ready for review. Claude tools for those features, packing slips, and upload links from Claude (with removed attachments kept and listed) are ready for review. Quick periods on reports and lists (This month, Last quarter, Year to date, and so on), sortable list columns, and columns each user can add or hide are ready for review. The UX audit fixes (a sidebar that fits a laptop, live totals and one item picker on entry forms, one clear action per bank inbox row, a clear next step on document pages, every report on the reports page, phone headers, labels, and one date format) are ready for review. The third UX audit fixes (line items as cards on a phone, a red final Void, sales order totals, true Paid and Overdue tags, one button order on document pages, a Vendor payments link, Download CSV beside Download PDF, and Status filters on invoices and bills) are ready for review. Not yet in use. Zoho remains the system of record until the cutover checks in [Roadmap](#roadmap) pass.
+> **Status:** Order profitability and handling is built and tested, on top of Phase 5a (banking), Phase 4 (purchasing), Phase 3 (sales), Phase 2 (items and inventory), and Phase 1 (ledger core). The Zoho import and catch-up tools (Phase 5b) are built and tested. The UI cleanup (one Settings area, a company logo used everywhere, in-app journal entries, chart of accounts, and month close, and a Zoho-style reports layout) is ready for review, followed by year-over-year report comparisons, report PDFs, home charts, and a cash forecast, then a cash-basis P&L, SKU series, reorder points, purchase order PDFs, and an audit log screen, then use from Claude (an MCP service behind Cloudflare Access). Shared drop-ship purchase orders (several sales orders on one PO, costed oldest order first) are built and tested. A page for each bank account (dashboard, its inbox, and a register with a running balance), FIFO cost lot tracking, unpaid invoices by customer, tighter print margins, and a phone menu are ready for review. Faster pages through the Cloudflare tunnel (CSS, scripts, and fonts kept by the browser, the next page loaded while its link is hovered in Chrome and Edge, and fewer database queries on the bank inbox and item list) is ready for review. The Claude service now also covers more reads and reports, credit notes, refunds, deposits, transfers, stock adjustments, journal entries, and Admin-only voids and edits (ready for review). The review fixes (locked documents, bank inbox errors, Claude item saves, read-only admin screens, and backups that now include uploaded files such as the logo and report PDFs) are ready for review. A choice of invoice layouts in Settings (Classic and a new Modern layout with page-break rules and a customer sign-off box) and an expected delivery date on sales orders are ready for review. Admins can now delete documents the Zoho way: void an invoice or bill, then delete it; delete a sales order or purchase order once nothing open hangs on it (a fix also stops the sales order edit page from failing when a drop-ship line is removed). Deleted documents leave the lists and stay in the audit log (ready for review). Payment terms you create yourself in Settings (Net 10, Net 90, due end of month, and so on) are ready for review. An Adjustment field on bills and invoices (one signed amount to match a vendor's total or round a customer's, with Zoho's imported adjustments shown the same way) is ready for review. A Back up now button on the home screen, with a live progress bar (steps, upload MB and speed, Google rate-limit retries) and step timings for every backup, is ready for review. Attachments on documents, customers, and vendors; sales by customer and item and purchases by vendor and item reports; recurring bills and journal entries; a cash flow statement; and bad debt write-offs are ready for review. Claude tools for those features, packing slips, and upload links from Claude (with removed attachments kept and listed) are ready for review. Quick periods on reports and lists (This month, Last quarter, Year to date, and so on), sortable list columns, and columns each user can add or hide are ready for review. The UX audit fixes (a sidebar that fits a laptop, live totals and one item picker on entry forms, one clear action per bank inbox row, a clear next step on document pages, every report on the reports page, phone headers, labels, and one date format) are ready for review. The third UX audit fixes (line items as cards on a phone, a red final Void, sales order totals, true Paid and Overdue tags, one button order on document pages, a Vendor payments link, Download CSV beside Download PDF, and Status filters on invoices and bills) are ready for review. A parallel month check (Zoho's backup and month-end reports compared with the books, document by document and report by report) and a cutover checklist are ready for review, with a cross-module stress test of the books, a posting rules review and its fixes (a drop-ship reminder on Month close, ledger lines from stock that link to their invoice, bill, or vendor credit, with a Source column on the general ledger, and Return to vendor wording), and failed sign-in limits with secure cookies on HTTPS. A + New customer or + New vendor shortcut on the six document forms and a staff manual with screenshots ("Using DNB Books", HTML and PDF) are ready for review. Running in parallel with Zoho since November 2026. Zoho remains the system of record until the cutover checks in [Roadmap](#roadmap) pass.
 
 ## What it does
 
@@ -39,6 +39,7 @@ Accounting and inventory system for DNB, built to replace Zoho Books and Zoho In
 | Set the company name, address, and logo (once, admin) | Settings, Company profile. The logo shows in the sidebar, on the sign-in page, on every PDF, and as the browser tab icon (with no logo, a green D&B mark) |
 | Set up sales accounts, default invoice notes, and the next document numbers (once, admin) | Settings, Sales. Set the next numbers to carry on from Zoho's |
 | Add a customer | Customers, New customer. Terms default to Net 30. Add or change terms in Settings, Payment terms |
+| Add a customer while entering an invoice, sales order, or credit note | + New customer under the Customer box. Name, email, phone, billing address, and terms; the new customer is selected and the lines you typed stay. Add the rest later on the customer's page |
 | Take an order, then invoice it a shipment at a time | Sales orders, New sales order, then Invoice a shipment. Lower a quantity or set it to 0 to leave it for later |
 | Sell something the manufacturer ships straight to the customer | Mark the line "Drop ship" and name the vendor. No stock moves. It shows on the Drop shipments awaiting bill report until the vendor bill is entered (Phase 4) |
 | Fix a saved invoice | Invoices, open it, Edit. The number stays, the books are reposted, and the old version stays under Revisions |
@@ -60,6 +61,7 @@ Accounting and inventory system for DNB, built to replace Zoho Books and Zoho In
 |---|---|
 | Set up the accounts payable account, the next document numbers, and the 1099 thresholds (once, admin) | Settings, Purchases. Set the next numbers to carry on from Zoho's |
 | Add a vendor, mark 1099 vendors, and enter tax IDs | Vendors, New vendor. Only an admin sees a full tax ID, and only on the edit form |
+| Add a vendor while entering a bill, purchase order, or vendor credit | + New vendor under the Vendor box. Name, email, phone, address, terms, and 1099 |
 | Track what was ordered | Purchase orders, New purchase order. Nothing is sent to the vendor |
 | Receive and bill stock | Open the purchase order, then Bill this order. Stock comes in at the price on the bill. Bill in parts by lowering a quantity, and add freight as an expense line |
 | Enter a bill with no purchase order, or an expense bill (rent, utilities) | Bills, New bill. Item lines and expense lines can share a bill |
@@ -93,7 +95,7 @@ Nothing is booked from the bank feed until you confirm it. Confirming a row that
 
 A reconciled month is locked: the documents behind it can't be voided or edited until an admin undoes that reconciliation (the most recent one only).
 
-A month won't close while customer balances, undeposited payments, or vendor balances disagree with the ledger. An admin can close it anyway from Accountant, Month close, with a reason that is saved on the period.
+A month won't close while customer balances, undeposited payments, or vendor balances disagree with the ledger. An admin can close it anyway from Accountant, Month close, with a reason that is saved on the period. Month close also lists, for each ended month that isn't closed, the drop-ship lines invoiced that month that have no vendor bill yet, with a link to Drop shipments awaiting bill. That note never blocks closing; enter the bills first if you want the month's cost of goods sold to be complete.
 
 ### Order profitability and handling
 
@@ -139,6 +141,8 @@ A month won't close until both of its handling bills are created. An admin can c
 | See where cash is heading | Banking, Cash forecast (also under Reports). Daily for 30 days, weekly for 13 weeks, or monthly for 12 months. Open invoices are placed when each customer usually pays (their average over the last year); open bills, and bills that recurring schedules will create, on their due dates. Payroll and other costs count only once they're entered as bills |
 | Cash flow and income at a glance | Home. Charts for the last 12 months; hover a month for its numbers, or Show as table |
 | Use DNB Books from Claude (admin turns it on per person) | Settings, Claude connections. See [Use DNB Books from Claude](#use-dnb-books-from-claude) |
+| Compare a month with Zoho during the parallel run (admin) | Accountant, Parallel month check, New check. Pick the month, upload Zoho's backup zip (Zoho: Settings, Backup your data) and its Trial Balance, Profit and Loss, A/R and A/P Aging Summary, Inventory Summary, and Inventory Valuation Summary CSVs. Documents are paired by customer or vendor, date, and amount (bills also by the vendor's invoice number), since the two systems number them differently. Every document that doesn't pair exactly and every report line that differs is listed. The files aren't kept; the result is, with a PDF |
+| See how close you are to canceling Zoho (admin) | Accountant, Cutover. The four checks below, worked out from the import, the parallel month checks, Month close, and the restore drills, plus the catch-up steps to tick off |
 | Raw database screens (rarely needed, admin) | Settings, Advanced |
 
 ## How it works
@@ -277,7 +281,8 @@ The Zoho export ends before the cutover, so bring the books up to today in this 
 7. Reconcile each month of 2026.
 8. Set up handling (Cordon as the payee, a new Handling expense account, start date = go-live, 55%). Bill the listed unbilled orders by hand.
 9. Count stock and enter the count.
-10. Cancel Zoho once the owner is satisfied.
+10. Run the parallel month: enter everything in both systems, close the month in both, then run Accountant, Parallel month check with Zoho's backup and reports for that month. Fix what it lists and run it again until it passes.
+11. Cancel Zoho once Accountant, Cutover says "Ready to cancel Zoho." Tick each step there as it is done.
 
 ### Everyday use
 
@@ -323,6 +328,13 @@ For an old `.sqlite3.enc` backup, use the same commands. It has no uploaded file
 
 **Network:** the app serves plain HTTP and is meant for the office network only. Do not expose port 8000 to the internet without putting a reverse proxy with HTTPS in front of it.
 
+### Sign-in and security
+
+- **Failed sign-ins.** After 5 wrong passwords for one username within 15 minutes, or 30 from one address, sign-in is refused for 15 minutes ("Too many failed sign-ins. Try again in 15 minutes."), even with the right password. It applies to the app's sign-in and the admin's. To let someone in sooner, an admin deletes their rows under Admin, Sign-in failures.
+- **Forgotten passwords.** There is no email reset. An admin sets a new password under Admin, Users. Signed-in users change their own at `/accounts/password_change/`.
+- **HTTPS through the tunnel.** Requests through the Cloudflare tunnel count as HTTPS: the sign-in cookies are marked Secure there and the browser is told to always use HTTPS for that address (HSTS, one year). Plain HTTP on the office network works as before. If the tunnel's hostname ever has to serve plain HTTP, remove `SECURE_HSTS_SECONDS` first and wait out the year, or use a new hostname.
+- `manage.py check --deploy` lists five warnings (W005, W008, W012, W016, W021). They are on purpose: no subdomain or preload HSTS, no HTTPS redirect (the office network has no certificate), and cookies secured per request instead of always.
+
 ## Roadmap
 
 ```
@@ -341,6 +353,7 @@ Zoho is canceled only after all of these pass:
 - Design spec: [`docs/superpowers/specs/2026-10-27-zoho-replacement-design.md`](docs/superpowers/specs/2026-10-27-zoho-replacement-design.md)
 - Phase plans: [`docs/superpowers/plans/`](docs/superpowers/plans/)
 - Phase specs: [`docs/superpowers/specs/`](docs/superpowers/specs/)
+- Staff manual: built by `scripts/build_manual.sh` (see [Staff manual](#staff-manual))
 - Instructions for Claude Code sessions: [`CLAUDE.md`](CLAUDE.md)
 
 ## Development
@@ -355,6 +368,8 @@ Each phase gets its own spec and plan before any code is written. Work happens o
 
 Chrome and Edge fetch a page while its link is hovered (speculation rules in `core/templates/core/base.html`), so a plain link must never change data. Use a form that posts, or mark the link `data-no-prefetch`. `tests/test_speed.py` opens every reachable link and fails on any database write. Static files are cached for a year because their URLs carry a content hash; a changed font file needs a new name.
 
+`tests/test_books_stress.py` runs random mixes of sales, purchasing, drop-ship, stock, journal entry, and month close work across two months, and checks after each step that the books still tie out (A/R, A/P, stock, trial balance, balance sheet, inventory value), then that every report's own check reads zero. It takes about a minute and a half. Run it with `uv run pytest tests/test_books_stress.py -q --hypothesis-show-statistics` to see which operations ran. The test database is one file (`data/test.sqlite3`), so don't run two pytest commands at once.
+
 ### Taking screenshots
 Screens are checked visually against `docs/design/items-mockup.html`. Use a throwaway database, never `data/`:
 
@@ -367,3 +382,12 @@ node scripts/screenshots.mjs http://127.0.0.1:8765 /tmp/shots / /reports/trial-b
 ```
 
 This saves `<name>-light.png` and `<name>-dark.png` (full page) for each path. It uses the Playwright that is pre-installed in cloud sessions and is not an app dependency.
+
+### Staff manual
+"Using DNB Books" is a manual for the people who enter the work: sign in, sales, purchases, stock, banking, reports, month end, attachments and Claude, and admin. Each task has numbered steps and a screenshot. The text is `core/templates/manual/manual.html`; the screenshots are never committed. Rebuild it after a screen changes:
+
+```bash
+scripts/build_manual.sh   # writes build/manual/manual.html and build/manual/manual.pdf
+```
+
+The script makes a throwaway `seed_demo` database, serves it on port 8791 (set `MANUAL_PORT` to change it), saves each screen with `scripts/manual_shots.mjs`, and runs `manage.py build_manual`. The HTML file holds its screenshots and has an Auto, Light, and Dark toggle; the PDF is the same pages for printing. The build stops and names any screenshot the text uses that wasn't captured. Like the screenshot script, it needs the Playwright that cloud sessions have, so run it in a Claude Code session, not on the server. When you add a `{% shot "name" "caption" %}` to the text, add the same name to the list in `scripts/manual_shots.mjs`.

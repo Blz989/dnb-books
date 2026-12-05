@@ -1,7 +1,7 @@
 from django import forms
 
 from contacts.models import Vendor
-from contacts.terms import TermChoiceField, term_choices
+from contacts.terms import TermChoiceField, default_term_code, term_choices
 from core.roles import is_admin
 from ledger.models import Account, AccountSubtype, AccountType
 
@@ -23,14 +23,16 @@ class VendorForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["terms"].choices = term_choices(include=self.instance.terms if self.instance.pk else None)
-        field = self.fields["default_expense_account"]
-        field.queryset = Account.objects.filter(type=AccountType.EXPENSE, is_active=True)
-        field.required = False
-        field.label = "Default expense account"
-        field.error_messages["invalid_choice"] = "Choose an expense account."
+        # QuickVendorForm leaves out the expense account and tax ID.
+        if field := self.fields.get("default_expense_account"):
+            field.queryset = Account.objects.filter(type=AccountType.EXPENSE, is_active=True)
+            field.required = False
+            field.label = "Default expense account"
+            field.error_messages["invalid_choice"] = "Choose an expense account."
         self.fields["is_1099"].label = "Gets a 1099"
-        self.fields["tax_id"].required = False
-        self.fields["tax_id"].label = "Tax ID"
+        if field := self.fields.get("tax_id"):
+            field.required = False
+            field.label = "Tax ID"
         # Only an admin sees the full tax ID, and only here. Everyone else sees the last four digits.
         self._masked = ""
         if self.instance.pk and self.instance.tax_id and not is_admin(user):
@@ -67,6 +69,17 @@ class VendorForm(forms.ModelForm):
         if commit:
             vendor.save()
         return vendor
+
+
+class QuickVendorForm(VendorForm):
+    """The short New vendor form opened from a document page: the full form's rules on fewer fields."""
+
+    class Meta(VendorForm.Meta):
+        fields = ["name", "email", "phone", "address", "terms", "is_1099"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["terms"].initial = default_term_code()
 
 
 class PurchasingSettingsForm(forms.ModelForm):

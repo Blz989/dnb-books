@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+{% load manual %}
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using DNB Books</title>
+<style>
+{{ css|safe }}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Using DNB Books</h1>
+    <p class="sub">How to do the daily work: sell, buy, stock, bank, and close the month. Built {{ built|date:"Y-m-d" }}.</p>
+  </div>
+  <div class="theme" role="group" aria-label="Theme">
+    <button type="button" data-set="auto">Auto</button><button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#sales">Customers and sales</a></li>
+    <li><a href="#purchases">Vendors and purchases</a></li>
+    <li><a href="#stock">Items and stock</a></li>
+    <li><a href="#banking">Banking</a></li>
+    <li><a href="#reports">Reports</a></li>
+    <li><a href="#month-end">Month end</a></li>
+    <li><a href="#attachments">Attachments and Claude</a></li>
+    <li><a href="#admin">Admin</a></li>
+  </ol>
+</nav>
+
+<p>Steps name buttons and links the way the screen shows them, in <span class="ui">bold</span>. Steps marked <span class="admin">Admin</span> need an admin sign-in. The pictures come from a demo company, so the names and amounts are made up.</p>
+
+<h2 id="start">1. Getting started</h2>
+
+<h3>Sign in</h3>
+<ol class="steps">
+  <li>In the office, open the address your admin gave you for the server. Away from the office, open the company's web address; you sign in to Cloudflare first, then to DNB Books.</li>
+  <li>Enter your username and password and press <span class="ui">Log in</span>.</li>
+</ol>
+<p>After 5 wrong passwords in 15 minutes the sign-in locks for that username, and the page says "Too many failed sign-ins. Try again in 15 minutes." There is no email reset: ask an admin to reset your password.</p>
+{% shot "signin" "The sign-in page." %}
+
+<h3>Find your way around</h3>
+<p>The menu on the left groups the screens: Sales, Purchases, Banking, Inventory, and Accountant. <span class="ui">Home</span> shows what needs attention today, with shortcuts to <span class="ui">Receive payment</span>, <span class="ui">New bill</span>, and <span class="ui">New invoice</span>. The <span class="ui">Auto</span>, <span class="ui">Light</span>, and <span class="ui">Dark</span> buttons at the bottom of the menu change the colors; Auto follows your computer. <span class="ui">Log out</span> is beside your name.</p>
+{% shot "home" "Home. The yellow and red lines at the top are things to look at today." %}
+<p>Lists have a search box and a <span class="ui">Columns</span> button to choose what each column shows. Click a column heading to sort by it.</p>
+
+<h2 id="sales">2. Customers and sales</h2>
+
+<h3>Add a customer</h3>
+<ol class="steps">
+  <li>Go to Sales, <span class="ui">Customers</span>, and press <span class="ui">+ New customer</span>.</li>
+  <li>Fill in the name, contact, billing and ship-to addresses, and terms, then save.</li>
+</ol>
+{% shot "customers" "The customer list. Statement opens a customer's statement." %}
+<p>A customer's page shows the balance, open invoices, and history. From there you can <span class="ui">Edit</span>, open the <span class="ui">Statement</span>, start a <span class="ui">New sales order</span> or <span class="ui">New invoice</span>, or <span class="ui">Receive payment</span>.</p>
+{% shot "customer" "A customer's page." %}
+
+<h3>Add a customer while you fill in a form</h3>
+<p>Every sales and purchase form has a <span class="ui">+ New customer</span> (or <span class="ui">+ New vendor</span>) link under the customer field. It opens a short form over the page, so the lines you typed stay.</p>
+<ol class="steps">
+  <li>Press <span class="ui">+ New customer</span>.</li>
+  <li>Enter the name, and the email, phone, billing address, and terms if you have them.</li>
+  <li>Press <span class="ui">Add customer</span>. The new customer is picked on the form. <span class="ui">Cancel</span> closes it without saving.</li>
+</ol>
+{% shot "quick-customer" "The new customer form over a new invoice." %}
+
+<h3>Take an order</h3>
+<p>A sales order records what was promised. You invoice it in shipments.</p>
+<ol class="steps">
+  <li>Go to Sales, <span class="ui">Sales orders</span>, and press <span class="ui">+ New sales order</span>.</li>
+  <li>Pick the customer and the date. Add the <span class="ui">Expected delivery</span> date if you know it. Leave <span class="ui">Ship to</span> blank to use the customer's ship-to address.</li>
+  <li>On each line, type an item name or SKU, then the quantity and price. Use <span class="ui">+ Add line</span> for more lines.</li>
+  <li>Set <span class="ui">Ship from</span> to <span class="ui">Ship from stock</span>, or to <span class="ui">Drop ship</span> and pick the <span class="ui">Drop-ship vendor</span>.</li>
+  <li>Press <span class="ui">Save sales order</span>.</li>
+</ol>
+{% shot "sales-order-new" "A new sales order." %}
+<p>The order's page shows what is ordered, invoiced, and left. Its buttons are <span class="ui">Edit</span>, <span class="ui">Create drop-ship PO</span>, <span class="ui">Close order</span>, <span class="ui">Invoice a shipment</span>, and <span class="ui">Delete</span>.</p>
+{% shot "sales-order" "A sales order with two drop-ship lines." %}
+<div class="note"><strong>Drop ship:</strong> press <span class="ui">Create drop-ship PO</span> on the order to send the purchase order to the vendor. On the sales order list you can tick several orders and press <span class="ui">Create drop-ship PO</span> once. When the vendor's bill comes, enter it from the purchase order (see chapter 3).</div>
+
+<h3>Invoice a shipment</h3>
+<ol class="steps">
+  <li>On the sales order, press <span class="ui">Invoice a shipment</span>.</li>
+  <li>Check the invoice date and terms. Each line starts at what is left on the order. Lower a quantity, or set it to 0 to leave it for a later shipment.</li>
+  <li>Add an adjustment if needed. Use a minus sign to lower the invoice, for example -10.00.</li>
+  <li>Press <span class="ui">Save invoice</span>.</li>
+</ol>
+{% shot "invoice-shipment" "Invoicing a shipment from a sales order." %}
+
+<h3>Invoice without an order</h3>
+<ol class="steps">
+  <li>Go to Sales, <span class="ui">Invoices</span>, and press <span class="ui">+ New invoice</span>.</li>
+  <li>Pick the customer, then fill in the lines the same way as a sales order.</li>
+  <li>Press <span class="ui">Save invoice</span>.</li>
+</ol>
+{% shot "invoice-new" "A new invoice." %}
+<p>The invoice's page shows the total, what has been paid, the balance, and the profit. Its buttons:</p>
+<ul>
+  <li><span class="ui">Edit</span> and <span class="ui">Download PDF</span>.</li>
+  <li><span class="ui">More</span> holds <span class="ui">Packing slip</span>, and <span class="ui">Write off</span><span class="admin">Admin</span> for an unpaid invoice that will not be collected.</li>
+  <li><span class="ui">Receive payment</span> while there is a balance.</li>
+  <li><span class="ui">Void</span><span class="admin">Admin</span> reverses the invoice. A voided invoice stays in the books.</li>
+</ul>
+{% shot "invoice" "An invoice that has been paid." %}
+
+<h3>Receive a payment</h3>
+<ol class="steps">
+  <li>Press <span class="ui">Receive payment</span> on the customer, the invoice, or Home. From Sales, <span class="ui">Payments received</span>, pick the customer first; their open invoices load.</li>
+  <li>Enter the amount, date, and method (Check, Cash, ACH, or Wire), and the check or transfer number.</li>
+  <li>Type the amount to apply next to each invoice, or press <span class="ui">Apply oldest first</span>. Anything not applied is left as a credit for the customer.</li>
+  <li>Press <span class="ui">Save payment</span>.</li>
+</ol>
+{% shot "payment" "Receiving a payment from Acme Builders." %}
+
+<h3>Make a deposit</h3>
+<p>Checks and cash wait in Undeposited funds until you take them to the bank.</p>
+<ol class="steps">
+  <li>Go to Sales, <span class="ui">Deposits</span>, and press <span class="ui">+ New deposit</span>.</li>
+  <li>Set the deposit date and pick the bank account under <span class="ui">Deposit to</span>.</li>
+  <li>Tick the payments going to the bank. The total is what the bank statement will show.</li>
+  <li>Press <span class="ui">Save deposit</span>.</li>
+</ol>
+{% shot "deposit-new" "A new deposit with two payments waiting." %}
+
+<h3>Give a credit</h3>
+<p>A credit note lowers what a customer owes when no stock comes back, for example a price correction.</p>
+<ol class="steps">
+  <li>Go to Sales, <span class="ui">Credit notes</span>, and press <span class="ui">+ New credit note</span>.</li>
+  <li>Pick the customer and give a reason. On each line enter a description, the amount, and the account.</li>
+  <li>Press <span class="ui">Save credit note</span>.</li>
+  <li>On the credit note's page, press <span class="ui">Apply</span> to use it against invoices, or <span class="ui">Refund</span><span class="admin">Admin</span> to pay it back.</li>
+</ol>
+{% shot "credit-new" "A new credit note." %}
+
+<h3>A customer returns stock</h3>
+<p>A return takes two steps: a credit note for the money, and a stock adjustment that puts the items back on the shelf.</p>
+<ol class="steps">
+  <li>Make a credit note for the amount you are giving back, as above, and apply it or refund it.</li>
+  <li>Go to Inventory, <span class="ui">Adjustments</span>, and press <span class="ui">+ New adjustment</span>.</li>
+  <li>Enter the item SKU and the quantity coming back as a positive number.</li>
+  <li>Set <span class="ui">Reason</span> to Other and put the credit note number in <span class="ui">Note</span>.</li>
+  <li>Change <span class="ui">Account</span> from Inventory Shrinkage to <strong>Cost of Goods Sold</strong>. This takes the cost of the returned items back out of cost of sales.</li>
+  <li>Press <span class="ui">Save adjustment</span>.</li>
+</ol>
+{% shot "return-adjustment" "Two bolts coming back on credit note CN-00002, with the Cost of Goods Sold account." %}
+
+<h3>Send a statement</h3>
+<p>Press <span class="ui">Statement</span> on the customer list or the customer's page. Pick the period and press <span class="ui">Run</span>, then <span class="ui">Download PDF</span> to send or print it.</p>
+{% shot "statement" "A customer statement." %}
+
+<h2 id="purchases">3. Vendors and purchases</h2>
+
+<h3>Add a vendor</h3>
+<p>Go to Purchases, <span class="ui">Vendors</span>, and press <span class="ui">+ New vendor</span>. The forms for purchase orders, bills, and vendor credits also have a <span class="ui">+ New vendor</span> link that works like the new customer form in chapter 2.</p>
+{% shot "vendors" "The vendor list. The 1099 column marks vendors who get a 1099." %}
+
+<h3>Order from a vendor</h3>
+<ol class="steps">
+  <li>Go to Purchases, <span class="ui">Purchase orders</span>, and press <span class="ui">+ New purchase order</span>.</li>
+  <li>Pick the vendor, the date, and the expected date.</li>
+  <li>On each line, type the item name or SKU, the quantity, and the price.</li>
+  <li>Press <span class="ui">Save purchase order</span>. Use <span class="ui">Download PDF</span> on its page to send it to the vendor.</li>
+</ol>
+{% shot "po-new" "A new purchase order." %}
+<p>The purchase order's page shows what is ordered, billed, and left. Its buttons are <span class="ui">Edit</span>, <span class="ui">Download PDF</span>, <span class="ui">Close order</span>, <span class="ui">Bill this order</span>, and <span class="ui">Delete</span>.</p>
+{% shot "po" "A purchase order with nothing billed yet." %}
+
+<h3>Enter the vendor's bill for an order</h3>
+<p>Stock comes in when you enter the bill.</p>
+<ol class="steps">
+  <li>On the purchase order, press <span class="ui">Bill this order</span>.</li>
+  <li>Enter the <span class="ui">Vendor invoice #</span> and the bill date.</li>
+  <li>Each line starts at what is left and at the order price. Change <span class="ui">Receive now</span> and <span class="ui">Price</span> to match the vendor's invoice, or set a quantity to 0 to leave it for a later bill.</li>
+  <li>Add freight or other charges under <span class="ui">Expenses on this bill</span>.</li>
+  <li>Save the bill.</li>
+</ol>
+{% shot "po-bill" "Billing a purchase order." %}
+
+<h3>Enter a bill without an order</h3>
+<ol class="steps">
+  <li>Go to Purchases, <span class="ui">Bills</span>, and press <span class="ui">+ New bill</span> (or <span class="ui">New bill</span> on Home).</li>
+  <li>Pick the vendor and enter the vendor invoice number, bill date, and terms.</li>
+  <li>Put stock under Items. Put rent, freight, and other costs under Expenses with the account they belong to.</li>
+  <li>Press <span class="ui">Save bill</span>. The bill's page has <span class="ui">Edit</span>, <span class="ui">Pay</span>, and <span class="ui">Void</span><span class="admin">Admin</span>.</li>
+</ol>
+{% shot "bill-new" "A new bill." %}
+
+<h3>Pay bills</h3>
+<ol class="steps">
+  <li>Go to Purchases, <span class="ui">Pay bills</span>. To narrow the list, pick a vendor or a <span class="ui">Due through</span> date and press <span class="ui">Show bills</span>.</li>
+  <li>Set the payment date, the method (Check, ACH, or Company card), and the account under <span class="ui">Paid from</span>.</li>
+  <li>Type the amount to pay next to each bill, or press <span class="ui">Pay in full</span>.</li>
+  <li>Press <span class="ui">Pay</span>. One payment is made for each vendor.</li>
+</ol>
+{% shot "pay-bills" "Pay bills." %}
+
+<h3>Print checks</h3>
+<p>Payments made by check wait in Banking, <span class="ui">Checks to print</span>, until they have a check number.</p>
+<ol class="steps">
+  <li>Load the check stock in the printer.</li>
+  <li>Press <span class="ui">Print check</span> on one payment, then <span class="ui">Open check PDF</span> and print it.</li>
+  <li>The page asks "Did check N print correctly?". Press <span class="ui">Yes</span>, or <span class="ui">No, it was spoiled</span> to mark that check number spoiled and print again.</li>
+</ol>
+{% shot "checks" "Two vendor payments waiting for a check." %}
+
+<h3>Return stock to a vendor, or record a vendor credit</h3>
+<ol class="steps">
+  <li>Go to Purchases, <span class="ui">Vendor credits</span>.</li>
+  <li>Press <span class="ui">+ Return to vendor</span> when stock goes back. Enter the item SKU and quantity on each line, and the credit amount the vendor gives. Leave the amount blank to credit the stock at its cost.</li>
+  <li>Press <span class="ui">+ Credit without a return</span> when no stock goes back.</li>
+  <li>Press <span class="ui">Save credit</span>, then <span class="ui">Apply</span> on the credit's page to use it against the vendor's bills.</li>
+</ol>
+{% shot "vendor-return" "Returning stock to a vendor." %}
+
+<h3>Recurring bills</h3>
+<p>Rent, utilities, and other bills that repeat are made automatically early in the morning on their dates. Go to Purchases, <span class="ui">Recurring bills</span>, and press <span class="ui">+ New recurring bill</span> to add one.</p>
+{% shot "recurring-bills" "Recurring bills." %}
+
+<h2 id="stock">4. Items and stock</h2>
+
+<h3>Find and add items</h3>
+<p>Go to Inventory, <span class="ui">Items</span>. Search by SKU, name, or vendor part number. Press <span class="ui">+ New item</span> to add one, or <span class="ui">Import CSV</span> to add many. A yellow line at the top lists items below zero; their cost is estimated until stock is received or counted.</p>
+{% shot "items" "The item list." %}
+<p>An item's page shows what is on hand, the unit cost, the value, and every stock change with the document behind it. Its buttons are <span class="ui">Edit</span>, <span class="ui">Adjust quantity</span>, <span class="ui">Adjust value</span>, and <span class="ui">Deactivate</span>.</p>
+{% shot "item" "An item and its stock history." %}
+
+<h3>Adjust stock</h3>
+<ol class="steps">
+  <li>Go to Inventory, <span class="ui">Adjustments</span>, and press <span class="ui">+ New adjustment</span>, or press <span class="ui">Adjust quantity</span> on the item.</li>
+  <li>Enter the item SKU and the quantity. Use + to add and - to remove.</li>
+  <li>Pick a reason: Damaged, Lost, Sample, Correction, or Other. Add a note.</li>
+  <li>Leave the account on Inventory Shrinkage unless the change belongs somewhere else (see "A customer returns stock" in chapter 2).</li>
+  <li>Press <span class="ui">Save adjustment</span>. If it would take stock below zero, a <span class="ui">Confirm adjustment</span> step asks you to check first.</li>
+</ol>
+
+<h3>Count stock</h3>
+<ol class="steps">
+  <li>Go to Inventory, <span class="ui">Counts</span>, and press <span class="ui">+ New count</span>.</li>
+  <li>Name the count and choose what to count: all active stock items, or one category. Press <span class="ui">Start count</span>.</li>
+  <li>Enter what you count. The expected quantities are hidden so the count stays honest. Press <span class="ui">Save counts</span> as you go.</li>
+  <li>Press <span class="ui">Save and review</span> to see the differences, then <span class="ui">Post count</span> to update stock.</li>
+</ol>
+{% shot "count-new" "Starting a count." %}
+
+<h2 id="banking">5. Banking</h2>
+
+<h3>Bank accounts</h3>
+<p>Go to Banking, <span class="ui">Bank accounts</span>. Each account shows its balance in the books, the last reconciliation, and how many rows wait in the inbox. Press <span class="ui">Import file</span> to load a statement file from the bank.</p>
+{% shot "bank-accounts" "Bank accounts." %}
+<p>An account's page shows the balance in the books and in the bank, the last import, and the closing balance for the last 30 days. Use <span class="ui">Add transaction</span>, <span class="ui">Record deposit</span>, or <span class="ui">Quick categorize</span> for work on this account. The <span class="ui">Uncategorized</span> tab lists rows that still need a decision.</p>
+{% shot "bank-account" "The checking account." %}
+
+<h3>Work the inbox</h3>
+<p>Bank rows wait in the inbox. Nothing is booked until you decide.</p>
+<ol class="steps">
+  <li>Go to Banking, <span class="ui">Inbox</span>.</li>
+  <li>When the suggestion is right, press <span class="ui">Confirm</span>. Tick several rows and press <span class="ui">Confirm ticked rows</span> to do them together.</li>
+  <li>When there is no suggestion, press <span class="ui">Choose</span>. Match the row to something already in the books, or book it to an account.</li>
+  <li><span class="ui">More</span> holds <span class="ui">Change</span>, <span class="ui">Transfer</span>, <span class="ui">Pay bills</span> or <span class="ui">Receive payment</span>, and <span class="ui">Exclude</span> for a row that should not be in the books, with a reason.</li>
+</ol>
+{% shot "inbox" "The inbox with two suggestions." %}
+<p><span class="ui">Rules</span> on the inbox page teach it to suggest an account for rows that repeat, such as bank fees. You still confirm each one.</p>
+
+<h3>Move money between accounts</h3>
+<ol class="steps">
+  <li>Go to Banking, <span class="ui">Transfers</span>, and press <span class="ui">+ New transfer</span>.</li>
+  <li>Enter the date, the kind, the account it comes from and goes to, and the amount.</li>
+  <li>Press <span class="ui">Save transfer</span>. When the other side shows up in the inbox, it matches this transfer and books nothing new.</li>
+</ol>
+{% shot "transfer-new" "A new transfer." %}
+
+<h3>Reconcile</h3>
+<ol class="steps">
+  <li>Go to Banking, <span class="ui">Reconcile</span>, and press <span class="ui">Reconcile</span> on the account.</li>
+  <li>Enter the statement date and the ending balance printed on the statement. Press <span class="ui">Start reconciling</span>.</li>
+  <li>Tick each row that is on the statement. <span class="ui">Save ticks</span> keeps your place if you stop.</li>
+  <li>When the difference is 0.00, press <span class="ui">Finish reconciliation</span><span class="admin">Admin</span>.</li>
+</ol>
+{% shot "reconcile-start" "Starting a reconciliation." %}
+
+<h2 id="reports">6. Reports</h2>
+<p>Press <span class="ui">Reports</span> in the menu. The most used reports are at the top; every report is listed below, and <span class="ui">Find a report</span> searches them.</p>
+{% shot "reports" "The reports page." %}
+<ol class="steps">
+  <li>Open a report.</li>
+  <li>Pick a period (Year to date, Last month, and so on) or type the dates, and press <span class="ui">Run</span>.</li>
+  <li>Press <span class="ui">Download PDF</span> or <span class="ui">Download CSV</span> to keep or send it.</li>
+</ol>
+<p>Profit and loss also has <span class="ui">Basis</span> (Accrual or Cash) and <span class="ui">Compare with</span> to show an earlier period beside it.</p>
+{% shot "profit-and-loss" "Profit and loss, year to date." %}
+<p>A/R aging lists what each customer owes by how late it is. The top boxes check that the customer balances match the accounts receivable account; the difference should be 0.00.</p>
+{% shot "ar-aging" "A/R aging." %}
+
+<h2 id="month-end">7. Month end</h2>
+
+<h3>Handling bills</h3>
+<p>The handling company bills twice a month for its share of order profit. Go to Purchases, <span class="ui">Handling</span>, and press the <span class="ui">Next</span> button for the next period. Check the preview, then press the button it shows to create the bill or credit, or to record a period with nothing owed.</p>
+{% shot "handling" "Handling, with the next period ready." %}
+
+<h3>Close the month</h3>
+<p>A closed month takes no new entries. Close a month once its bank accounts are reconciled and stock is counted.</p>
+<ol class="steps">
+  <li>Go to Accountant, <span class="ui">Month close</span>.</li>
+  <li>Read the notes for the month. They list what is missing, such as handling bills not yet created or drop-ship lines invoiced with no vendor bill yet. Fix what you can.</li>
+  <li>Press <span class="ui">Close month</span><span class="admin">Admin</span>. If notes remain, <span class="ui">Close anyway</span> closes it after you confirm.</li>
+</ol>
+{% shot "month-close" "Month close. November has a drop-ship line with no vendor bill yet." %}
+<div class="note"><strong>Drop shipments awaiting bill:</strong> the link in the note opens the report of drop-ship lines invoiced to customers but not yet billed by the vendor. Enter those bills from their purchase orders before closing, so the month's cost of sales is complete.</div>
+
+<h3>Journal entries</h3>
+<p>Go to Accountant, <span class="ui">Journal entries</span>, to see every entry in the books. Entries from invoices, bills, payments, and stock changes link back to their document in the Source column. Press <span class="ui">+ New journal entry</span> for an entry that no document covers.</p>
+{% shot "journal" "Journal entries." %}
+
+<h2 id="attachments">8. Attachments and Claude</h2>
+
+<h3>Attach a file</h3>
+<p>Invoices, bills, payments, orders, credits, journal entries, customers, and vendors have an Attachments section at the bottom of their page.</p>
+<ol class="steps">
+  <li>Open the record and scroll to Attachments.</li>
+  <li>Choose a PDF, PNG, or JPEG file, up to 10 MB, and press <span class="ui">Add file</span>.</li>
+</ol>
+{% shot "attachments" "The bottom of an invoice: payments applied and Attachments." %}
+
+<h3>Work with Claude</h3>
+<p>Claude can look things up and prepare records in DNB Books for you, by name and number (for example, invoice INV-000123 or a customer's name).</p>
+<ul>
+  <li>When Claude creates or changes something, it first shows a preview. Nothing is saved until you say yes.</li>
+  <li>Previews of bills and payments come with an upload link. Open it to attach the bill or receipt.</li>
+  <li>Voids and edits need an admin, and the document number typed back to confirm.</li>
+  <li>Months are closed in the app, not through Claude.</li>
+</ul>
+
+<h2 id="admin">9. Admin</h2>
+
+<h3>Users and roles</h3>
+<p><span class="admin">Admin</span> Go to <span class="ui">Settings</span>, <span class="ui">Users and roles</span>. Press <span class="ui">+ New user</span> to add someone, or open a user to change their role or reset their password. Admins can do everything, including settings, users, voids, refunds, and closing or reopening months. Standard users do the day-to-day work: customers, orders, invoices, payments, bills, items, counts, the bank inbox, and reports.</p>
+{% shot "users" "Users and roles." %}
+
+<h3>Audit log</h3>
+<p><span class="admin">Admin</span> <span class="ui">Settings</span>, <span class="ui">Audit log</span> lists every change to records in the books: who made it, when, and what changed. Entries can't be edited or removed. Filter by record, type, user, action, or dates.</p>
+{% shot "audit-log" "The audit log." %}
+
+<h3>Backups</h3>
+<p>Backups run every night. Home shows "No successful backup in the last 26 hours." when one has been missed. An admin can press <span class="ui">Back up now</span> on Home to run one.</p>
+
+<footer>DNB Books staff manual. Rebuild it with <code>scripts/build_manual.sh</code> after screens change.</footer>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement, key = "dnb-manual-theme";
+    function set(t) {
+      root.setAttribute("data-theme", t);
+      try { localStorage.setItem(key, t); } catch (e) {}
+      document.querySelectorAll(".theme button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === t)); });
+    }
+    var saved = "auto";
+    try { saved = localStorage.getItem(key) || "auto"; } catch (e) {}
+    set(saved);
+    document.querySelectorAll(".theme button").forEach(function (b) { b.addEventListener("click", function () { set(b.dataset.set); }); });
+  })();
+</script>
+</body>
+</html>

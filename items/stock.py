@@ -119,6 +119,13 @@ def _post_value_change(*, delta: Decimal, inventory: Account, offset: Account, d
     return post_entry(date=date, user=user, memo=memo, source_type=source_type, source_id=source_id, lines=lines)
 
 
+def _label(kind: str, quantity: int) -> str:
+    # Vendor returns are recorded as receipts with a negative quantity.
+    if kind == MovementKind.RECEIPT and quantity < 0:
+        return "Return to vendor"
+    return MovementKind(kind).label
+
+
 def _memo(prefix: str, sku: str, reason: str) -> str:
     return f"{prefix} {sku}: {reason}" if reason else f"{prefix} {sku}"
 
@@ -187,7 +194,7 @@ def record_movements(
             if total != 0:
                 entry = _post_value_change(
                     delta=total, inventory=item.inventory_account, offset=offset, date=date, user=user,
-                    memo=_memo(MovementKind(kind).label, item.sku, line.reason),
+                    memo=_memo(_label(kind, line.quantity), item.sku, line.reason),
                     source_type="items.movement", source_id=str(pk))
             movement = StockMovement.objects.create(
                 pk=pk, item=item, date=date, kind=kind, quantity=line.quantity, unit_cost=unit_cost,
@@ -311,7 +318,7 @@ def void_movement(
         if effective != 0:
             entry = _post_value_change(
                 delta=-effective, inventory=item.inventory_account, offset=current.offset_account, date=when,
-                user=user, memo=_memo(f"Void of {MovementKind(current.kind).label}", item.sku, reason),
+                user=user, memo=_memo(f"Void of {_label(current.kind, current.quantity)}", item.sku, reason),
                 source_type="items.void", source_id=str(current.pk))
         current.voided = True
         current.voided_on = when

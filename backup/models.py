@@ -30,3 +30,18 @@ class BackupRun(models.Model):
 
     def __str__(self):
         return f"{self.started_at:%Y-%m-%d %H:%M} {self.status}"
+
+
+class DrillRun(models.Model):
+    """One restore drill: the monthly scheduler run or the restore_drill command."""
+
+    ran_at = models.DateTimeField(auto_now_add=True)
+    passed = models.BooleanField()
+    backup_file = models.CharField(max_length=200, blank=True)
+    message = models.TextField()
+
+    class Meta:
+        ordering = ["-ran_at", "-id"]
+
+    def __str__(self):
+        return f"{self.ran_at:%Y-%m-%d} {'passed' if self.passed else 'failed'}"

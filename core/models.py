@@ -76,3 +76,15 @@ class ListPreference(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "list_key"], name="one_list_preference_per_user")]
+
+
+class SignInFailure(models.Model):
+    """One failed sign-in. core.signin limits tries per username and per address from these rows."""
+
+    username = models.CharField(max_length=150, db_index=True)  # as typed, lowercased and trimmed
+    address = models.CharField(max_length=64, db_index=True)
+    at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-at"]
+        verbose_name = "sign-in failure"

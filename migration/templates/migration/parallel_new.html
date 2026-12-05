@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block title %}New parallel month check{% endblock %}
+{% block breadcrumb %}<div class="crumb"><a href="{% url 'books:parallel' %}">Parallel month check</a></div>{% endblock %}
+{% block page_title %}New parallel month check{% endblock %}
+{% block page_subtitle %}<div class="sub">Export from Zoho, upload here. The files are read once and not kept.</div>{% endblock %}
+{% block content %}
+{% if errors %}<div class="banner error"><div>{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% if questions %}<div>Pick the columns below and run the check again.</div>{% endif %}</div></div>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {% if questions %}
+  <h2>Which column is which?</h2>
+  <div class="card"><div class="body form-grid">
+    {% for q in questions %}{% for role in q.roles %}
+    <div class="form-row"><label for="id_{{ role.name }}">{{ q.label }}: {{ role.label }}</label>
+      <select name="{{ role.name }}" id="id_{{ role.name }}">
+        <option value="">Choose a column</option>
+        {% for col in q.found %}<option value="{{ col }}"{% if col == role.value %} selected{% endif %}>{{ col }}</option>{% endfor %}
+      </select>
+      <span class="help">Remembered for the next {{ q.label }} file.</span></div>
+    {% endfor %}{% endfor %}
+  </div></div>
+  {% endif %}
+  <div class="card"><div class="body">
+    {% for field in form %}
+    <div class="form-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+      {% for k, name in kept.items %}{% if k == field.name %}<span class="help">Kept from the last try: {{ name }}. Choose a file only to replace it.</span>{% endif %}{% endfor %}
+      {% for e in field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
+    {% endfor %}
+  </div></div>
+  <button type="submit" class="btn primary">Run check</button>
+  <a class="btn" href="{% url 'books:parallel' %}">Cancel</a>
+</form>
+<p class="help">Without all six reports the check can only be Incomplete. Zoho numbers documents its own way, so documents are paired by customer or vendor, date, and amount (bills also by the vendor's invoice number).</p>
+{% endblock %}
