@@ -37,10 +37,10 @@ Interfaces:
 {# inside each form's field loop, after {{ field }} #}
 {% include "contacts/_quick_new_link.html" %}   {# renders only for field.name customer/vendor and with the permission #}
 ```
-- [ ] Failing tests in `tests/test_quick_contact.py`: invoice, sales order, credit note, bill, purchase order, and vendor credit (return and allowance) pages show the link with the right text, `href` to the full New page, `target="_blank"`, and the dialog endpoint in a data attribute; the script is loaded; a user without the permission sees no link.
-- [ ] Implement the include, `quick_contact.js` (opens a `<dialog>`, loads the fragment, posts it with the CSRF token, adds and selects the new option, fires change), and the dialog styles.
-- [ ] Check in Chromium with Playwright: lines typed before stay after adding a customer; an error shows in the dialog; the new customer is selected; the document then saves with it. Screenshots (light, dark, phone, error) sent.
-- [ ] Commit: `New customer and New vendor from document forms`
+- [x] Failing tests in `tests/test_quick_contact.py`: invoice, sales order, credit note, bill, purchase order, and vendor credit (return and allowance) pages show the link with the right text, `href` to the full New page, `target="_blank"`, and the dialog endpoint in a data attribute; the script is loaded; a user without the permission sees no link.
+- [x] Implement the include, `quick_contact.js` (opens a `<dialog>`, loads the fragment, posts it with the CSRF token, adds and selects the new option, fires change), and the dialog styles.
+- [x] Check in Chromium with Playwright: lines typed before stay after adding a customer; an error shows in the dialog; the new customer is selected; the document then saves with it. Screenshots (light, dark, phone, error) sent.
+- [x] Commit: `New customer and New vendor from document forms`
 
 ## Task 3: Docs
 - [ ] README task table: adding a customer or vendor while entering a document; CLAUDE.md entry.

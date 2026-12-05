@@ -103,3 +103,53 @@ def test_post_needs_the_csrf_token(standard_user, url):
     r = signed_in(standard_user, enforce_csrf_checks=True).post(url, {"name": "No Token", "terms": "NET_30"})
     assert r.status_code == 403
     assert not Customer.objects.filter(name="No Token").exists()
+
+
+# ---- Task 2: link and dialog on the six forms ----
+CUSTOMER_PAGES = ["/sales/invoices/new/", "/sales/orders/new/", "/sales/credits/new/"]
+VENDOR_PAGES = ["/purchasing/bills/new/", "/purchasing/orders/new/", "/purchasing/credits/new/",
+                "/purchasing/credits/new/?kind=allowance"]
+
+
+@pytest.fixture
+def books(inv_settings, purchasing_settings, sales_settings):
+    return None
+
+
+def link(body, word, full_url, endpoint):
+    m = re.search(r'<a [^>]*data-quick-new="[^"]*"[^>]*>\+ New ' + word + "</a>", body)
+    assert m, f"no + New {word} link"
+    tag = m.group(0)
+    assert f'href="{full_url}"' in tag and 'target="_blank"' in tag
+    assert f'data-quick-new="{endpoint}"' in tag
+    return tag
+
+
+@pytest.mark.parametrize("url", CUSTOMER_PAGES)
+def test_customer_pages_have_the_link(books, standard_user, url):
+    body = signed_in(standard_user).get(url).content.decode()
+    tag = link(body, "customer", "/customers/new/", CUSTOMER_URL)
+    assert 'data-quick-target="id_customer"' in tag
+    assert "core/quick_contact.js" in body
+
+
+@pytest.mark.parametrize("url", VENDOR_PAGES)
+def test_vendor_pages_have_the_link(books, standard_user, url):
+    body = signed_in(standard_user).get(url).content.decode()
+    tag = link(body, "vendor", "/vendors/new/", VENDOR_URL)
+    assert 'data-quick-target="id_vendor"' in tag
+    assert "core/quick_contact.js" in body
+
+
+def test_no_link_without_the_add_permission(books, nobody):
+    c = signed_in(nobody)
+    for url in ("/sales/invoices/new/", "/purchasing/bills/new/"):
+        r = c.get(url)
+        assert r.status_code == 200
+        body = r.content.decode()
+        assert "+ New customer" not in body and "+ New vendor" not in body and "quick_contact.js" not in body
+
+
+def test_other_customer_boxes_have_no_link(books, standard_user):
+    body = signed_in(standard_user).get("/sales/payments/new/").content.decode()
+    assert "+ New customer" not in body
