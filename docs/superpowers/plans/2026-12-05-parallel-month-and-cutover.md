@@ -115,7 +115,7 @@ def banner() -> str
 - [x] Commit: `Cutover checklist`
 
 ## Task 7: Docs
-- [ ] README: Parallel month check and Cutover rows in Everyday screens, a paragraph under Catch-up after the import, Status line.
-- [ ] CLAUDE.md: add the spec and plan to Source of truth.
-- [ ] Full `uv run pytest -q` before the PR.
-- [ ] Commit: `Docs: parallel month check and cutover checklist`
+- [x] README: Parallel month check and Cutover rows in Everyday screens, a paragraph under Catch-up after the import, Status line.
+- [x] CLAUDE.md: add the spec and plan to Source of truth.
+- [x] Full `uv run pytest -q` before the PR.
+- [x] Commit: `Docs: parallel month check and cutover checklist`
