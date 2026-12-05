@@ -33,9 +33,9 @@ def describe(entry) -> dict | None                    # unchanged signature, use
 # ledger/reports.py
 GLLine.source: dict | None   # new field, default None
 ```
-- [ ] Failing tests `tests/test_ledger_sources.py`: an invoice's COGS entry names and links the invoice; a bill's receipt names the bill; a vendor return names the vendor credit; a void of a movement and a cost correction name the document; a manual adjustment stays "Stock movement"; the general ledger shows the Source column with the link; the general ledger's query count doesn't grow with the number of lines; CSV export unchanged in shape except a Source column.
-- [ ] Implement.
-- [ ] Commit: `Link stock entries to their documents in the ledger`
+- [x] Failing tests `tests/test_ledger_sources.py`: an invoice's COGS entry names and links the invoice; a bill's receipt names the bill; a vendor return names the vendor credit; a void of a movement and a cost correction name the document; a manual adjustment stays "Stock movement"; the general ledger shows the Source column with the link; the general ledger's query count doesn't grow with the number of lines; CSV export unchanged in shape except a Source column.
+- [x] Implement.
+- [x] Commit: `Link stock entries to their documents in the ledger`
 
 ## Task 3: Vendor return wording
 - [ ] Failing test in `tests/test_ledger_sources.py`: a vendor return's stock entry memo reads "Return to vendor {SKU}"; its void reads "Void of Return to vendor {SKU}: {reason}"; a bill receipt still reads "Receipt {SKU}".

@@ -372,8 +372,10 @@ def search_journal_entries(user, query: str = "", start: str = "", end: str = ""
         entries = entries.filter(date__lte=lookup.day(end))
     total = entries.count()
     rows = []
-    for e in entries.prefetch_related("lines__account")[:LIMIT]:
-        src = sources.describe(e)
+    page = list(entries.prefetch_related("lines__account")[:LIMIT])
+    found = sources.describe_many(page)
+    for e in page:
+        src = found[e.pk]
         rows.append({
             "number": e.display_number, "date": e.date.isoformat(), "status": e.get_status_display(),
             "memo": e.memo, "reference": e.reference, "amount": fmt(e.amount or ZERO),

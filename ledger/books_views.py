@@ -53,7 +53,8 @@ def journal_list(request):
         entries = entries.filter(status=status)
     entries, period_form = period_filter(request, entries)
     table = Table(request, lists.JOURNAL, entries)
-    rows = [{"entry": e, "source": sources.describe(e)} for e in table.page]
+    found = sources.describe_many(table.page)
+    rows = [{"entry": e, "source": found[e.pk]} for e in table.page]
     filtered = bool(q or status or period_form["start"].value() or period_form["end"].value())
     return render(request, "books/journal_list.html", _ctx(
         "journal", page=table.page, table=table, rows=rows, q=q, status=status, period_form=period_form,

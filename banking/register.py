@@ -14,7 +14,7 @@ from django.urls import reverse
 
 from ledger.balances import money
 from ledger.models import JournalLine
-from ledger.sources import _LABELS, describe
+from ledger.sources import _LABELS, describe_many
 
 from .models import BankAccount, Match, ReconciliationItem, ReconStatus, TxnStatus
 
@@ -160,8 +160,7 @@ def _bank_statuses(entry_ids: set[int]) -> dict[int, str]:
     return out
 
 
-def _type_label(entry) -> str:
-    source = describe(entry)
+def _type_label(source) -> str:
     return source["label"] if source else "Manual entry"
 
 
@@ -170,6 +169,7 @@ def build_rows(account: BankAccount, lines: list[JournalLine]) -> list[RegisterR
     entries = {l.entry_id: l.entry for l in lines}
     parties = _counterparties(entries.values())
     bank = _bank_statuses(set(entries))
+    found = describe_many(entries.values())
     sign = _sign(account)
     rows = []
     for line in lines:
@@ -181,10 +181,10 @@ def build_rows(account: BankAccount, lines: list[JournalLine]) -> list[RegisterR
         else:
             status = MANUALLY_ADDED
         change = (line.debit - line.credit) * sign
-        source = describe(e)
+        source = found[e.pk]
         url = (source or {}).get("url") or reverse("books:journal-detail", args=[e.pk])
         rows.append(RegisterRow(
-            line=line, date=e.date, reference=e.reference or e.source_id, type_label=_type_label(e),
+            line=line, date=e.date, reference=e.reference or e.source_id, type_label=_type_label(source),
             counterparty=parties.get(e.pk) or e.memo, status=status,
             deposit=money(change) if change > 0 else None, withdrawal=money(-change) if change < 0 else None,
             balance=balances[line.pk], url=url))
