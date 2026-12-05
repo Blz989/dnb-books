@@ -61,3 +61,11 @@ def test_writes_the_pdf(shots, tmp_path):
 def test_every_shot_the_text_uses_is_captured():
     captured = set(re.findall(r'name:\s*"([a-z0-9-]+)"', CAPTURE.read_text()))
     assert used_shots() <= captured, sorted(used_shots() - captured)
+
+
+def test_the_stylesheet_is_inlined_from_static(shots, tmp_path):
+    # Colors live in core/static/core/manual.css (templates hold no hex colors; see test_design).
+    out = tmp_path / "manual.html"
+    call_command("build_manual", shots=str(shots), out=str(out))
+    css = (ROOT / "core" / "static" / "core" / "manual.css").read_text()
+    assert "--accent" in css and css.strip() in out.read_text()

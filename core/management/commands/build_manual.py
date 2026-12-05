@@ -4,11 +4,13 @@ import base64
 import re
 from pathlib import Path
 
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.template.loader import get_template, render_to_string
 from django.utils import timezone
 
 TEMPLATE = "manual/manual.html"
+CSS = Path(settings.BASE_DIR) / "core" / "static" / "core" / "manual.css"
 
 
 def used_shots() -> list[str]:
@@ -32,7 +34,7 @@ class Command(BaseCommand):
             raise CommandError("Missing screenshots: " + ", ".join(missing))
         images = {n: "data:image/jpeg;base64," + base64.b64encode((folder / f"{n}.jpg").read_bytes()).decode()
                   for n in names}
-        html = render_to_string(TEMPLATE, {"shots": images, "built": timezone.localdate()})
+        html = render_to_string(TEMPLATE, {"shots": images, "built": timezone.localdate(), "css": CSS.read_text()})
         Path(out).write_text(html)
         self.stdout.write(f"Wrote {out} ({len(names)} screenshots).")
         if pdf:
