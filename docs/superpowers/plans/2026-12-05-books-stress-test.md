@@ -30,5 +30,5 @@ class BooksHoldTogetherUnderRandomOperations(hypothesis.extra.django.TestCase):
 - [x] Commit: `Cross-module stress test of the books`
 
 ## Task 2: Docs
-- [ ] README: mention the stress test under testing; CLAUDE.md: add the spec and plan.
-- [ ] Commit: `Docs: cross-module stress test`
+- [x] README: mention the stress test under testing; CLAUDE.md: add the spec and plan.
+- [x] Commit: `Docs: cross-module stress test`
