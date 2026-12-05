@@ -43,5 +43,5 @@ Interfaces:
 - [x] Commit: `New customer and New vendor from document forms`
 
 ## Task 3: Docs
-- [ ] README task table: adding a customer or vendor while entering a document; CLAUDE.md entry.
-- [ ] Commit: `Docs: new customer and vendor from document forms`
+- [x] README task table: adding a customer or vendor while entering a document; CLAUDE.md entry.
+- [x] Commit: `Docs: new customer and vendor from document forms`
