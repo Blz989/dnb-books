@@ -448,6 +448,15 @@ class DrillResult:
 
 
 def restore_drill() -> DrillResult:
+    """Run the drill and keep its result (the cutover checklist reads the latest)."""
+    from backup.models import DrillRun
+
+    result = _restore_drill()
+    DrillRun.objects.create(passed=result.ok, backup_file=result.backup_file, message=result.message)
+    return result
+
+
+def _restore_drill() -> DrillResult:
     """Decrypt the newest good backup into a scratch folder and compare its ledger to what was recorded."""
     run = BackupRun.objects.filter(status=BackupRun.Status.SUCCESS).order_by("-started_at", "-id").first()
     if run is None:

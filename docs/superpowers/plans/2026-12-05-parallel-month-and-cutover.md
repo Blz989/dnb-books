@@ -93,9 +93,9 @@ Interfaces:
 # backup/models.py
 class DrillRun(models.Model): ran_at, passed: bool, backup_file, message
 ```
-- [ ] Failing tests in `tests/test_restore.py` style, new file `tests/test_drill_record.py`: a passed drill saves a row; a failed one too; the command still exits non-zero on failure.
-- [ ] Implement.
-- [ ] Commit: `Keep every restore drill result`
+- [x] Failing tests in `tests/test_restore.py` style, new file `tests/test_drill_record.py`: a passed drill saves a row; a failed one too; the command still exits non-zero on failure.
+- [x] Implement.
+- [x] Commit: `Keep every restore drill result`
 
 ## Task 6: Cutover checklist
 Interfaces:
