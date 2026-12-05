@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+{% load manual %}
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using DNB Books</title>
+<style>
+  :root {
+    --bg: #f6f2ea; --surface: #fffdf8; --text: #2b2620; --muted: #6f655a; --border: #e3dccf;
+    --accent: #2f6b4f; --accent-soft: #e6efe9; --note: #fbf3df; --note-border: #e8d6a6; --admin: #8a3b2e;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+      --bg: #171512; --surface: #201d19; --text: #ece6da; --muted: #a89f90; --border: #3a342d;
+      --accent: #9bd5b7; --accent-soft: #24342b; --note: #2d281d; --note-border: #5a4c2a; --admin: #f0a596;
+      color-scheme: dark;
+    }
+  }
+  html[data-theme="dark"] {
+    --bg: #171512; --surface: #201d19; --text: #ece6da; --muted: #a89f90; --border: #3a342d;
+    --accent: #9bd5b7; --accent-soft: #24342b; --note: #2d281d; --note-border: #5a4c2a; --admin: #f0a596;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+               border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.25; }
+  h1 { font-size: 38px; margin: 0 0 4px; }
+  h2 { font-size: 28px; margin: 56px 0 8px; padding-top: 16px; border-top: 2px solid var(--text); }
+  h3 { font-size: 21px; margin: 32px 0 6px; }
+  .sub { color: var(--muted); margin: 0; }
+  a { color: var(--accent); }
+  .theme { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .theme button { border: 0; background: none; color: var(--text); padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .theme button[aria-pressed="true"] { background: var(--accent); color: var(--surface); font-weight: 600; }
+  nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 22px; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { margin: 3px 0; break-inside: avoid; }
+  ol.steps { padding-left: 24px; }
+  ol.steps li { margin: 4px 0; }
+  .ui { font-weight: 600; white-space: nowrap; }
+  .admin { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+           color: var(--admin); border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; margin-left: 6px;
+           vertical-align: middle; font-family: -apple-system, "Segoe UI", sans-serif; }
+  .note { background: var(--note); border: 1px solid var(--note-border); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .note strong:first-child { margin-right: 4px; }
+  figure.shot { margin: 16px 0 24px; }
+  figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, .08); }
+  html[data-theme="dark"] figure.shot img { filter: brightness(.92); }
+  figure.shot figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  table.ref { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  table.ref th, table.ref td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.ref th { font-size: 13px; color: var(--muted); }
+  footer { margin-top: 64px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 700px) { nav.toc ol { columns: 1; } h1 { font-size: 30px; } }
+  @page { size: letter; margin: 0.6in 0.6in 0.7in; @bottom-center { content: counter(page); font-size: 10pt; color: #6f655a; } }
+  @media print {
+    :root, html[data-theme] { --bg: #fff; --surface: #fff; --text: #222; --muted: #555; --border: #ccc;
+      --accent: #2f6b4f; --note: #faf5e6; --note-border: #ddd0a8; --admin: #8a3b2e; color-scheme: light; }
+    body { font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    .theme { display: none; }
+    h2 { break-before: page; border-top: 0; margin-top: 0; }
+    h3, figure.shot { break-inside: avoid; }
+    h3 { break-after: avoid; }
+    figure.shot img { box-shadow: none; filter: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>Using DNB Books</h1>
+    <p class="sub">How to do the daily work: sell, buy, stock, bank, and close the month. Built {{ built|date:"Y-m-d" }}.</p>
+  </div>
+  <div class="theme" role="group" aria-label="Theme">
+    <button type="button" data-set="auto">Auto</button><button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#start">Getting started</a></li>
+  </ol>
+</nav>
+
+<p>Steps name buttons and links the way the screen shows them, in <span class="ui">bold</span>. Steps marked <span class="admin">Admin</span> need an admin sign-in. The pictures come from a demo company, so the names and amounts are made up.</p>
+
+<h2 id="start">1. Getting started</h2>
+
+<h3>Sign in</h3>
+<ol class="steps">
+  <li>In the office, open the address your admin gave you for the server. Away from the office, open the company's web address; you sign in to Cloudflare first, then to DNB Books.</li>
+  <li>Enter your username and password and press <span class="ui">Log in</span>.</li>
+</ol>
+<p>After 5 wrong passwords in 15 minutes the sign-in locks for that username, and the page says "Too many failed sign-ins. Try again in 15 minutes." There is no email reset: ask an admin to reset your password.</p>
+{% shot "signin" "The sign-in page." %}
+
+<h3>Find your way around</h3>
+<p>The menu on the left groups the screens: Sales, Purchases, Banking, Inventory, and Accountant. <span class="ui">Home</span> shows what needs attention today. The <span class="ui">Auto</span>, <span class="ui">Light</span>, and <span class="ui">Dark</span> buttons at the bottom of the menu change the colors; Auto follows your computer. <span class="ui">Log out</span> is under your name.</p>
+{% shot "home" "Home." %}
+
+<footer>DNB Books staff manual. Rebuild it with <code>scripts/build_manual.sh</code> after screens change.</footer>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement, key = "dnb-manual-theme";
+    function set(t) {
+      root.setAttribute("data-theme", t);
+      try { localStorage.setItem(key, t); } catch (e) {}
+      document.querySelectorAll(".theme button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === t)); });
+    }
+    var saved = "auto";
+    try { saved = localStorage.getItem(key) || "auto"; } catch (e) {}
+    set(saved);
+    document.querySelectorAll(".theme button").forEach(function (b) { b.addEventListener("click", function () { set(b.dataset.set); }); });
+  })();
+</script>
+</body>
+</html>
