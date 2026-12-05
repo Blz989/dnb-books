@@ -37,9 +37,9 @@ def read_report(kind: str, data: bytes, file_name: str, chosen: dict[str, str] |
     # rows keyed by role ("account", "debit", ...); title rows and total rows skipped
 def aging_total(rows) -> Decimal  # the "Total" row when present, else the sum
 ```
-- [ ] Failing tests `tests/test_parallel_reports.py`: title rows above the header, total rows skipped, synonyms and case, chosen columns, missing column message, aging total with and without a Total row, money with commas and parentheses.
-- [ ] Implement.
-- [ ] Commit: `Read Zoho report CSVs with title and total rows`
+- [x] Failing tests `tests/test_parallel_reports.py`: title rows above the header, total rows skipped, synonyms and case, chosen columns, missing column message, aging total with and without a Total row, money with commas and parentheses.
+- [x] Implement.
+- [x] Commit: `Read Zoho report CSVs with title and total rows`
 
 ## Task 2: Document check
 Interfaces:

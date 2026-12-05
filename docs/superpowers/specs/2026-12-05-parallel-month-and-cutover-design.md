@@ -59,6 +59,10 @@ For the agings, the report total is the row named "Total" when there is one, oth
 
 When a column can't be found, the check isn't run and the form shows: "Couldn't read {file name}: there is no {column} column. Columns found: {columns}." with a dropdown of the found columns for each missing one. Run check again uses the choices, and they are remembered for that report.
 
+Amounts may carry commas, a dollar sign, or parentheses for a negative; "-" reads as 0.00. An amount that can't be read stops the check: "Couldn't read {file name}: '{text}' isn't an amount."
+
+A section heading row with no amounts (for example "Assets" in the trial balance) is skipped.
+
 ### 1.5 Result
 - **Passed:** all six reports provided, every report row matches, and every document is an exact match.
 - **Differences:** something doesn't match.
