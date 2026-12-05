@@ -58,3 +58,8 @@ Write-offs use the direct write-off method (expense when written off). That is t
 
 ## 3. Out of scope
 No change to posting rules or posted entries comes from this review without the owner's choice. Fixes chosen get their own plan, tests, and screenshots.
+
+## 4. Owner's choices (2026-12-05)
+- 2.1: **(a) a reminder on Month close.** For each ended month that isn't closed, a line under Notes that doesn't block closing: "3 drop-ship lines invoiced in November 2026 have no vendor bill yet (1,250.00 in sales)." (singular: "1 drop-ship line invoiced in November 2026 has no vendor bill yet (125.00 in sales).") followed by a link "Drop shipments awaiting bill". Counts open invoices dated in that month whose drop-ship lines aren't fully billed (the same rule as the report). A month that is otherwise ready still reads "Ready to close".
+- 2.2: **Link them.** Entries from stock movements (`items.movement`), their voids (`items.void`), and cost corrections (`items.cost_revision`) name and link the invoice, bill, or vendor credit behind them wherever the app names an entry's source (journal entries list and page, bank register, Claude's entry search), and the general ledger report gains a Source column with the same name and link. Manual stock adjustments and opening stock keep their current names. Display only; posted entries don't change. The general ledger resolves every line's source in a fixed number of queries.
+- 2.3: **Fix the wording.** A receipt with a negative quantity (a vendor return) is labeled "Return to vendor", on new entries and on the void of one. Posted memos stay as they are.
