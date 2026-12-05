@@ -32,5 +32,5 @@ Interfaces:
 - [x] Commit: `Staff manual: capture script and chapters`
 
 ## Task 3: Docs
-- [ ] README: how to rebuild the manual; CLAUDE.md entry.
-- [ ] Commit: `Docs: staff manual`
+- [x] README: how to rebuild the manual; CLAUDE.md entry.
+- [x] Commit: `Docs: staff manual`
