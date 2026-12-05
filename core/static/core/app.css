@@ -487,3 +487,6 @@ td.nowrap-auto { white-space: nowrap; }
 @media (max-width: 600px) {
   table.line-entry tr.ds-off td.ds-vendor { display: none; }
 }
+/* Parallel month check: matching report lines fold away under their table. */
+details.matching > summary { cursor: pointer; color: var(--muted); }
+details.matching[open] > summary { border-bottom: 1px solid var(--border); }

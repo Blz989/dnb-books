@@ -76,15 +76,16 @@ def _profit_and_loss(rows, plan, year=None, *, start=None, end=None)
 Interfaces:
 ```python
 # migration/models.py
-class ParallelCheck(models.Model): month: DateField (first day), run_at, run_by FK User, status ("passed"|"differences"|"incomplete"), result: JSONField, pdf: FileField(upload_to="parallel/")
+class ParallelCheck(models.Model): month: DateField (first day), run_at, run_by FK User, status ("passed"|"differences"|"incomplete"), result: JSONField
+# (No stored PDF file: Download PDF renders the saved result through core.report_pdf.pdf_export.)
 class ReportColumns(models.Model): report: CharField unique, columns: JSONField   # role -> column chosen
 # migration/views.py
 parallel_list (GET), parallel_new (GET form, POST run), parallel_detail (GET), parallel_pdf (GET)
 ```
-- [ ] Failing tests `tests/test_parallel_views.py`: admin only; month not ended refused; not a zip refused; missing column shows the message and dropdowns, and the choice is remembered; a full run saves the check and opens it; passed / differences / incomplete; list newest first; PDF downloads; uploaded files are not kept.
-- [ ] Implement views, templates, PDF, sidebar link "Parallel month check" under Accountant.
-- [ ] Screenshots: empty list, form, missing-column error, a result with differences, a passed result, PDF.
-- [ ] Commit: `Parallel month check screens`
+- [x] Failing tests `tests/test_parallel_views.py`: admin only; month not ended refused; not a zip refused; missing column shows the message and dropdowns, and the choice is remembered; a full run saves the check and opens it; passed / differences / incomplete; list newest first; PDF downloads; uploaded files are not kept.
+- [x] Implement views, templates, PDF, sidebar link "Parallel month check" under Accountant.
+- [x] Screenshots: empty list, form, missing-column error, a result with differences, a passed result, PDF.
+- [x] Commit: `Parallel month check screens`
 
 ## Task 5: Restore drill record
 Interfaces:

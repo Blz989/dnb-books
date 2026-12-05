@@ -257,3 +257,41 @@ def report_check(start: date, end: date, reports: dict, file_names: dict | None 
             diffs = _stock(rows, end, "quantity" if kind == "inventory_summary" else "value")
         checks.append(tieout._check(name, diffs))
     return checks
+
+
+# ---- saved result ----
+def _doc_json(d: Doc | None):
+    if d is None:
+        return None
+    return {"number": d.number, "date": d.date.isoformat(), "amount": str(d.amount), "url": d.url}
+
+
+def build_result(start: date, end: date, documents: list[KindResult], checks: list, files: dict) -> dict:
+    """What a ParallelCheck keeps: every figure as text, so the page and its PDF read the same thing later."""
+    return {
+        "start": start.isoformat(), "end": end.isoformat(), "files": files,
+        "documents": [{
+            "kind": k.kind, "label": k.label, "zoho_count": k.zoho_count, "zoho_total": str(k.zoho_total),
+            "dnb_count": k.dnb_count, "dnb_total": str(k.dnb_total), "difference": str(k.difference),
+            "matched": k.matched,
+            "exceptions": [{"party": p.party, "result": p.result, "zoho": _doc_json(p.zoho), "dnb": _doc_json(p.dnb)}
+                           for p in k.exceptions],
+        } for k in documents],
+        "reports": [{
+            "name": c.name, "provided": c.provided, "passed": c.passed, "failing": c.failing,
+            "rows": [{"label": r.label, "ours": str(r.ours), "zoho": str(r.zoho), "difference": str(r.difference),
+                      "note": r.note, "matches": r.matches} for r in c.rows],
+        } for c in checks],
+    }
+
+
+def status_of(result: dict) -> str:
+    """passed: every report provided and matching, every document an exact match; differences: anything differs;
+    incomplete: nothing differs but a report is missing."""
+    differs = any(d["exceptions"] for d in result["documents"]) or any(
+        r["provided"] and not r["passed"] for r in result["reports"])
+    if differs:
+        return "differences"
+    if all(r["provided"] for r in result["reports"]):
+        return "passed"
+    return "incomplete"

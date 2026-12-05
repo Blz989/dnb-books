@@ -34,3 +34,35 @@ class ImportRun(models.Model):
 
     def __str__(self):
         return f"{self.export_name} {self.started_at:%Y-%m-%d %H:%M}"
+
+
+class ParallelCheck(models.Model):
+    """One parallel month check: Zoho's backup and reports compared with the books for a month (result kept,
+    files not)."""
+
+    class Status(models.TextChoices):
+        PASSED = "passed", "Passed"
+        DIFFERENCES = "differences", "Differences"
+        INCOMPLETE = "incomplete", "Incomplete"
+
+    month = models.DateField()  # first day of the month
+    run_at = models.DateTimeField(auto_now_add=True)
+    run_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    status = models.CharField(max_length=12, choices=Status.choices)
+    result = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["-run_at", "-id"]
+
+    def __str__(self):
+        return f"{self.month:%Y-%m} {self.get_status_display()}"
+
+
+class ReportColumns(models.Model):
+    """The columns an admin picked for a Zoho report whose headings weren't recognized (role -> column)."""
+
+    report = models.CharField(max_length=30, unique=True)
+    columns = models.JSONField(default=dict)
+
+    def __str__(self):
+        return self.report

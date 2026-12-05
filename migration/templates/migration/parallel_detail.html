@@ -1,0 +1,88 @@
+{% extends pdf|yesno:"core/report_pdf.html,core/base.html" %}
+{% block title %}Parallel month check {{ check.month|date:"Y-m" }}{% endblock %}
+{% block breadcrumb %}<div class="crumb"><a href="{% url 'books:parallel' %}">Parallel month check</a></div>{% endblock %}
+{% block page_title %}Parallel month check: {{ month_label }}{% endblock %}
+{% block page_subtitle %}<div class="sub">Run {{ check.run_at|date:"Y-m-d H:i" }} by {{ check.run_by.get_username }}</div>{% endblock %}
+{% block page_actions %}<a class="btn" href="?format=pdf" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download PDF</a><a class="btn" href="{% url 'books:parallel-new' %}">New check</a>{% endblock %}
+{% block content %}
+{% if check.status == "passed" %}<div class="banner ok">Passed. Every document pairs exactly and every report matches.</div>
+{% elif check.status == "differences" %}<div class="banner error">Differences. The documents and report lines below don't match.</div>
+{% else %}<div class="banner warning">Incomplete. Nothing differs, but not every Zoho report was provided.</div>{% endif %}
+
+<h2>Documents</h2>
+<div class="card">
+<table class="data">
+  <thead><tr><th>Type</th><th class="num">Zoho</th><th class="num">Zoho total</th><th class="num">DNB Books</th><th class="num">DNB total</th><th class="num">Difference</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for d in r.documents %}
+    <tr{% if d.exceptions %} class="bad"{% endif %}>
+      <td>{{ d.label }}</td><td class="num">{{ d.zoho_count }}</td><td class="num">{{ d.zoho_total|floatformat:"2g" }}</td>
+      <td class="num">{{ d.dnb_count }}</td><td class="num">{{ d.dnb_total|floatformat:"2g" }}</td>
+      <td class="num">{% if d.difference == "0.00" %}&mdash;{% else %}{{ d.difference|floatformat:"2g" }}{% endif %}</td>
+      <td>{% if d.exceptions %}<span class="tag overdue">{{ d.exceptions|length }} to check</span>{% elif d.matched %}<span class="tag">All match</span>{% else %}<span class="dash">None this month</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% for d in r.documents %}{% if d.exceptions %}
+<h3>{{ d.label }}</h3>
+<div class="card">
+<table class="data">
+  <thead><tr><th>Customer or vendor</th><th>Zoho</th><th>Date</th><th class="num">Amount</th><th>DNB Books</th><th>Date</th><th class="num">Amount</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for e in d.exceptions %}
+    <tr>
+      <td>{{ e.party }}</td>
+      {% if e.zoho %}<td class="nowrap">{{ e.zoho.number }}</td><td class="nowrap">{{ e.zoho.date }}</td><td class="num">{{ e.zoho.amount|floatformat:"2g" }}</td>{% else %}<td class="dash" colspan="3">Not in Zoho</td>{% endif %}
+      {% if e.dnb %}<td class="nowrap">{% if pdf %}{{ e.dnb.number }}{% else %}<a href="{{ e.dnb.url }}">{{ e.dnb.number }}</a>{% endif %}</td><td class="nowrap">{{ e.dnb.date }}</td><td class="num">{{ e.dnb.amount|floatformat:"2g" }}</td>{% else %}<td class="dash" colspan="3">Not in DNB Books</td>{% endif %}
+      <td class="nowrap"><span class="tag {% if e.result == 'Date differs' %}ns{% else %}overdue{% endif %}">{{ e.result }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="foot"><span>{{ d.matched }} match{{ d.matched|pluralize:"es" }} not shown.</span><span></span></div>
+</div>
+{% endif %}{% endfor %}
+
+<h2>Reports</h2>
+{% for c in r.reports %}
+<h3>{{ c.name }} {% if not c.provided %}<span class="tag ns">Not provided</span>{% elif c.passed %}<span class="tag">Matches</span>{% else %}<span class="tag overdue">{{ c.failing }} differ{{ c.failing|pluralize:"s," }}</span>{% endif %}</h3>
+{% if c.provided %}
+<div class="card">
+{% with qty=c.name|stringformat:"s" %}
+{% if c.failing or not c.rows %}
+<table class="data">
+  <thead><tr><th>Line</th><th class="num">DNB Books</th><th class="num">Zoho</th><th class="num">Difference</th></tr></thead>
+  <tbody>
+  {% for row in c.rows %}{% if not row.matches %}
+    <tr class="bad"><td>{{ row.label }}{% if row.note %} <span class="tag flag">{{ row.note }}</span>{% endif %}</td>
+      {% if qty == "Inventory quantities" %}<td class="num">{{ row.ours|floatformat:"0g" }}</td><td class="num">{{ row.zoho|floatformat:"0g" }}</td><td class="num">{{ row.difference|floatformat:"0g" }}</td>
+      {% else %}<td class="num">{{ row.ours|floatformat:"2g" }}</td><td class="num">{{ row.zoho|floatformat:"2g" }}</td><td class="num">{{ row.difference|floatformat:"2g" }}</td>{% endif %}</tr>
+  {% endif %}{% empty %}<tr><td colspan="4" class="empty">Nothing to compare.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if c.matching %}
+{% if pdf %}<div class="foot"><span>{{ c.matching }} matching line{{ c.matching|pluralize }} not shown.</span><span></span></div>
+{% else %}<details class="matching"><summary class="foot">Show the {{ c.matching }} matching line{{ c.matching|pluralize }}</summary>
+<table class="data">
+  <thead><tr><th>Line</th><th class="num">DNB Books</th><th class="num">Zoho</th></tr></thead>
+  <tbody>
+  {% for row in c.rows %}{% if row.matches %}
+    <tr><td>{{ row.label }}{% if row.note %} <span class="tag flag">{{ row.note }}</span>{% endif %}</td>
+      {% if qty == "Inventory quantities" %}<td class="num">{{ row.ours|floatformat:"0g" }}</td><td class="num">{{ row.zoho|floatformat:"0g" }}</td>
+      {% else %}<td class="num">{{ row.ours|floatformat:"2g" }}</td><td class="num">{{ row.zoho|floatformat:"2g" }}</td>{% endif %}</tr>
+  {% endif %}{% endfor %}
+  </tbody>
+</table>
+</details>{% endif %}
+{% endif %}
+{% endwith %}
+</div>
+{% endif %}
+{% endfor %}
+<p class="help">Zoho files: {{ r.files.zip }}{% for k, name in r.files.reports.items %}, {{ name }}{% endfor %}</p>
+{% endblock %}

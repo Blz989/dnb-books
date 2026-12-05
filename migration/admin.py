@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from core.admin import ReadOnlyAdmin
 
-from .models import ImportRun, ZohoRecord
+from .models import ImportRun, ParallelCheck, ReportColumns, ZohoRecord
 
 
 class ImportRunAdmin(ReadOnlyAdmin):
@@ -12,3 +12,5 @@ class ImportRunAdmin(ReadOnlyAdmin):
 
 admin.site.register(ZohoRecord, ReadOnlyAdmin)
 admin.site.register(ImportRun, ImportRunAdmin)
+admin.site.register(ParallelCheck, ReadOnlyAdmin)
+admin.site.register(ReportColumns, ReadOnlyAdmin)

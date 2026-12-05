@@ -67,7 +67,8 @@ def _find(header: list[str], spec: ReportSpec, chosen: dict[str, str]) -> dict[s
     keys = [_key(h) for h in header]
     found = {}
     for role, names in spec.columns.items():
-        wanted = [chosen[role]] if chosen.get(role) else list(names)
+        # A remembered choice is tried first; the usual names still work for a file that has them.
+        wanted = ([chosen[role]] if chosen.get(role) else []) + list(names)
         for name in wanted:
             if _key(name) in keys:
                 found[role] = keys.index(_key(name))
@@ -86,8 +87,15 @@ def read_report(kind: str, data: bytes, file_name: str, chosen: dict[str, str] |
             header_at, columns = n, found
             break
     if header_at is None:
-        first = next((line for line in lines if any(c.strip() for c in line)), [])
-        raise MissingColumns(file_name, list(spec.columns), [c.strip() for c in first if c.strip()])
+        # No known heading: the header is the first row as wide as the widest near the top (title rows are
+        # narrower, and the data rows come after it).
+        def width(line):
+            return sum(1 for c in line if c.strip())
+
+        top = [line for line in lines[:20] if width(line)]
+        most = max((width(line) for line in top), default=0)
+        header = next((line for line in top if width(line) == most), [])
+        raise MissingColumns(file_name, list(spec.columns), [c.strip() for c in header if c.strip()])
     header = lines[header_at]
     missing = [role for role in spec.columns if role not in columns]
     if missing:

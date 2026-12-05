@@ -67,10 +67,23 @@ def test_a_chosen_column_that_is_not_in_the_file_is_still_missing():
     assert exc.value.missing == ["sku"]
 
 
+def test_a_remembered_choice_does_not_block_the_usual_names():
+    data = csv_bytes("SKU,Quantity On Hand", "WID-A,3")
+    rows = read_report("inventory_summary", data, "inventory.csv", chosen={"sku": "Item Code", "quantity": "Stock"})
+    assert rows == [{"sku": "WID-A", "quantity": "3"}]
+
+
 def test_header_found_by_chosen_column_when_no_known_name():
     data = csv_bytes("Inventory Summary", "Item,Stock", "WID-A,3")
     rows = read_report("inventory_summary", data, "inventory.csv", chosen={"sku": "Item", "quantity": "Stock"})
     assert rows == [{"sku": "WID-A", "quantity": "3"}]
+
+
+def test_title_rows_are_not_offered_as_columns():
+    data = csv_bytes("Inventory Summary", "", "Item Name,Item Code,Stock", 'PVC elbow 1/2",ELB-12,600')
+    with pytest.raises(MissingColumns) as exc:
+        read_report("inventory_summary", data, "inventory.csv")
+    assert exc.value.found == ["Item Name", "Item Code", "Stock"]
 
 
 def test_empty_file_reports_no_columns():

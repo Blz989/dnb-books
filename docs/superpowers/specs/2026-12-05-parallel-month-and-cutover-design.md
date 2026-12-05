@@ -15,7 +15,9 @@ A form with:
 - **Zoho backup zip** (required). From Zoho: Settings, Backup your data. The same file the importer reads.
 - **Zoho reports** (each optional, CSV): Trial Balance as of the month's last day, Profit and Loss for the month, A/R Aging Summary as of the month's last day, A/P Aging Summary as of the month's last day, Inventory Summary, Inventory Valuation Summary.
 
-Run check reads the files, compares, saves the result, and opens it. The uploaded files are not kept (the zip holds the whole company history); only the result and its PDF are saved.
+Run check reads the files, compares, saves the result, and opens it. The uploaded files are not kept (the zip holds the whole company history); only the result is saved, and its PDF is made from it on request. When the check stops to ask about columns, the files wait in a temporary folder outside the backups so they need not be chosen again; they are deleted when the check runs, or after a day.
+
+Messages: no zip, "Choose the Zoho backup zip."; a zip without Zoho's files, "This file isn't a Zoho backup zip. It needs Invoice.zip, Bill.csv, and the other files from Zoho's Backup your data."; a report that isn't text, "Couldn't read {file name}: it isn't a CSV file."
 
 ### 1.2 Document check
 Six document types: invoices, bills, customer payments, vendor payments, credit notes, vendor credits.
@@ -59,11 +61,13 @@ Zoho's report exports have title rows above the header and total rows below the 
 
 For the agings, the report total is the row named "Total" when there is one, otherwise the sum of the data rows.
 
-When a column can't be found, the check isn't run and the form shows: "Couldn't read {file name}: there is no {column} column. Columns found: {columns}." with a dropdown of the found columns for each missing one. Run check again uses the choices, and they are remembered for that report.
+A remembered choice is tried before the usual names, and the usual names still work. When no known heading is found, the columns offered come from the first row as wide as the widest row near the top. When a column can't be found, the check isn't run and the form shows: "Couldn't read {file name}: there is no {column} column. Columns found: {columns}." with a dropdown of the found columns for each missing one. Run check again uses the choices, and they are remembered for that report.
 
 Amounts may carry commas, a dollar sign, or parentheses for a negative; "-" reads as 0.00. An amount that can't be read stops the check: "Couldn't read {file name}: '{text}' isn't an amount."
 
 A section heading row with no amounts (for example "Assets" in the trial balance) is skipped.
+
+Report lines that differ are listed; matching lines fold under "Show the N matching lines" (the PDF gives the count only).
 
 ### 1.5 Result
 - **Passed:** all six reports provided, every report row matches, and every document is an exact match.
