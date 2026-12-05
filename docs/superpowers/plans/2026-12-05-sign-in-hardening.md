@@ -36,5 +36,5 @@ class LimitedAdminAuthenticationForm(AdminAuthenticationForm)  # admin sign-in
 - [x] Commit: `Secure cookies and HSTS on HTTPS; remove password reset pages`
 
 ## Task 3: Docs
-- [ ] README: a short Security section; Status line. CLAUDE.md: the spec and plan.
-- [ ] Commit: `Docs: sign-in limits and secure cookies`
+- [x] README: a short Security section; Status line. CLAUDE.md: the spec and plan.
+- [x] Commit: `Docs: sign-in limits and secure cookies`
