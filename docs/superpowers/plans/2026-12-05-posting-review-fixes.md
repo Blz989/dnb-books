@@ -20,9 +20,9 @@ Interfaces:
 def drop_ship_unbilled_by_month() -> dict[tuple[int, int], tuple[int, Decimal]]  # (year, month) -> (lines, sales total)
 def drop_ship_reminder(year: int, month: int, counts) -> str  # "" when none
 ```
-- [ ] Failing tests `tests/test_drop_ship_reminder.py`: count and total by invoice month; singular and plural text; billed lines, void invoices, and stock lines left out; the line shows on Month close with the report link for an ended open month; not on a closed month or the month in progress; a ready month still reads Ready to close; closing isn't blocked.
-- [ ] Implement.
-- [ ] Commit: `Remind about unbilled drop-ship lines on Month close`
+- [x] Failing tests `tests/test_drop_ship_reminder.py`: count and total by invoice month; singular and plural text; billed lines, void invoices, and stock lines left out; the line shows on Month close with the report link for an ended open month; not on a closed month or the month in progress; a ready month still reads Ready to close; closing isn't blocked.
+- [x] Implement.
+- [x] Commit: `Remind about unbilled drop-ship lines on Month close`
 
 ## Task 2: Ledger source links for stock entries
 Interfaces:

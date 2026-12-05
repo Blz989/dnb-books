@@ -285,6 +285,9 @@ def _parse_month(month: str) -> tuple[int, int]:
 def periods(request):
     stored = {(p.year, p.month): p for p in AccountingPeriod.objects.select_related("closed_by")}
     today = timezone.localdate()
+    from sales.reports import drop_ship_reminder, drop_ship_unbilled_by_month
+
+    unbilled = drop_ship_unbilled_by_month()
     rows = []
     for y, m in _months():
         p = stored.get((y, m))
@@ -293,8 +296,10 @@ def periods(request):
         in_progress = (y, m) >= (today.year, today.month)
         label = f"{calendar.month_name[m]} {y}"
         problems = [] if closed or in_progress else [x.removeprefix(f"{label}: ") for x in close_problems(y, m)]
+        # A reminder, not a close check: bills often arrive after the month ends.
+        reminder = "" if closed or in_progress else drop_ship_reminder(y, m, unbilled)
         rows.append({"key": f"{y}-{m:02d}", "label": f"{calendar.month_name[m]} {y}", "period": p,
-                     "closed": closed, "in_progress": in_progress, "problems": problems})
+                     "closed": closed, "in_progress": in_progress, "problems": problems, "reminder": reminder})
     return render(request, "books/periods.html", _ctx("periods", rows=rows, can_manage=is_admin(request.user)))
 
 

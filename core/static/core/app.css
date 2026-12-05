@@ -450,6 +450,7 @@ details.report-group[hidden] { display: none; }
 }
 ul.plain { margin: 0; padding-left: 16px; }
 ul.plain li { margin: 2px 0; }
+p.reminder { margin: 4px 0 0; color: var(--muted); }
 .has-error { border-color: var(--error-border) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-border) 35%, transparent); }
 tr.row-error td { background: var(--error-bg); }
 
