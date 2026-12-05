@@ -1,12 +1,17 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from core.attachment_views import link_page
+from core.signin import LimitedAdminAuthenticationForm, LimitedAuthenticationForm
 from core.views import brand_icon, favicon_ico, home
 from sales.views.settings import logo as sales_logo
 
+admin.site.login_form = LimitedAdminAuthenticationForm
+
 urlpatterns = [
     path("", home, name="home"),
+    path("accounts/login/", auth_views.LoginView.as_view(authentication_form=LimitedAuthenticationForm), name="login"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("customers/", include("contacts.urls")),
     path("items/", include("items.urls")),

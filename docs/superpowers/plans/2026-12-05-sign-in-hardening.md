@@ -26,9 +26,9 @@ def clear(username: str) -> None
 class LimitedAuthenticationForm(AuthenticationForm)        # app sign-in
 class LimitedAdminAuthenticationForm(AdminAuthenticationForm)  # admin sign-in
 ```
-- [ ] Failing tests `tests/test_signin_limits.py`: 5 failures lock the username; the right password is refused while locked; the lock lifts after 15 minutes; 30 failures from one address lock it; a success clears; refused tries aren't recorded; CF-Connecting-IP is used; old rows are deleted; the admin sign-in is limited too; the message text.
-- [ ] Implement.
-- [ ] Commit: `Limit failed sign-ins`
+- [x] Failing tests `tests/test_signin_limits.py`: 5 failures lock the username; the right password is refused while locked; the lock lifts after 15 minutes; 30 failures from one address lock it; a success clears; refused tries aren't recorded; CF-Connecting-IP is used; old rows are deleted; the admin sign-in is limited too; the message text.
+- [x] Implement.
+- [x] Commit: `Limit failed sign-ins`
 
 ## Task 2: Secure cookies, HSTS, password reset pages removed
 - [ ] Failing tests `tests/test_secure_cookies.py`: over HTTPS (X-Forwarded-Proto) the session and CSRF cookies are Secure and HSTS is sent; over HTTP neither; sign-in over HTTP still works; password reset URLs are 404; the sign-in page shows the ask-an-admin line.
