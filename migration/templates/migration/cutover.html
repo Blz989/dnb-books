@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% block title %}Cutover{% endblock %}
+{% block page_title %}Cutover{% endblock %}
+{% block page_subtitle %}<div class="sub">Zoho is canceled only after these four checks pass and the steps are done.</div>{% endblock %}
+{% block content %}
+<div class="banner {% if ready %}ok{% else %}warning{% endif %}">{{ banner }}</div>
+
+<h2>Checks</h2>
+<div class="card">
+<table class="data">
+  <thead><tr><th>Check</th><th>Status</th><th>Details</th><th>When</th></tr></thead>
+  <tbody>
+  {% for c in checks %}
+    <tr>
+      <td>{{ c.number }}. {{ c.label }}</td>
+      <td class="nowrap">{% if c.state == "passed" %}<span class="tag">Passed</span>{% elif c.state == "failed" %}<span class="tag overdue">Failed</span>{% else %}<span class="tag ns">Not yet</span>{% endif %}</td>
+      <td>{% if c.url %}<a href="{{ c.url }}">{{ c.detail }}</a>{% else %}{{ c.detail }}{% endif %}</td>
+      <td class="nowrap">{% if c.when %}{{ c.when|date:"Y-m-d" }}{% else %}<span class="dash">&mdash;</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="help">Check 1 reads the latest real import. Checks 2 and 3 read the <a href="{% url 'books:parallel' %}">parallel month checks</a>; check 3 also needs that month closed in <a href="{% url 'books:periods' %}">Month close</a>. Check 4 reads the latest restore drill, which the scheduler runs on the 1st of each month.</p>
+
+<h2>Steps</h2>
+<div class="card">
+<table class="data">
+  <thead><tr><th>Step</th><th>Done</th><th>Note</th><th></th></tr></thead>
+  <tbody>
+  {% for s in steps %}
+    <tr>
+      <td>{{ s.number }}. {{ s.label }}</td>
+      <td class="nowrap">{% if s.done %}<span class="tag">Done</span> {{ s.step.done_by.get_username }} <span class="dash">{{ s.step.done_at|date:"Y-m-d" }}</span>{% else %}<span class="dash">Not yet</span>{% endif %}</td>
+      <td>{% if s.done %}{{ s.step.note }}{% elif s.step.untick_reason %}<span class="dash">Unticked: {{ s.step.untick_reason }}</span>{% endif %}</td>
+      <td class="num nowrap">{% if s.done %}<a class="btn small" href="{% url 'books:cutover-untick' s.key %}">Untick</a>
+        {% else %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="tick" value="{{ s.key }}"><input type="text" name="note" placeholder="Note (optional)" aria-label="Note for step {{ s.number }}"> <button class="btn small primary">Mark done</button></form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -108,7 +108,7 @@ The catch-up steps from the README, then "Zoho canceled", each with a tick box. 
 11. Zoho canceled.
 
 ### 3.3 Ready banner
-When checks 1 to 4 pass and steps 1 to 10 are ticked: "Ready to cancel Zoho." Otherwise: "Not ready: {n} checks and {m} steps to go."
+When checks 1 to 4 pass and steps 1 to 10 are ticked: "Ready to cancel Zoho." Otherwise: "Not ready: {n} checks and {m} steps to go." ("1 check", "1 step" when one is left.) Unticking without a reason: "Enter a reason."
 
 ## Out of scope
 - Pairing documents by hand, or editing documents from the check.

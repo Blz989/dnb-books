@@ -490,3 +490,6 @@ td.nowrap-auto { white-space: nowrap; }
 /* Parallel month check: matching report lines fold away under their table. */
 details.matching > summary { cursor: pointer; color: var(--muted); }
 details.matching[open] > summary { border-bottom: 1px solid var(--border); }
+/* Cutover checklist: a note box and Mark done on one line. */
+.inline-form { display: inline-flex; gap: 6px; align-items: center; }
+.inline-form input[type=text] { width: 220px; }

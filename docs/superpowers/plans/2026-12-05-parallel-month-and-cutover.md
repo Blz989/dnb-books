@@ -109,10 +109,10 @@ def checks() -> list[CheckStatus]
 def steps() -> list[StepRow]
 def banner() -> str
 ```
-- [ ] Failing tests `tests/test_cutover.py`: each check's passed, not yet, and failed states (import dry run doesn't count; check 3 needs a closed month; drill older than 35 days is not yet); tick saves who and when; untick needs a reason; banner text both ways; admin only.
-- [ ] Implement view, template, sidebar link "Cutover".
-- [ ] Screenshots: checklist not ready, checklist ready, untick form.
-- [ ] Commit: `Cutover checklist`
+- [x] Failing tests `tests/test_cutover.py`: each check's passed, not yet, and failed states (import dry run doesn't count; check 3 needs a closed month; drill older than 35 days is not yet); tick saves who and when; untick needs a reason; banner text both ways; admin only.
+- [x] Implement view, template, sidebar link "Cutover".
+- [x] Screenshots: checklist not ready, checklist ready, untick form.
+- [x] Commit: `Cutover checklist`
 
 ## Task 7: Docs
 - [ ] README: Parallel month check and Cutover rows in Everyday screens, a paragraph under Catch-up after the import, Status line.

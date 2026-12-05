@@ -66,3 +66,18 @@ class ReportColumns(models.Model):
 
     def __str__(self):
         return self.report
+
+
+class CutoverStep(models.Model):
+    """A step of the cutover done by hand (migration.cutover.STEPS), ticked by an admin."""
+
+    key = models.CharField(max_length=30, unique=True)
+    done = models.BooleanField(default=False)
+    done_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+                                related_name="+")
+    done_at = models.DateTimeField(null=True, blank=True)
+    note = models.TextField(blank=True)
+    untick_reason = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.key

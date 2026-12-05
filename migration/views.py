@@ -238,3 +238,52 @@ def parallel_detail(request, pk):
         context.update(pdf_logo_uri=logo_uri(),
                        pdf_font_uri=(settings.BASE_DIR / "core" / "static" / "core" / "fonts").as_uri())
     return render(request, "migration/parallel_detail.html", context)
+
+
+# ---- cutover checklist ----
+@login_required
+def cutover_page(request):
+    from django.http import Http404
+
+    from migration import cutover
+    from migration.models import CutoverStep
+
+    require_admin(request.user)
+    if request.method == "POST":
+        key = request.POST.get("tick", "")
+        if key not in cutover.STEP_KEYS:
+            raise Http404
+        step, _ = CutoverStep.objects.get_or_create(key=key)
+        step.done, step.done_by, step.done_at = True, request.user, timezone.now()
+        step.note = request.POST.get("note", "").strip()
+        step.save()
+        return redirect(reverse("books:cutover"))
+    checks = cutover.checks()
+    return render(request, "migration/cutover.html", {
+        "checks": checks, "steps": cutover.steps(), "banner": cutover.banner(),
+        "ready": cutover.banner() == "Ready to cancel Zoho.", "nav_active": "cutover"})
+
+
+@login_required
+def cutover_untick(request, key):
+    from django.http import Http404
+
+    from migration import cutover
+    from migration.models import CutoverStep
+
+    require_admin(request.user)
+    if key not in cutover.STEP_KEYS:
+        raise Http404
+    step = get_object_or_404(CutoverStep, key=key, done=True)
+    label = dict(cutover.STEPS)[key]
+    error = ""
+    if request.method == "POST":
+        reason = request.POST.get("reason", "").strip()
+        if not reason:
+            error = "Enter a reason."
+        else:
+            step.done, step.untick_reason = False, reason
+            step.save(update_fields=["done", "untick_reason"])
+            return redirect(reverse("books:cutover"))
+    return render(request, "migration/cutover_untick.html",
+                  {"step": step, "label": label, "error": error, "nav_active": "cutover"})

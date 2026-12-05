@@ -90,7 +90,8 @@
         <a href="{% url 'books:recurring-list' %}"{% if nav_active == "recurring-journals" %} class="on"{% endif %}>Recurring journal entries</a>
         <a href="{% url 'books:accounts' %}"{% if nav_active == "accounts" %} class="on"{% endif %}>Chart of accounts</a>
         <a href="{% url 'books:periods' %}"{% if nav_active == "periods" %} class="on"{% endif %}>Month close</a>
-        {% if is_admin %}<a href="{% url 'books:parallel' %}"{% if nav_active == "parallel" %} class="on"{% endif %}>Parallel month check</a>{% endif %}
+        {% if is_admin %}<a href="{% url 'books:parallel' %}"{% if nav_active == "parallel" %} class="on"{% endif %}>Parallel month check</a>
+        <a href="{% url 'books:cutover' %}"{% if nav_active == "cutover" %} class="on"{% endif %}>Cutover</a>{% endif %}
       </details>
     </nav>
     <script>
