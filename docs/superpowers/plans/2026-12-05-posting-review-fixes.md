@@ -43,5 +43,5 @@ GLLine.source: dict | None   # new field, default None
 - [x] Commit: `Label vendor return stock entries Return to vendor`
 
 ## Task 4: Docs
-- [ ] README: Month close reminder and GL Source column; CLAUDE.md entry.
-- [ ] Commit: `Docs: posting review fixes`
+- [x] README: Month close reminder and GL Source column; CLAUDE.md entry.
+- [x] Commit: `Docs: posting review fixes`
