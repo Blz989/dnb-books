@@ -3,7 +3,7 @@ from django import forms
 from sales.balances import customer_balance
 
 from .models import Customer, duplicate_name_message
-from .terms import TermChoiceField, term_choices
+from .terms import TermChoiceField, default_term_code, term_choices
 
 
 class CustomerForm(forms.ModelForm):
@@ -23,7 +23,8 @@ class CustomerForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["ship_to_address"].label = "Default ship-to address"
+        if "ship_to_address" in self.fields:  # QuickCustomerForm leaves it out
+            self.fields["ship_to_address"].label = "Default ship-to address"
         self.fields["terms"].choices = term_choices(include=self.instance.terms if self.instance.pk else None)
         if self.instance.pk:
             self.fields["is_active"] = forms.BooleanField(required=False, label="Active", initial=self.instance.is_active)
@@ -50,3 +51,14 @@ class CustomerForm(forms.ModelForm):
         if commit:
             customer.save()
         return customer
+
+
+class QuickCustomerForm(CustomerForm):
+    """The short New customer form opened from a document page: the full form's rules on fewer fields."""
+
+    class Meta(CustomerForm.Meta):
+        fields = ["name", "email", "phone", "billing_address", "terms"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["terms"].initial = default_term_code()

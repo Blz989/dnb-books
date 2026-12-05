@@ -27,9 +27,9 @@ class QuickVendorForm(VendorForm)       # fields: name, email, phone, address, t
 # GET: the dialog's form as an HTML fragment.
 # POST valid: 201 JSON {"id": int, "name": str}. POST invalid: 400 with the fragment and its errors.
 ```
-- [ ] Failing tests `tests/test_quick_contact.py`: GET returns the fragment with exactly the spec's fields and buttons; POST creates the customer (or vendor) with those fields and returns its id and name; a blank or duplicate name returns 400 with the full page's message; a user without the add permission gets 403 on GET and POST; a POST without a CSRF token is refused; the audit log records the new record.
-- [ ] Implement.
-- [ ] Commit: `Short New customer and New vendor forms for document pages`
+- [x] Failing tests `tests/test_quick_contact.py`: GET returns the fragment with exactly the spec's fields and buttons; POST creates the customer (or vendor) with those fields and returns its id and name; a blank or duplicate name returns 400 with the full page's message; a user without the add permission gets 403 on GET and POST; a POST without a CSRF token is refused; the audit log records the new record.
+- [x] Implement.
+- [x] Commit: `Short New customer and New vendor forms for document pages`
 
 ## Task 2: Link and dialog on the six forms
 Interfaces:

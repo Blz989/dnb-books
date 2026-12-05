@@ -12,8 +12,8 @@ Entering an invoice for someone who isn't a customer yet means leaving the form,
 ## Design
 - Beside the Customer box on the invoice, sales order, and credit note forms, a "+ New customer" link. Beside the Vendor box on the bill, purchase order, and vendor credit forms, a "+ New vendor" link. The link shows on new and edit pages alike.
 - Clicking it opens a dialog on the same page titled "New customer" (or "New vendor"):
-  - Customer: Name (required), Email, Phone, Billing address, Payment terms.
-  - Vendor: Name (required), Email, Phone, Address, Payment terms, Gets a 1099.
+  - Customer: Name (required), Email, Phone, Billing address, Terms.
+  - Vendor: Name (required), Email, Phone, Address, Terms, Gets a 1099.
   - Buttons: "Add customer" (or "Add vendor") and "Cancel".
 - Saving creates the customer or vendor, closes the dialog, adds it to the Customer (or Vendor) box, and selects it. Nothing else on the page changes: lines already typed stay, and nothing is saved on the document itself.
 - A problem (a blank name, a name already used, a bad email) shows in the dialog under its field, with the same message as the full New customer or New vendor page. The dialog stays open.

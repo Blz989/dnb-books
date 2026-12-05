@@ -16,8 +16,9 @@ from sales.balances import credit_unapplied, customer_balance, payment_unapplied
 from sales.models import DocStatus
 
 from . import lists
-from .forms import CustomerForm
+from .forms import CustomerForm, QuickCustomerForm
 from .models import Customer
+from .quick import quick_new
 
 PAGE_SIZE = 50
 
@@ -105,6 +106,12 @@ def customer_new(request):
         messages.success(request, f"Added {customer.name}.")
         return redirect(reverse("contacts:detail", args=[customer.pk]))
     return render(request, "contacts/customer_form.html", {"form": form, "nav_active": "customers"})
+
+
+@login_required
+@permission_required("contacts.add_customer", raise_exception=True)
+def customer_quick_new(request):
+    return quick_new(request, QuickCustomerForm, word="customer", action=reverse("contacts:quick-new"))
 
 
 @login_required

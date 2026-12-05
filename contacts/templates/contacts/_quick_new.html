@@ -1,0 +1,15 @@
+<form method="post" action="{{ action }}" class="quick-new" novalidate>{% csrf_token %}
+  <h2>New {{ word }}</h2>
+  {% if form.non_field_errors %}<div class="banner error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+  {% for field in form %}
+  <div class="form-row{% if field.widget_type == 'checkbox' %} check-row{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% for e in field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="quick-actions">
+    <button type="submit" class="btn primary">Add {{ word }}</button>
+    <button type="button" class="btn" data-quick-cancel>Cancel</button>
+  </div>
+</form>
