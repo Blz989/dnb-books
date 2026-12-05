@@ -38,9 +38,9 @@ GLLine.source: dict | None   # new field, default None
 - [x] Commit: `Link stock entries to their documents in the ledger`
 
 ## Task 3: Vendor return wording
-- [ ] Failing test in `tests/test_ledger_sources.py`: a vendor return's stock entry memo reads "Return to vendor {SKU}"; its void reads "Void of Return to vendor {SKU}: {reason}"; a bill receipt still reads "Receipt {SKU}".
-- [ ] Implement.
-- [ ] Commit: `Label vendor return stock entries Return to vendor`
+- [x] Failing test in `tests/test_ledger_sources.py`: a vendor return's stock entry memo reads "Return to vendor {SKU}"; its void reads "Void of Return to vendor {SKU}: {reason}"; a bill receipt still reads "Receipt {SKU}".
+- [x] Implement.
+- [x] Commit: `Label vendor return stock entries Return to vendor`
 
 ## Task 4: Docs
 - [ ] README: Month close reminder and GL Source column; CLAUDE.md entry.

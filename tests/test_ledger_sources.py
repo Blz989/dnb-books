@@ -142,3 +142,19 @@ def test_general_ledger_csv_adds_a_source_column(client, admin_user, bill, custo
     assert rows[1][3] == "" and rows[1][4] == "Opening balance"
     assert {row[3] for row in rows[2:-1]} == {f"Bill {bill.number}", f"Invoice {inv.number}"}
     assert rows[-1][4] == "Closing balance" and len({len(r) for r in rows}) == 1
+
+
+# ---- Task 3: vendor return wording ----
+def test_vendor_return_memo_reads_return_to_vendor(bill, vendor, admin_user, widget):
+    credit = create_return_credit(vendor=vendor, date=d(10, 10), user=admin_user, reason="Wrong size",
+                                  lines=[ReturnLineSpec(widget, 2, D("8.00"))])
+    movement = StockMovement.objects.get(source_type="purchasing.vendor_credit", source_id=credit.number)
+    assert stock_entry("items.movement", movement).memo == "Return to vendor WIDGET"
+    from purchasing.posting.credits import void_vendor_credit
+    void_vendor_credit(credit, user=admin_user, reason="Kept them", date=d(10, 11))
+    assert stock_entry("items.void", movement).memo == "Void of Return to vendor WIDGET: Kept them"
+
+
+def test_bill_receipt_memo_still_reads_receipt(bill):
+    movement = StockMovement.objects.get(source_type="purchasing.bill", source_id=bill.number)
+    assert stock_entry("items.movement", movement).memo == "Receipt WIDGET"
